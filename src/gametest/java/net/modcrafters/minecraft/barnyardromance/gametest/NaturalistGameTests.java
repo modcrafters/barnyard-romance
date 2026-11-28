@@ -84,6 +84,8 @@ public final class NaturalistGameTests {
             new BreedingGameTests.Case("naturalist_killing_a_familiar_duck_is_dinner", 20, NaturalistGameTests::killingAFamiliarDuckIsDinner),
             new BreedingGameTests.Case("naturalist_a_thrown_duck_egg_never_hatches", 20, NaturalistGameTests::aThrownDuckEggNeverHatches),
             new BreedingGameTests.Case("naturalist_an_excluded_ducks_thrown_eggs_hatch_as_the_mod_does", 20, NaturalistGameTests::anExcludedDucksThrownEggsHatch)
+            //? if <1.20.5
+            //, new BreedingGameTests.Case("naturalist_a_big_ostrichs_seat_is_higher_by_its_size", 20, NaturalistGameTests::aBigOstrichsSeatIsHigherByItsSize)
     );
 
     private NaturalistGameTests() {
@@ -422,6 +424,16 @@ public final class NaturalistGameTests {
             BarnyardConfig.set(config);
         }
     }
+
+    //? if <1.20.5 {
+    /*// 2.0.9's ostrich seats its rider at a fixed height, which the mod scales on 1.20.1 (BodySize scales the hitbox).
+    public static void aBigOstrichsSeatIsHigherByItsSize(GameTestHelper helper) {
+        if (!naturalist(helper)) {
+            return;
+        }
+        BodySizeGameTests.assertSeatScaled(helper, type(helper, OSTRICH));
+    }
+    *///?}
 
     private static Animal bird(GameTestHelper helper, String id, Sex sex, double familiarity, int x) {
         Animal bird = GameTestCompat.spawn(helper, type(helper, id), x, 1, 4);

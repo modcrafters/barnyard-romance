@@ -2,10 +2,12 @@ package net.modcrafters.minecraft.barnyardromance.neoforge.gametest;
 
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
+import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
 import net.modcrafters.minecraft.barnyardromance.gametest.AdvancementGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.ApiGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.BreedingGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.CareGameTests;
+import net.modcrafters.minecraft.barnyardromance.gametest.DataLoadGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.ConversionGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.EggGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.FeederGameTests;
@@ -20,6 +22,7 @@ import net.modcrafters.minecraft.barnyardromance.gametest.UntitledDuckModGameTes
 import net.modcrafters.minecraft.barnyardromance.gametest.StatGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.PailGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.TrackingGameTests;
+import net.modcrafters.minecraft.barnyardromance.gametest.BodySizeGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.VigourGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.UpkeepGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.CourtshipGameTests;
@@ -135,6 +138,7 @@ public final class NeoForgeBreedingGameTests {
         cases.addAll(MeadowGameTests.CASES);
         cases.addAll(AutumnityEnvironmentalGameTests.CASES);
         cases.addAll(TrackingGameTests.CASES);
+        cases.addAll(BodySizeGameTests.CASES);
         cases.addAll(ConversionGameTests.CASES);
         cases.addAll(VigourGameTests.CASES);
         cases.addAll(UpkeepGameTests.CASES);
@@ -145,6 +149,7 @@ public final class NeoForgeBreedingGameTests {
         cases.addAll(FightGameTests.CASES);
         cases.addAll(AdvancementGameTests.CASES);
         cases.addAll(ApiGameTests.CASES);
+        cases.addAll(DataLoadGameTests.CASES);
         cases.addAll(NeoForgeApiGameTests.CASES);
         cases.addAll(NeoForgePailFluidTests.CASES);
         cases.add(new BreedingGameTests.Case("unload_event_refreshes_the_record", 20,
@@ -252,7 +257,7 @@ public final class NeoForgeBreedingGameTests {
 
         Pregnancy pregnancy = BreedingGameTests.pregnancy(helper, mother);
         //? if >=1.21.5 {
-        String first = pregnancy.litter().getFirst().getStringOr("id", "");
+        String first = Jdk.first(pregnancy.litter()).getStringOr("id", "");
         //?} else
         //String first = pregnancy.litter().getFirst().getString("id");
         helper.assertTrue("minecraft:cow".equals(first), "the first baby is " + first + ", not the swapped calf");

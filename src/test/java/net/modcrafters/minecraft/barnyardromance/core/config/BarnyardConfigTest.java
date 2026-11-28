@@ -186,6 +186,30 @@ class BarnyardConfigTest {
         assertTrue(BarnyardConfig.parse(config.toJson()).goatLongJumps());
     }
 
+    // 1.20.1 draws sizes with its own hooks, which another mod could clash with, so only its config has the switch.
+    //? if <1.20.5 {
+    /*@Test
+    void visibleSizeIsOnByDefaultAndWritten() {
+        assertTrue(BarnyardConfig.parse("{}").visibleSize());
+        assertTrue(BarnyardConfig.defaults().visibleSize());
+        assertTrue(BarnyardConfig.defaults().toJson().contains("\"visibleSize\": true"));
+    }
+
+    @Test
+    void visibleSizeRoundTrips() {
+        BarnyardConfig config = BarnyardConfig.parse("{\"visibleSize\": false}");
+
+        assertFalse(config.visibleSize());
+        assertFalse(BarnyardConfig.parse(config.toJson()).visibleSize());
+    }
+    *///?} else {
+    @Test
+    void visibleSizeIsNotWrittenOnNewerVersions() {
+        assertFalse(BarnyardConfig.defaults().toJson().contains("visibleSize"));
+        assertTrue(BarnyardConfig.parse("{\"visibleSize\": false}").visibleSize());
+    }
+    //?}
+
     @Test
     void colouredSheepAndSheepDyeingAreOffByDefault() {
         assertFalse(BarnyardConfig.parse("{}").colouredSheep());

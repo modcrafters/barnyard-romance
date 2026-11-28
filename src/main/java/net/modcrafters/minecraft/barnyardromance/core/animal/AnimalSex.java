@@ -4,8 +4,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.feline.Cat;
@@ -29,8 +27,7 @@ public final class AnimalSex {
     }
 
     public static double currentScale(Animal animal) {
-        AttributeInstance attribute = animal.getAttribute(Attributes.SCALE);
-        return attribute == null ? 1.0 : attribute.getBaseValue();
+        return BodyScale.get(animal);
     }
 
     // Only the animals familiarity tames (wolves, cats, horses and the rest of the horse family) count: a parrot tamed

@@ -36,6 +36,7 @@ public final class EntityPreview {
 }
 //?} else {
 /*import com.mojang.blaze3d.platform.Lighting;
+import net.modcrafters.minecraft.barnyardromance.core.animal.BodyScale;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -66,7 +67,7 @@ public final class EntityPreview {
         entity.xRotO = 0.0F;
         entity.yHeadRot = 180.0F;
         entity.yHeadRotO = 180.0F;
-        float entityScale = entity.getScale();
+        float entityScale = BodyScale.drawn(entity);
         float scale = size / entityScale;
         graphics.pose().pushPose();
         graphics.pose().translate((x0 + x1) / 2.0F, (y0 + y1) / 2.0F, 50.0F);

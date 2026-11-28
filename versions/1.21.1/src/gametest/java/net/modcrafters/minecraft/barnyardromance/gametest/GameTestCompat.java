@@ -17,11 +17,19 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 // The 1.21.1 copy of src/.../gametest/GameTestCompat. Test positions here count from the structure block, which
@@ -124,5 +132,35 @@ public final class GameTestCompat {
         }
         copy.load(saved);
         return copy;
+    }
+
+    public static Player mockPlayer(GameTestHelper helper, GameType gameType) {
+        return helper.makeMockPlayer(gameType);
+    }
+
+    public static <T extends Entity> List<T> entities(GameTestHelper helper, EntityType<T> type) {
+        return helper.getEntities(type);
+    }
+
+    public static CompoundTag saved(GameTestHelper helper, BlockEntity blockEntity) {
+        return blockEntity.saveWithFullMetadata(helper.getLevel().registryAccess());
+    }
+
+    public static @Nullable BlockEntity loaded(GameTestHelper helper, BlockPos pos, BlockState state, CompoundTag saved) {
+        return BlockEntity.loadStatic(pos, state, saved, helper.getLevel().registryAccess());
+    }
+
+    public static Optional<RecipeHolder<CraftingRecipe>> craftingRecipe(GameTestHelper helper, CraftingInput input) {
+        return helper.getLevel().getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel());
+    }
+
+    // How far above the vehicle's feet its rider sits, before the rider's own offset.
+    public static double seatHeight(Entity vehicle, Entity rider) {
+        return vehicle.getPassengerRidingPosition(rider).y - vehicle.getY();
+    }
+
+    // Puts the rider on the vehicle whether or not it would get on by itself.
+    public static boolean ride(Entity rider, Entity vehicle) {
+        return rider.startRiding(vehicle, true);
     }
 }
