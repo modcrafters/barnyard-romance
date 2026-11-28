@@ -113,7 +113,7 @@ public final class ForgeDataGameTests {
 
     // A mock player in the level, as GameTestHelper.makeMockServerPlayerInLevel makes, but its connection has a channel
     // (one that keeps what it's sent): Forge 1.20.1 sets up a joining player's channel, and vanilla's mock has none.
-    private static ServerPlayer mockPlayer(ServerLevel level) {
+    static ServerPlayer mockPlayer(ServerLevel level) {
         ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), "test-mock-player"));
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
@@ -121,7 +121,7 @@ public final class ForgeDataGameTests {
         return player;
     }
 
-    private static List<AnimalDataSync.Payload> payloadsFor(List<Packet<?>> sent, Animal animal) {
+    static List<AnimalDataSync.Payload> payloadsFor(List<Packet<?>> sent, Animal animal) {
         return SentPackets.payloads(sent).stream()
                 .filter(payload -> payload instanceof AnimalDataSync.Payload sync && sync.entityId() == animal.getId())
                 .map(payload -> (AnimalDataSync.Payload) payload)

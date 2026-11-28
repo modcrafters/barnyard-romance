@@ -50,6 +50,9 @@ public final class BarnyardConfig {
     private final boolean colouredSheep;
     private final boolean sheepDyeing;
     private final boolean milkConversion;
+    // Whether bodies and hitboxes take an animal's size. Only 1.20.1 reads or writes it: its sizes come from the mod's own
+    // hooks, which a mod that resizes entities could clash with. Newer versions use the scale attribute and keep it on.
+    private final boolean visibleSize;
     private final double femaleRatio;
     private final SizeSettings defaults;
     private final boolean pregnancyEnabled;
@@ -73,6 +76,7 @@ public final class BarnyardConfig {
             boolean colouredSheep,
             boolean sheepDyeing,
             boolean milkConversion,
+            boolean visibleSize,
             double femaleRatio,
             SizeSettings defaults,
             boolean pregnancyEnabled,
@@ -91,6 +95,7 @@ public final class BarnyardConfig {
         this.colouredSheep = colouredSheep;
         this.sheepDyeing = sheepDyeing;
         this.milkConversion = milkConversion;
+        this.visibleSize = visibleSize;
         this.femaleRatio = femaleRatio;
         this.defaults = defaults;
         this.pregnancyEnabled = pregnancyEnabled;
@@ -105,7 +110,7 @@ public final class BarnyardConfig {
     }
 
     public static BarnyardConfig defaults() {
-        return new BarnyardConfig(true, herdSticksByDefault(), false, false, false, false, 0.5, DEFAULT_SIZE, true, DEFAULT_PREGNANCY_TICKS, DEFAULT_LITTER, AgeSettings.DEFAULTS, BellySettings.DEFAULTS, Map.of(), List.of(), HungerSettings.DEFAULTS, Tuning.DEFAULTS);
+        return new BarnyardConfig(true, herdSticksByDefault(), false, false, false, false, true, 0.5, DEFAULT_SIZE, true, DEFAULT_PREGNANCY_TICKS, DEFAULT_LITTER, AgeSettings.DEFAULTS, BellySettings.DEFAULTS, Map.of(), List.of(), HungerSettings.DEFAULTS, Tuning.DEFAULTS);
     }
 
     // The dev client runs set -Dbarnyard_romance.herd_sticks=true; a config file's own herdSticks wins over it.
@@ -162,6 +167,10 @@ public final class BarnyardConfig {
         boolean colouredSheep = bool(object, "colouredSheep", false);
         boolean sheepDyeing = bool(object, "sheepDyeing", false);
         boolean milkConversion = bool(object, "milkConversion", false);
+        //? if <1.20.5 {
+        /*boolean visibleSize = bool(object, "visibleSize", true);
+        *///?} else
+        boolean visibleSize = true;
         double femaleRatio = clamp(number(object, "femaleRatio", 0.5), 0.0, 1.0);
         SizeSettings size = new SizeSettings(
                 number(object, "femaleScale", DEFAULT_SIZE.femaleScale()),
@@ -199,6 +208,7 @@ public final class BarnyardConfig {
                 colouredSheep,
                 sheepDyeing,
                 milkConversion,
+                visibleSize,
                 femaleRatio,
                 size,
                 pregnancyEnabled,
@@ -229,6 +239,8 @@ public final class BarnyardConfig {
         object.addProperty("colouredSheep", colouredSheep);
         object.addProperty("sheepDyeing", sheepDyeing);
         object.addProperty("milkConversion", milkConversion);
+        //? if <1.20.5
+        //object.addProperty("visibleSize", visibleSize);
         object.addProperty("femaleRatio", femaleRatio);
         object.addProperty("femaleScale", defaults.femaleScale());
         object.addProperty("maleScale", defaults.maleScale());
@@ -272,6 +284,10 @@ public final class BarnyardConfig {
     // Whether goats the mod tracks keep vanilla's long jump, which carries them over a pen's fence. Off by default.
     public boolean goatLongJumps() {
         return goatLongJumps;
+    }
+
+    public boolean visibleSize() {
+        return visibleSize;
     }
 
     // Whether tracked sheep keep vanilla's coloured fleeces when they spawn and pass their colour to their lambs. Off by

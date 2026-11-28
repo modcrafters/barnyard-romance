@@ -24,6 +24,7 @@ public class BarnyardRomanceGameTestsForge {
 
     private static void registerTests(RegisterGameTestsEvent event) {
         event.register(ForgeDataGameTests.class);
+        event.register(ForgeVisibleSizeGameTests.class);
         event.register(ForgeContainerGameTests.class);
         event.register(ForgeApiGameTests.class);
         event.register(ForgeSharedGameTests.class);

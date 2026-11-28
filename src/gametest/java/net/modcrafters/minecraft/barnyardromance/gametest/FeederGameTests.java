@@ -43,6 +43,7 @@ import net.modcrafters.minecraft.barnyardromance.eggs.EggsBlocks;
 import net.modcrafters.minecraft.barnyardromance.feed.FeedBlocks;
 import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
+import net.modcrafters.minecraft.barnyardromance.core.animal.BodyScale;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.stats.LiveFacts;
 import net.modcrafters.minecraft.barnyardromance.stats.api.StatKind;
@@ -61,7 +62,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.animal.Animal;
@@ -463,11 +463,7 @@ public final class FeederGameTests {
             animals.forEach(FeederGameTests::holdStill);
             penIn(helper, Jdk.first(animals));
             Services.DATA.set(animals.get(1), AnimalTraits.of(Sex.FEMALE, 1.3).with(CARE, FamiliarityState.NONE.fed(0.8, -1L).withOrigin(Origin.FARM)));
-            // 1.20.1 has no scale attribute: there the body stays vanilla-sized.
-            AttributeInstance scale = GameTestCompat.scaleAttribute(animals.get(1));
-            if (scale != null) {
-                scale.setBaseValue(1.3);
-            }
+            BodyScale.set(animals.get(1), 1.3);
             animals.get(1).refreshDimensions();
             familiar(animals.get(0), 0.8);
             familiar(animals.get(2), 0.8);

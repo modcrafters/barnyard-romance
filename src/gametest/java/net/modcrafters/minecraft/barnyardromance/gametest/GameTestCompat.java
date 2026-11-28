@@ -14,11 +14,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -153,11 +150,6 @@ public final class GameTestCompat {
     // The live entities of this type in the test's structure.
     public static <T extends Entity> List<T> entities(GameTestHelper helper, EntityType<T> type) {
         return helper.getEntities(type);
-    }
-
-    // The body's scale, or null where there is none (1.20.1 has no scale attribute).
-    public static @Nullable AttributeInstance scaleAttribute(LivingEntity entity) {
-        return entity.getAttribute(Attributes.SCALE);
     }
 
     // The block entity's save, with its id and position, as a chunk writes it.

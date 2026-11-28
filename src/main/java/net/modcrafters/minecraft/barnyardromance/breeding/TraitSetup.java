@@ -3,6 +3,7 @@ package net.modcrafters.minecraft.barnyardromance.breeding;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSex;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
+import net.modcrafters.minecraft.barnyardromance.core.animal.BodyScale;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeRanges;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
@@ -67,13 +68,15 @@ public final class TraitSetup {
     // back to vanilla's: the scale the mod gave it is undone, unless something else has changed it since, and a wolf
     // loses the strength its size gave it.
     private static void leaveVanilla(Animal animal, AnimalTraits traits) {
-        // 1.20.1 has no scale attribute: the size is kept and used, but the body stays vanilla-sized.
         //? if >=1.20.5 {
         AttributeInstance scale = animal.getAttribute(Attributes.SCALE);
         if (scale != null && scale.getBaseValue() != 1.0 && Math.abs(scale.getBaseValue() - traits.scale()) < 1.0e-6) {
             scale.setBaseValue(1.0);
         }
-        //?}
+        //?} else {
+        /*// 1.20.1's size is the mod's own (BodyScale): nothing else can have changed it.
+        BodyScale.set(animal, 1.0);
+        *///?}
         if (animal instanceof Wolf) {
             float maxBefore = animal.getMaxHealth();
             float share = animal.getHealth() / maxBefore;
@@ -154,12 +157,6 @@ public final class TraitSetup {
     }
 
     private static void applyScale(Animal animal, double scale) {
-        // 1.20.1 has no scale attribute (see leaveVanilla).
-        //? if >=1.20.5 {
-        AttributeInstance attribute = animal.getAttribute(Attributes.SCALE);
-        if (attribute != null) {
-            attribute.setBaseValue(scale);
-        }
-        //?}
+        BodyScale.set(animal, scale);
     }
 }

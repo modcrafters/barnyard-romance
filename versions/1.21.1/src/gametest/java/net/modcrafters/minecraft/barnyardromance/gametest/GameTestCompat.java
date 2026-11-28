@@ -10,12 +10,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -143,10 +140,6 @@ public final class GameTestCompat {
 
     public static <T extends Entity> List<T> entities(GameTestHelper helper, EntityType<T> type) {
         return helper.getEntities(type);
-    }
-
-    public static @Nullable AttributeInstance scaleAttribute(LivingEntity entity) {
-        return entity.getAttribute(Attributes.SCALE);
     }
 
     public static CompoundTag saved(GameTestHelper helper, BlockEntity blockEntity) {

@@ -541,7 +541,7 @@ public final class BreedingGameTests {
         return young;
     }
 
-    // The scale attribute where there is one; 1.20.1 has none, and there it's the size the body would take.
+    // The size the body takes (BodyScale): the scale attribute, or 1.20.1's stored size.
     private static void assertBodyScale(GameTestHelper helper, Animal animal, double expected) {
         double scale = AnimalSex.currentScale(animal);
         helper.assertTrue(Math.abs(scale - expected) < 1.0e-6, "the body's scale is " + scale + ", not " + expected);
