@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.client;
 
+import net.modcrafters.minecraft.barnyardromance.core.animal.BodyScale;
 import net.modcrafters.minecraft.barnyardromance.eggs.NestOccupant;
 import net.modcrafters.minecraft.barnyardromance.eggs.NestingBoxBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -69,7 +70,7 @@ public final class NestingBoxHen {
     }
 
     private static SittingFit sittingFit(Entity hen) {
-        double scale = hen instanceof LivingEntity living ? living.getScale() : 1.0;
+        double scale = hen instanceof LivingEntity living ? BodyScale.drawn(living) : 1.0;
         return SittingFit.of(BuiltInRegistries.ENTITY_TYPE.getKey(hen.getType()).toString(), hen.getBbHeight(), scale);
     }
 }

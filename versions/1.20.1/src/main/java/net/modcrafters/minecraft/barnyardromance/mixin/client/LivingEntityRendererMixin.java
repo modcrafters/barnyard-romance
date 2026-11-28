@@ -2,8 +2,10 @@ package net.modcrafters.minecraft.barnyardromance.mixin.client;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.modcrafters.minecraft.barnyardromance.core.animal.BodyScale;
 import net.modcrafters.minecraft.barnyardromance.look.AnimalLooks;
 import net.modcrafters.minecraft.barnyardromance.look.HornDraw;
 import net.modcrafters.minecraft.barnyardromance.look.HornRenderer;
@@ -18,6 +20,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // 1.20.1's copy: render() draws the model straight away, so the belly, hiding and horns all happen inside it. Models
@@ -53,6 +56,17 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
         if (belly != 1.0f) {
             poseStack.scale(belly, 1.0f, 1.0f);
         }
+    }
+
+    // An upside-down (Dinnerbone or Grumm) animal is lifted by its sized hitbox's height, under EntityRenderDispatcherMixin's
+    // scale, which would lift it by its size twice. Divided back, as 1.21.1 does.
+    @ModifyArg(
+            method = "setupRotations",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"),
+            index = 1
+    )
+    private float barnyardromance$flipAtSize(float lift, @Local(argsOnly = true) T entity) {
+        return lift / BodyScale.drawn(entity);
     }
 
     @WrapOperation(
