@@ -51,6 +51,24 @@ class CompatMixinsTest {
         assertEquals(Set.of("MoobloomConversionMixin"), Set.copyOf(mixins));
     }
 
+    //? if <1.20.5 {
+    /*@Test
+    void naturalistsOstrichSeatComesWithTheOstrich() {
+        assertEquals(Set.of("NaturalistOstrichSeatMixin"),
+                Set.copyOf(CompatMixins.mixinsFor("com/crispytwig/naturalist/world/entity/animal/ostrich/Ostrich.class"::equals)));
+    }
+
+    // GeckoLib's renderer is client code: a dedicated server has GeckoLib's class but none of Minecraft's client ones.
+    @Test
+    void geckoLibMixinsComeOnlyOnAClientWithGeckoLib() {
+        String geckoLib = "software/bernie/geckolib/renderer/GeoEntityRenderer.class";
+        String client = "net/minecraft/client/Minecraft.class";
+        assertEquals(Set.of("client.GeckoLibLeashMixin", "client.GeckoLibUpsideDownMixin"),
+                Set.copyOf(CompatMixins.mixinsFor(probe -> probe.equals(geckoLib) || probe.equals(client))));
+        assertEquals(Set.of(), Set.copyOf(CompatMixins.mixinsFor(geckoLib::equals)));
+    }
+    *///?}
+
     @Test
     void theTestClassLoaderHasNoModClassesSoNothingIsListed() {
         ClassLoader loader = CompatMixinsTest.class.getClassLoader();

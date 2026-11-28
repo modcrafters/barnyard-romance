@@ -43,6 +43,8 @@ class FeatureBoundaryScanTest {
             "1.20.1/mixin/client/ChickenModelAccessor",
             "1.20.1/mixin/client/EntityRenderDispatcherMixin",
             "1.20.1/mixin/client/EntityRendererNameTagMixin",
+            "1.20.1/mixin/client/GeckoLibLeashMixin",
+            "1.20.1/mixin/client/GeckoLibUpsideDownMixin",
             "1.20.1/mixin/client/InventoryScreenMixin",
             "1.20.1/mixin/client/MobRendererLeashMixin",
             "1.20.1/mixin/client/QuadrupedModelAccessor",
