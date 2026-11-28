@@ -49,6 +49,7 @@ public final class ForgeVisibleSizeGameTests {
         TESTS.put("applying_synced_size_refreshes_the_hitbox", ForgeVisibleSizeGameTests::applyingSyncedSizeRefreshesTheHitbox);
         TESTS.put("with_visible_size_off_the_hitbox_is_vanilla", ForgeVisibleSizeGameTests::withVisibleSizeOffTheHitboxIsVanilla);
         TESTS.put("a_turtle_when_tracked_gets_its_size", ForgeVisibleSizeGameTests::aTurtleWhenTrackedGetsItsSize);
+        TESTS.put("a_sized_cow_on_a_block_centre_sets_off", ForgeVisibleSizeGameTests::aSizedCowOnABlockCentreSetsOff);
     }
 
     private ForgeVisibleSizeGameTests() {
@@ -58,7 +59,7 @@ public final class ForgeVisibleSizeGameTests {
     @GameTestGenerator
     public static Collection<TestFunction> generated() {
         return TESTS.entrySet().stream()
-                .map(test -> new TestFunction(test.getKey(), Constants.MOD_ID + "." + test.getKey(), PEN, 20, 0L, true, test.getValue()))
+                .map(test -> new TestFunction(test.getKey(), Constants.MOD_ID + "." + test.getKey(), PEN, 100, 0L, true, test.getValue()))
                 .toList();
     }
 
@@ -194,8 +195,28 @@ public final class ForgeVisibleSizeGameTests {
         helper.succeed();
     }
 
+    // Forge 1.20.1's path following (its MC-94054 fix) steps a mob on from a node when it's within half its width of
+    // the node's centre, worked out as (width + 1) / 2 in floats. For a mob on a block's centre the two are equal, and
+    // for most widths float rounding put it a hair over, so a sized animal spawned or teleported to a centre never left
+    // its first node. This size (a width of 0.9489154) was one that stuck.
+    private static void aSizedCowOnABlockCentreSetsOff(GameTestHelper helper) {
+        Cow cow = sized(helper, 1.0543505533551587);
+        Vec3[] start = {null};
+        helper.runAfterDelay(10, () -> {
+            cow.teleportTo(Math.floor(cow.getX()) + 0.5, cow.getY(), Math.floor(cow.getZ()) + 0.5);
+            start[0] = cow.position();
+            cow.getNavigation().moveTo(cow.getX() + 3.0, cow.getY(), cow.getZ(), 1.0);
+        });
+        helper.runAfterDelay(70, () -> {
+            double moved = cow.position().distanceTo(start[0]);
+            helper.assertTrue(moved >= 1.0, "the cow only moved " + moved + " from " + start[0] + " (width " + cow.getBbWidth() + ")");
+            helper.succeed();
+        });
+    }
+
     static Cow sized(GameTestHelper helper, double scale) {
-        Cow cow = helper.spawn(EntityType.COW, new BlockPos(3, 1, 4));
+        // On the pen's floor, which is a block up.
+        Cow cow = helper.spawn(EntityType.COW, new BlockPos(3, 2, 4));
         Services.DATA.set(cow, AnimalTraits.of(Sex.MALE, scale));
         AnimalTicks.joined(cow);
         return cow;

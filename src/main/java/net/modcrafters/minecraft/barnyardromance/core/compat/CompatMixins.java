@@ -29,6 +29,9 @@ final class CompatMixins {
             Map.entry("EnvironmentalDuckEggTimerMixin", ENVIRONMENTAL_DUCK),
             Map.entry("EnvironmentalThrownEggMixin", "com/teamabnormals/environmental/common/entity/projectile/ThrownDuckEgg.class"),
             Map.entry("EnvironmentalLitterMixin", "com/teamabnormals/environmental/core/other/EnvironmentalEvents.class")
+            // Mixins only the 1.20.1 build has.
+            //? if <1.20.5
+            //, Map.entry("NaturalistOstrichSeatMixin", "com/crispytwig/naturalist/world/entity/animal/ostrich/Ostrich.class")
     );
 
     // The mixins whose probe class file is present.

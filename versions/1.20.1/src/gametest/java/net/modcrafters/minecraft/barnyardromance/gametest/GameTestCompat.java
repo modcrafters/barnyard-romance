@@ -197,4 +197,14 @@ public final class GameTestCompat {
         return helper.getLevel().getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
                 .map(recipe -> new RecipeHolder<>(recipe.getId(), recipe));
     }
+
+    // How far above the vehicle's feet its rider sits, before the rider's own offset.
+    public static double seatHeight(Entity vehicle, Entity rider) {
+        return vehicle.getPassengersRidingOffset();
+    }
+
+    // Puts the rider on the vehicle whether or not it would get on by itself.
+    public static boolean ride(Entity rider, Entity vehicle) {
+        return rider.startRiding(vehicle, true);
+    }
 }

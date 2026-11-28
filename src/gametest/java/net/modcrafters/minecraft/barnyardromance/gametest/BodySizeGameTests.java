@@ -1,6 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.gametest;
 
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Pose;
@@ -24,7 +25,12 @@ public final class BodySizeGameTests {
             new BreedingGameTests.Case("a_big_horse_has_a_big_hitbox", 20, BodySizeGameTests::aBigHorseHasABigHitbox),
             new BreedingGameTests.Case("a_calf_keeps_vanillas_baby_size", 20, BodySizeGameTests::aCalfKeepsVanillasBabySize),
             new BreedingGameTests.Case("a_calf_grows_into_its_size", 20, BodySizeGameTests::aCalfGrowsIntoItsSize),
-            new BreedingGameTests.Case("a_sitting_camel_keeps_its_size", 20, BodySizeGameTests::aSittingCamelKeepsItsSize)
+            new BreedingGameTests.Case("a_sitting_camel_keeps_its_size", 20, BodySizeGameTests::aSittingCamelKeepsItsSize),
+            new BreedingGameTests.Case("a_big_horses_seat_is_higher_by_its_size", 20, BodySizeGameTests::aBigHorsesSeatIsHigherByItsSize)
+            // 26.3's own camel seat isn't in proportion to its scale (2.0 becomes 2.475 at 1.2), so this pins 1.20.1 to
+            // 1.21.1's, which is.
+            //? if <26.1
+            //, new BreedingGameTests.Case("a_big_camels_seat_is_higher_by_its_size", 20, BodySizeGameTests::aBigCamelsSeatIsHigherByItsSize)
     );
 
     private BodySizeGameTests() {
@@ -85,6 +91,32 @@ public final class BodySizeGameTests {
             big.setPose(Pose.SITTING);
             assertScaled(helper, "sitting height", small.getBbHeight(), big.getBbHeight(), BIG);
         });
+    }
+
+    // Where a rider sits, above the vehicle's feet and before the rider's own offset. 1.20.1's camel works its seat out
+    // from its unsized dimensions, so the mod scales it there.
+    public static void aBigCamelsSeatIsHigherByItsSize(GameTestHelper helper) {
+        assertSeatScaled(helper, EntityTypes.CAMEL);
+    }
+
+    public static void aBigHorsesSeatIsHigherByItsSize(GameTestHelper helper) {
+        assertSeatScaled(helper, EntityTypes.HORSE);
+    }
+
+    static void assertSeatScaled(GameTestHelper helper, EntityType<? extends Animal> type) {
+        Animal small = sized(helper, type, 2, 1.0);
+        Animal big = sized(helper, type, 6, BIG);
+        Entity smallRider = rider(helper, small, 2);
+        Entity bigRider = rider(helper, big, 6);
+
+        afterATick(helper, () -> assertScaled(helper, "seat height", GameTestCompat.seatHeight(small, smallRider),
+                GameTestCompat.seatHeight(big, bigRider), BIG));
+    }
+
+    private static Entity rider(GameTestHelper helper, Animal vehicle, int x) {
+        Entity rider = GameTestCompat.spawn(helper, EntityTypes.ZOMBIE, x, 1, 6);
+        helper.assertTrue(GameTestCompat.ride(rider, vehicle), "the zombie couldn't get on the " + vehicle);
+        return rider;
     }
 
     private static Animal sized(GameTestHelper helper, EntityType<? extends Animal> type, int x, double scale) {

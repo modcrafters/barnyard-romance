@@ -31,4 +31,9 @@ public class FabricBodySizeGameTests {
     public void aSittingCamelKeepsItsSize(GameTestHelper helper) {
         BodySizeGameTests.aSittingCamelKeepsItsSize(helper);
     }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void aBigHorsesSeatIsHigherByItsSize(GameTestHelper helper) {
+        BodySizeGameTests.aBigHorsesSeatIsHigherByItsSize(helper);
+    }
 }

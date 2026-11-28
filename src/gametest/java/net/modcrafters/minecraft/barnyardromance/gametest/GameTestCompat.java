@@ -166,4 +166,14 @@ public final class GameTestCompat {
     public static Optional<RecipeHolder<CraftingRecipe>> craftingRecipe(GameTestHelper helper, CraftingInput input) {
         return helper.getLevel().getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel());
     }
+
+    // How far above the vehicle's feet its rider sits, before the rider's own offset.
+    public static double seatHeight(Entity vehicle, Entity rider) {
+        return vehicle.getPassengerRidingPosition(rider).y - vehicle.getY();
+    }
+
+    // Puts the rider on the vehicle whether or not it would get on by itself.
+    public static boolean ride(Entity rider, Entity vehicle) {
+        return rider.startRiding(vehicle, true, true);
+    }
 }
