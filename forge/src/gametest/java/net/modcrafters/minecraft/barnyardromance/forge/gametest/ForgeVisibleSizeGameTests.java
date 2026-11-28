@@ -45,6 +45,10 @@ public final class ForgeVisibleSizeGameTests {
         TESTS.put("with_visible_size_off_an_animal_goes_back_to_vanilla", ForgeVisibleSizeGameTests::withVisibleSizeOffAnAnimalGoesBackToVanilla);
         TESTS.put("applied_size_survives_save_and_load", ForgeVisibleSizeGameTests::appliedSizeSurvivesSaveAndLoad);
         TESTS.put("applied_size_syncs_to_tracking_player", ForgeVisibleSizeGameTests::appliedSizeSyncsToTrackingPlayer);
+        TESTS.put("a_cow_loaded_from_a_save_takes_its_size_when_it_joins", ForgeVisibleSizeGameTests::aCowLoadedFromASaveTakesItsSizeWhenItJoins);
+        TESTS.put("applying_synced_size_refreshes_the_hitbox", ForgeVisibleSizeGameTests::applyingSyncedSizeRefreshesTheHitbox);
+        TESTS.put("with_visible_size_off_the_hitbox_is_vanilla", ForgeVisibleSizeGameTests::withVisibleSizeOffTheHitboxIsVanilla);
+        TESTS.put("a_turtle_when_tracked_gets_its_size", ForgeVisibleSizeGameTests::aTurtleWhenTrackedGetsItsSize);
     }
 
     private ForgeVisibleSizeGameTests() {
@@ -137,11 +141,68 @@ public final class ForgeVisibleSizeGameTests {
         }
     }
 
+    // Loading puts the stored size back but doesn't work the hitbox out again; joining does.
+    private static void aCowLoadedFromASaveTakesItsSizeWhenItJoins(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        CompoundTag tag = sized(helper, 1.2).saveWithoutId(new CompoundTag());
+        Animal loaded = EntityType.COW.create(level);
+        loaded.load(tag);
+
+        AnimalTicks.joined(loaded);
+
+        assertWidth(helper, loaded, EntityType.COW.getDimensions().width * 1.2f);
+        helper.succeed();
+    }
+
+    // What the client does with the server's size: the same hitbox as the server's, or a ridden animal is snapped back.
+    private static void applyingSyncedSizeRefreshesTheHitbox(GameTestHelper helper) {
+        Animal copy = EntityType.COW.create(helper.getLevel());
+        AnimalDataSync.apply(new AnimalDataSync.Payload(copy.getId(),
+                List.of(new AnimalDataSync.Entry<>(BodyScale.APPLIED, Optional.of(1.2)))), copy);
+
+        assertWidth(helper, copy, EntityType.COW.getDimensions().width * 1.2f);
+        helper.succeed();
+    }
+
+    private static void withVisibleSizeOffTheHitboxIsVanilla(GameTestHelper helper) {
+        BarnyardConfig config = BarnyardConfig.current();
+        Cow cow;
+        try {
+            BarnyardConfig.set(BarnyardConfig.parse("{\"visibleSize\": false}"));
+            cow = sized(helper, 1.2);
+        } finally {
+            BarnyardConfig.set(config);
+        }
+
+        assertWidth(helper, cow, EntityType.COW.getDimensions().width);
+        helper.succeed();
+    }
+
+    // A turtle has its own getScale(), so the size goes on after every override, in Forge's size event.
+    private static void aTurtleWhenTrackedGetsItsSize(GameTestHelper helper) {
+        BarnyardConfig config = BarnyardConfig.current();
+        Animal turtle = helper.spawn(EntityType.TURTLE, new BlockPos(3, 1, 4));
+        try {
+            BarnyardConfig.set(BarnyardConfig.parse("{\"species\": {\"minecraft:turtle\": {\"enabled\": true}}}"));
+            Services.DATA.set(turtle, AnimalTraits.of(Sex.MALE, 1.2));
+            AnimalTicks.joined(turtle);
+        } finally {
+            BarnyardConfig.set(config);
+        }
+
+        assertWidth(helper, turtle, EntityType.TURTLE.getDimensions().width * 1.2f);
+        helper.succeed();
+    }
+
     static Cow sized(GameTestHelper helper, double scale) {
         Cow cow = helper.spawn(EntityType.COW, new BlockPos(3, 1, 4));
         Services.DATA.set(cow, AnimalTraits.of(Sex.MALE, scale));
         AnimalTicks.joined(cow);
         return cow;
+    }
+
+    private static void assertWidth(GameTestHelper helper, Animal animal, float expected) {
+        helper.assertTrue(Math.abs(animal.getBbWidth() - expected) < 1.0e-4, "the width is " + animal.getBbWidth() + ", not " + expected);
     }
 
     private static void assertApplied(GameTestHelper helper, Animal animal, double expected) {

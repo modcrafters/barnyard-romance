@@ -49,6 +49,7 @@ import net.modcrafters.minecraft.barnyardromance.gametest.PailGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.ProductGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.StatGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.TrackingGameTests;
+import net.modcrafters.minecraft.barnyardromance.gametest.BodySizeGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.UntitledDuckModGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.UpkeepGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.VigourGameTests;
@@ -109,6 +110,7 @@ public final class ForgeSharedGameTests {
         cases.addAll(MeadowGameTests.CASES);
         cases.addAll(AutumnityEnvironmentalGameTests.CASES);
         cases.addAll(TrackingGameTests.CASES);
+        cases.addAll(BodySizeGameTests.CASES);
         cases.addAll(ConversionGameTests.CASES);
         cases.addAll(VigourGameTests.CASES);
         cases.addAll(UpkeepGameTests.CASES);

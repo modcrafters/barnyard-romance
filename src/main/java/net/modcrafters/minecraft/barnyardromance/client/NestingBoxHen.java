@@ -37,6 +37,10 @@ public final class NestingBoxHen {
             if (hen == null) {
                 return null;
             }
+            //? if <1.20.5 {
+            /*// Loading her stored size doesn't work out her hitbox, which her fit in the box reads (see BodyScale).
+            hen.refreshDimensions();
+            *///?}
             // She never joins the client's world, so she gets an id no real entity has: rendering asks for one.
             hen.setId(-1 - (box.getBlockPos().hashCode() & Integer.MAX_VALUE));
             float yaw = box.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot();

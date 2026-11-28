@@ -11,6 +11,7 @@ import net.modcrafters.minecraft.barnyardromance.compat.legacy.CustomPacketPaylo
 import net.modcrafters.minecraft.barnyardromance.compat.legacy.RegistryFriendlyByteBuf;
 import net.modcrafters.minecraft.barnyardromance.compat.legacy.StreamCodec;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
+import net.modcrafters.minecraft.barnyardromance.core.animal.BodyScale;
 import net.modcrafters.minecraft.barnyardromance.core.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.barnyardromance.forge.platform.ForgeNetworkService;
@@ -71,8 +72,14 @@ public final class AnimalDataSync {
         if (values == null) {
             return;
         }
+        boolean resized = false;
         for (Entry<?> entry : payload.entries()) {
             entry.applyTo(values);
+            resized |= entry.key() == BodyScale.APPLIED;
+        }
+        // The server's size for the body: the client's hitbox must match the server's (see BodySize).
+        if (resized) {
+            animal.refreshDimensions();
         }
     }
 

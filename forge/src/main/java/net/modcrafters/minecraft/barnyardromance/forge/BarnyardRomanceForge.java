@@ -60,6 +60,7 @@ public class BarnyardRomanceForge {
         // The public API's events become Forge events here.
         ForgeBridge.register();
         ForgeAnimalData.register(modBus);
+        BodySize.register();
         SpeciesTrackedCondition.register();
         ConfigEnabledCondition.register();
         // Cow milk in pails is Forge's own milk fluid, which is off unless a mod asks for it.
