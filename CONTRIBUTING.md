@@ -83,12 +83,13 @@ CI runs client tests only on Fabric 26.3. NeoForge 1.21.1 has its own copy of th
 - A hen sitting in a nesting box is drawn inside it.
 - Sneaking while looking at an animal shows its stat card, and the herd book opens, pages and shows heads.
 
-Forge 1.20.1 has its own copies of the screens, the hover card and the renderer mixins, so check it the same way with `gradlew :forge:1.20.1:runClient`. Big and small animals are drawn the same size there; that's the known gap, not a bug.
+Forge 1.20.1 has its own copies of the screens, the hover card and the renderer mixins, and it draws animals' sizes with its own hooks, so check it the same way with `gradlew :forge:1.20.1:runClient`.
 
 - The herd book opens with its bookmark tabs, turns pages with the mouse wheel and Page Up and Page Down, and its icons show their tooltips.
 - The feeder, nesting box and pail windows show their sprites, and a pail shows its milk.
 - A pregnant cow widens sideways, and horns, combs and wattles look as they do on 1.21.1, on cattle, goats, sheep and chickens.
 - Looking at an animal shows its card, sneaking shows the stat card, and both show the same after a relog on a dedicated server (`gradlew :forge:1.20.1:runServer`).
+- Big and small animals look their size side by side, feet on the ground, with shadows to match. A name tag sits just above the head at its usual size, a lead reaches the fence or player, an animal named Dinnerbone hangs upside down within its hitbox (F3+B), and a big horse fits its own inventory screen. A rider on a big horse, camel or ostrich sits on its back, and riding one along a wall or through a 2-wide gap doesn't snap back. The same goes for ducks in `runClientFarmMods` (GeckoLib) and Naturalist's animals.
 - The compat hooks apply in a real game, not only in the dev runs, which use Mojang's names: put the release jar (from `forge/versions/1.20.1/build/libs`) and the compat mods' own jars on a real Forge 1.20.1 server started with `-Dmixin.debug.export=true`, summon each compat animal and thrown egg, and check with `javap -c` that the classes in `.mixin.out` call the mod's `barnyardromance$` handlers.
 - The same jar loads on NeoForge 1.20.1 (the `net.neoforged:forge:1.20.1-47.1.106` installer from maven.neoforged.net): the world loads, the log has no mixin failures, and a summoned cow has a `sex` in `barnyard_romance:animal_data` (`data get entity`).
 

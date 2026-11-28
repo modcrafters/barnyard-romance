@@ -2,13 +2,13 @@
 
 A Minecraft Java mod for Fabric, NeoForge and Forge that adds male/female animals, sex-based size and visuals, realistic breeding rules, pregnancy, and food-driven pregnancy progress, inspired by classic TerraFirmaCraft, working for vanilla farm animals, working animals, dogs and cats, and for other animals a pack opts in (see [Which species are tracked](#which-species-are-tracked)).
 
-Animals get a saved sex and a sex-based `minecraft:scale` (not drawn on 1.20.1, see [1.20.1 differences](#1201-differences)). Wild animals are only S or M. A baby takes the average of its parents and has a chance to come out one band larger, so L and XL come from breeding. The tooltip shows S, M, L, or XL. A small animal drops 2–3 meat and a large one drops 8–9. A wolf bites and lasts by its size: the smallest female bites for 1 with half a vanilla wolf's health, a wolf halfway between the sizes is a vanilla wolf, and the largest male bites for 8 with half again the health; damage taken is unchanged. Looking at an animal also shows the tooltip above it. A male and a female breed into a pregnancy instead of an instant baby; only the female falls in love, and the mod finds her a male (see [Rival males](#rival-males)). The default lasts one Minecraft day (20 real minutes) and the litter size is 1; both are set in `config/barnyard_romance.json`. Time skipped by sleeping or with `/time add` counts towards a pregnancy too, even for an animal that was unloaded at the time. Food-driven progress is not in yet.
+Animals get a saved sex and a sex-based `minecraft:scale` (on 1.20.1, the mod's own stand-in for it, see [1.20.1 differences](#1201-differences)). Wild animals are only S or M. A baby takes the average of its parents and has a chance to come out one band larger, so L and XL come from breeding. The tooltip shows S, M, L, or XL. A small animal drops 2–3 meat and a large one drops 8–9. A wolf bites and lasts by its size: the smallest female bites for 1 with half a vanilla wolf's health, a wolf halfway between the sizes is a vanilla wolf, and the largest male bites for 8 with half again the health; damage taken is unchanged. Looking at an animal also shows the tooltip above it. A male and a female breed into a pregnancy instead of an instant baby; only the female falls in love, and the mod finds her a male (see [Rival males](#rival-males)). The default lasts one Minecraft day (20 real minutes) and the litter size is 1; both are set in `config/barnyard_romance.json`. Time skipped by sleeping or with `/time add` counts towards a pregnancy too, even for an animal that was unloaded at the time. Food-driven progress is not in yet.
 
 The sizes come from `femaleScale`, `maleScale` and `scaleVariation` in `config/barnyard_romance.json`, 0.87, 1.13 and 0.1 on a new install; an existing install keeps the numbers already in its file until you edit them. Changes need a restart. When the numbers change, every animal keeps its size band and grows or shrinks to match.
 
 ## Bellies and horns
 
-These change only how animals are drawn, on the client. Nothing new is saved or sent. On 1.20.1, animals are not drawn bigger or smaller.
+These change only how animals are drawn, on the client. Nothing new is saved or sent.
 
 - **Pregnant belly:** a pregnant female gets wider as her pregnancy goes on. Her height, length and hitbox stay the same. She starts to widen at `bellyStart` (default 0.4, so 40% of the way through) and ends `bellyMaxWiden` wider (default 0.15). Both keys go in `config/barnyard_romance.json`, either at the top level or in a species entry.
 - **Horns:** rams, bulls and billy goats have horns. Ewes, cows and nanny goats sometimes have small ones. Babies have none. Horns appear when an animal turns young and grow until it is an adult. Vanilla's own cow and goat horns are hidden on animals the mod draws horns for.
@@ -315,7 +315,7 @@ All of the mod's text is in `assets/barnyard_romance/lang/en_us.json`. To transl
 
 The 1.20.1 jar is for Forge 47.1 or newer, and it also loads on NeoForge 1.20.1. It differs from the newer versions in these ways:
 
-- Animals don't look bigger or smaller: Minecraft 1.20.1 has no scale attribute, which came in 1.20.5. Size still counts, though: meat drops, a wolf's bite and health, babies' sizes and the size on the card work as on the newer versions.
+- Minecraft 1.20.1 has no scale attribute (it came in 1.20.5), so the mod sizes animals' bodies, hitboxes, shadows and riders' seats with its own hooks. If another mod that resizes entities clashes with them, set `visibleSize` in `config/barnyard_romance.json` to `false`. It's `true` by default, and only the 1.20.1 config has it. Off, every animal on the server looks and takes up room as in vanilla, for every player on it; size still counts for everything else, such as meat drops, a wolf's bite and health, babies' sizes and the size on the card. Needs a restart.
 - The herd book has no head close-ups, as on 1.21.1.
 - Upgrading a world from 1.20.1 to a newer Minecraft resets Barnyard Romance data: animals' sex, size, familiarity and pregnancy, plus herd book, pail and egg data. 1.20.1 saves it in its own way, and nothing carries it over.
 - Pigs eat silently, and the card above an animal doesn't follow view bobbing or zoom mods, as on 1.21.1.
@@ -330,7 +330,7 @@ Game tests that work differently on 1.20.1:
 
 - The creative tab: Forge 1.20.1 fills a tab only on the client, so the server test checks the list of items the tab is given, and the tab itself is checked by hand.
 - The herd book over the network: 1.20.1 sends text as chat JSON, which turns numbers in a translation into text. The book reads the same on screen, so the test checks that what comes back encodes to the same bytes instead of being equal.
-- An untracked fox's size: with no scale attribute, no other mod can scale an animal, so the test skips the fox another mod scaled.
+- An untracked fox's size: 1.20.1's body size is the mod's own, so no other mod can scale an animal, and the test skips the fox another mod scaled.
 
 ## For mod developers
 
