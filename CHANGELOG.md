@@ -8,6 +8,8 @@ After publishing, the action prepares the next development version and archives 
 
 ## Unreleased
 
+## 0.0.7
+
 - On 1.20.1, animals look bigger or smaller by their size, as on the newer versions, with hitboxes, shadows and riders' seats to match. If another mod that resizes entities clashes, `visibleSize` in the 1.20.1 server config turns it off for everyone on the server.
 - Meadow's wooly bulls have bigger horns, and most wooly cows have none: one in four has a pair of small nubs.
 - Hovering a Bird Feeder, Trough, Feeder, Manger or Pet Bowl lists the animals it feeds, including other mods' animals.
