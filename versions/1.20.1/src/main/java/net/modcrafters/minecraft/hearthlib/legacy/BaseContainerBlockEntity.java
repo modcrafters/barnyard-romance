@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.compat.legacy;
+package net.modcrafters.minecraft.hearthlib.legacy;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;

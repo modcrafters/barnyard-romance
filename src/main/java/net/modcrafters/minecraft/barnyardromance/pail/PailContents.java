@@ -24,7 +24,7 @@ public record PailContents(@Nullable Identifier fluid, int amount) {
             //? if >=1.20.5 {
             ByteBufCodecs.optional(Identifier.STREAM_CODEC), contents -> Optional.ofNullable(contents.fluid()),
             //?} else {
-            /*ByteBufCodecs.optional(net.modcrafters.minecraft.barnyardromance.compat.legacy.LegacyStreamCodecs.IDENTIFIER), contents -> Optional.ofNullable(contents.fluid()),
+            /*ByteBufCodecs.optional(net.modcrafters.minecraft.hearthlib.legacy.LegacyStreamCodecs.IDENTIFIER), contents -> Optional.ofNullable(contents.fluid()),
             *///?}
             ByteBufCodecs.VAR_INT, PailContents::amount,
             (fluid, amount) -> new PailContents(fluid.orElse(null), amount));

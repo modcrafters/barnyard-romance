@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.compat.legacy;
+package net.modcrafters.minecraft.hearthlib.legacy;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.FriendlyByteBuf;

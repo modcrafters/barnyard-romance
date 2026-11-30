@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.compat.legacy;
+package net.modcrafters.minecraft.hearthlib.legacy;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.resources.ResourceLocation;

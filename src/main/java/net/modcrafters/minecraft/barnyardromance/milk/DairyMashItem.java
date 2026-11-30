@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 //? if >=1.20.5 {
 public class DairyMashItem extends Item {
 //?} else
-//public class DairyMashItem extends net.modcrafters.minecraft.barnyardromance.compat.legacy.LoreItem {
+//public class DairyMashItem extends net.modcrafters.minecraft.hearthlib.legacy.LoreItem {
     public DairyMashItem(Properties properties) {
         super(properties);
     }

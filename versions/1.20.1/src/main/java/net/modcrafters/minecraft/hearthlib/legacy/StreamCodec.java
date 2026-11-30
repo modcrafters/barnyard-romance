@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.compat.legacy;
+package net.modcrafters.minecraft.hearthlib.legacy;
 
 import com.mojang.datafixers.util.Function3;
 import com.mojang.datafixers.util.Function4;

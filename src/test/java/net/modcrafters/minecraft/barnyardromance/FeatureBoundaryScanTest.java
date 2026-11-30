@@ -32,8 +32,8 @@ class FeatureBoundaryScanTest {
     private static final Set<String> CORE_CLASSES_IN_HOOK_PACKAGES = Set.of("mixin/AnimalEating",
             "mixin/AnimalLoveCauseAccessor", "mixin/OcelotAccessor", "mixin/MobGoalsAccessor", "mixin/LlamaAccessor",
             "mixin/EntityRandomAccessor");
-    // 1.20.1's stand-ins for vanilla classes it doesn't have yet (versions/1.20.1/.../compat/legacy) count as core.
-    private static final String LEGACY_PACKAGE = "compat/legacy";
+    // 1.20.1's own helper for calls it makes differently (versions/1.20.1/.../core/legacy) is a file only that version has.
+    private static final String LEGACY_PACKAGE = "core/legacy";
     // Files one version adds rather than overrides, as <version>/<path>; anything else under versions/ needs a main file.
     private static final Set<String> VERSION_ONLY = Set.of(
             "1.20.1/mixin/AnimalHurtLoveMixin",

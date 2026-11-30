@@ -21,7 +21,7 @@ import net.modcrafters.minecraft.barnyardromance.client.NestingBoxScreen;
 import net.modcrafters.minecraft.barnyardromance.client.OldHeartParticle;
 import net.modcrafters.minecraft.barnyardromance.client.PailScreen;
 import net.modcrafters.minecraft.barnyardromance.client.PregnancyHeartParticle;
-import net.modcrafters.minecraft.barnyardromance.compat.legacy.LegacyGui;
+import net.modcrafters.minecraft.hearthlib.legacy.LegacyGui;
 import net.modcrafters.minecraft.barnyardromance.core.config.ClientConfig;
 import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardParticles;

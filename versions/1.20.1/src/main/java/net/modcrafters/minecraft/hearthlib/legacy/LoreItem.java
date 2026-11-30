@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.compat.legacy;
+package net.modcrafters.minecraft.hearthlib.legacy;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;

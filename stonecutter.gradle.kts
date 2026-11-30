@@ -60,9 +60,9 @@ stonecutter parameters {
             )
         }
         // 1.20.1 has no stream codecs, custom payloads or item components (all 1.20.5), so it imports the mod's own
-        // stand-ins of the same shape from compat.legacy, which only the 1.20.1 build has.
+        // stand-ins of the same shape from Hearth Lib's legacy package, which only the 1.20.1 build has.
         string(current.parsed >= "1.20.5") {
-            val legacy = "net.modcrafters.minecraft.barnyardromance.compat.legacy"
+            val legacy = "net.modcrafters.minecraft.hearthlib.legacy"
             replace("$legacy.StreamCodec;", "net.minecraft.network.codec.StreamCodec;")
             replace("$legacy.ByteBufCodecs;", "net.minecraft.network.codec.ByteBufCodecs;")
             replace("$legacy.RegistryFriendlyByteBuf;", "net.minecraft.network.RegistryFriendlyByteBuf;")
@@ -81,9 +81,9 @@ stonecutter parameters {
             replace("$gametestLegacy.RecipeHolder;", "net.minecraft.world.item.crafting.RecipeHolder;")
         }
         // Methods 1.20.5 and later added or renamed, as 1.20.1 has them. The calls the mod's own helper stands in for
-        // (compat.legacy.Legacy) are written out whole, receiver and all, so nothing else turns into them.
+        // (core.legacy.Legacy) are written out whole, receiver and all, so nothing else turns into them.
         string(current.parsed >= "1.20.5") {
-            val legacy = "net.modcrafters.minecraft.barnyardromance.compat.legacy.Legacy"
+            val legacy = "net.modcrafters.minecraft.barnyardromance.core.legacy.Legacy"
             replace("ItemStack.isSameItemSameTags(", "ItemStack.isSameItemSameComponents(")
             // DataResult.getOrThrow() came with DataFixerUpper 7; 6 takes whether to allow a partial result, and a
             // callback for the error before it throws.
@@ -105,7 +105,7 @@ stonecutter parameters {
                 "protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {"
             )
             // A superfood's lore line is a component from 1.20.5; before that the item writes it (LoreItem).
-            replace("new net.modcrafters.minecraft.barnyardromance.compat.legacy.LoreItem(ItemProperties.superfood(", "new Item(ItemProperties.superfood(")
+            replace("new net.modcrafters.minecraft.hearthlib.legacy.LoreItem(ItemProperties.superfood(", "new Item(ItemProperties.superfood(")
         }
         // Block methods were public before 1.20.5. Only the block overrides the mod has, by their first parameter.
         regex(current.parsed >= "1.20.5") {
@@ -113,13 +113,13 @@ stonecutter parameters {
                     """BlockState rotate|BlockState mirror|VoxelShape getShape|VoxelShape getCollisionShape)\(BlockState """
             replace("""\bpublic (?=$overrides)""", "protected ", """\bprotected (?=$overrides)""", "public ")
         }
-        // The id factories came in 1.21; 1.20.1 calls the mod's own (compat.legacy.Ids), which use its constructors.
+        // The id factories came in 1.21; 1.20.1 calls Hearth Lib's (hearthlib.legacy.Ids), which use its constructors.
         // Replacements all run in one pass and the longest match wins, so these name the class themselves: on 1.21.1
         // the factory belongs to ResourceLocation and on 26.3 to Identifier. Each pattern going to Ids, and the one
         // coming back from it on 26.3, also takes the character after the bracket, so it beats the other group's. That
         // character can't start another replacement, so a call's first argument is never another replaced name.
-        val idsFactory = "net.modcrafters.minecraft.barnyardromance.compat.legacy.Ids"
-        val legacyGui = "net.modcrafters.minecraft.barnyardromance.compat.legacy.LegacyGui"
+        val idsFactory = "net.modcrafters.minecraft.hearthlib.legacy.Ids"
+        val legacyGui = "net.modcrafters.minecraft.hearthlib.legacy.LegacyGui"
         val ids = """\Q$idsFactory.\E(fromNamespaceAndPath|withDefaultNamespace|parse)\("""
         regex(current.parsed >= "1.20.5") {
             replace(
@@ -146,7 +146,7 @@ stonecutter parameters {
                 """(?!)never""", "never"
             )
         }
-        // 1.20.1 has no GUI sprite atlas: compat.legacy.LegacyGui draws each sprite from its own file.
+        // 1.20.1 has no GUI sprite atlas: hearthlib.legacy.LegacyGui draws each sprite from its own file.
         regex(current.parsed >= "1.20.5") {
             replace(
                 """\Q$legacyGui.blitSprite(graphics, \E""", "graphics.blitSprite(",

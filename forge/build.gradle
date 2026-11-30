@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev.legacyforge'
 }
 
-// forge/src is written as 1.20.1 code (ResourceLocation, the compat.legacy stand-ins), not 26.3's. Forge has no other
+// forge/src is written as 1.20.1 code (ResourceLocation, the hearthlib.legacy stand-ins), not 26.3's. Forge has no other
 // version, so Stonecutter only ever turns another version's names into 1.20.1's here, which leaves 1.20.1 code as it is,
 // and switching to 1.21.1 or 26.3 doesn't touch the folder at all.
 

@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.compat.legacy;
+package net.modcrafters.minecraft.hearthlib.legacy;
 
 // 1.20.5's StreamEncoder, for Minecraft 1.20.1, which doesn't have it.
 @FunctionalInterface
