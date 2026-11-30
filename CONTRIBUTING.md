@@ -10,7 +10,7 @@ You need Java 25 for Minecraft 26.3, Java 21 for 1.21.1 and Java 17 for 1.20.1. 
 
 One codebase builds four jars: Fabric and NeoForge for 26.3, NeoForge for 1.21.1, and Forge for 1.20.1. The build uses [Stonecutter](https://stonecutter.kikugie.dev).
 
-- Common code is in `src/`, Fabric code in `fabric/src`, NeoForge code in `neoforge/src` and Forge code in `forge/src`. Shared code keeps to Java 17, for 1.20.1: no pattern matching in `switch`, and Java 21 library methods such as `Math.clamp` and `List.getFirst` go through `core.compat.Jdk`.
+- Common code is in `src/`, Fabric code in `fabric/src`, NeoForge code in `neoforge/src` and Forge code in `forge/src`. Shared code keeps to Java 17, for 1.20.1: no pattern matching in `switch`, and Java 21 library methods such as `Math.clamp` and `List.getFirst` go through `hearthlib.text.Jdk`.
 - The public API other mods compile against is its own source set, `src/api`. Each loader's `src/api` holds that loader's native events (`api/neoforge`, `api/fabric`). The mod jars include all of it; `apiJar` builds the separate API jars.
 - Code that differs between versions is marked with comments such as `//? if >=1.21.6 {`. The optional **Stonecutter Dev** plugin highlights them.
 - Some files exist as a copy per version under `versions/<mc>/src`, and the 1.20.1 copies are mostly the same as the 1.21.1 ones. A fix to a `versions/1.21.1` copy usually needs the same fix in its `versions/1.20.1` copy.
@@ -18,16 +18,20 @@ One codebase builds four jars: Fabric and NeoForge for 26.3, NeoForge for 1.21.1
 
 ## How the code is split
 
-The common code is split into core, features and hooks.
+The common code is split into Hearth Lib, core, features and hooks.
+
+- **Hearth Lib** (`net.modcrafters.minecraft.hearthlib`, in common and in each loader module) is the generic code the mod family shares: the loader basics (`HearthServices`), text, data keys, the game day, server-scoped state, paths, the probe-gated mixin plugin, and 1.20.1's stand-ins for newer vanilla classes. It ships inside the mod's jar for now and may become its own mod. It imports nothing from Barnyard Romance, and `HearthLibBoundaryScanTest` fails if it does, comments included, since Stonecutter keeps the other versions' code in them.
 
 - **Core** (`core` and the packages under it) is what the whole mod shares: the config, text, age, the animal record, events, tick order and registration. Core imports only core.
 - A **feature** is a top-level package such as `eggs`, `milk` or `herd`. Other features talk to it only through its `api` package, which holds a `<Name>Api` interface and the values it passes (some are interfaces callers implement, such as stats' `AnimalSubject`). A feature imports core, its own classes and other features' `api` packages. An `api` package imports only core and other `api` packages.
-- A **hook** plugs the mod into the game: mixins, `client`, `look`, `command`, the Jade plugin, the `fabric` and `neoforge` modules, `BarnyardRomance` and `BarnyardFeatures`. Hooks and tests may import anything.
+- A **hook** plugs the mod into the game: mixins, `client`, `look`, `command`, `compat`, the `fabric` and `neoforge` modules, `BarnyardRomance` and `BarnyardFeatures`. Hooks and tests may import anything, except that outside `compat` only its top level (`AnimalModCompat`, `AnimalMods`, `JadeBridge`) may be imported.
+- **Compat** code for another mod lives in `compat.<modname>`, with that mod's mixins in `compat.<modname>.mixin`. The interfaces and lists the rest of the mod reaches it through are in `compat` itself. No Java outside `compat` names a supported mod's id (`CompatIdsScanTest`).
 - Core, features and hooks may all import the public API (the top-level `api` package in `src/api`). The API imports nothing from the mod: Gradle keeps `src/api` from seeing `main`, and `ApiSourcesTest` keeps it to Minecraft, the JDK and itself.
 - `FeatureBoundaryScanTest` checks every import against these rules, with no exceptions. When an import breaks them, add a method to an `api`, post an event, or move the class.
 - To add a feature, write a `<Name>Feature` class in its package and add it to the list in `BarnyardFeatures`. It registers everything the feature brings: items and blocks, its fields in the animal record, attachments, event listeners and tick hooks. List its items by id in `BarnyardTab`; a stack that needs more than an id is registered with `registrar.tabEntry`, named in `BarnyardTab` and listed in `TabEntries`, which start-up checks.
 - Give a feature an `api` package only when core or another feature calls into it. Callers get it with `FeaturesRepository.get(<Name>Api.class)`.
 - A tick hook's name must also be placed in the order in `AnimalTicks`. A tick hook with no place there stops the game at start-up.
+- To support another animal mod, write a `<Mod>Compat` in `compat.<modname>` that implements `AnimalModCompat`: its species, each with its `SpeciesDefaults` (birth, eggs, fighting, taming, milk, breeding ladder, sitting shape), and anything else it registers in `extras`. Add it to `AnimalMods.all()`. Mixins into the mod's classes go in `compat.<modname>.mixin`, listed by a `<Mod>MixinPlugin` (a `ProbedMixinPlugin` naming one class file of the mod for each mixin), in a `barnyard_romance.compat.<modname>.mixins.json` beside the others, with the folder's name added to `compat_mixin_mods` in `gradle.properties`. Add its target class and a handler to `COMPAT_MIXINS` in `FarmModsGameTests` so the farm-mods runs check that the mixin applies.
 
 ## Tests
 
@@ -63,7 +67,7 @@ These runs test compatibility with the farm-animal mods the mod has hooks for: [
 | `gradlew :neoforge:1.21.1:runClientFarmMods`, `gradlew :neoforge:26.3:runClientFarmMods`, `gradlew :fabric:26.3:runClientFarmMods`, `gradlew :forge:1.20.1:runClientFarmMods` | The game with the farm-animal mods |
 | `gradlew :neoforge:1.21.1:runGameTestServerFarmMods`, `gradlew :neoforge:26.3:runGameTestServerFarmMods`, `gradlew :fabric:26.3:runGametestFarmMods`, `gradlew :forge:1.20.1:runGameTestServerFarmMods` | Game tests with the mods loaded |
 
-NeoForge 1.21.1 and Forge 1.20.1 load all five mods. Only Untitled Duck Mod and Friends&Foes have a 26.3 build, so the 26.3 runs load just those two. A run names the mods it should have in `-Dbarnyard_romance.expect_mods`, and a farm-mod game test fails, rather than passes empty, when one of them is missing.
+NeoForge 1.21.1 and Forge 1.20.1 load all five mods. Only Untitled Duck Mod and Friends&Foes have a 26.3 build, so the 26.3 runs load just those two. Untitled Duck Mod's 26.3 build needs a newer NeoForge than the mod builds against, so add `-Pneoforge_version=26.3.0.103` to the NeoForge 26.3 runs. A run names the mods it should have in `-Dbarnyard_romance.expect_mods`, and a farm-mod game test fails, rather than passes empty, when one of them is missing.
 
 Untitled Duck Mod needs a newer NeoForge on 26.3 than the mod builds against, so add `-Pneoforge_version=26.3.0.103` to the `:neoforge:26.3` versions of these commands.
 
