@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.herd;
 
-import net.modcrafters.minecraft.hearthlib.text.Jdk;
+import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.Pregnancy;
 
 public final class DebugSteps {

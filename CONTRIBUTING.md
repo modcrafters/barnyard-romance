@@ -10,7 +10,7 @@ You need Java 25 for Minecraft 26.3, Java 21 for 1.21.1 and Java 17 for 1.20.1. 
 
 One codebase builds four jars: Fabric and NeoForge for 26.3, NeoForge for 1.21.1, and Forge for 1.20.1. The build uses [Stonecutter](https://stonecutter.kikugie.dev).
 
-- Common code is in `src/`, Fabric code in `fabric/src`, NeoForge code in `neoforge/src` and Forge code in `forge/src`. Shared code keeps to Java 17, for 1.20.1: no pattern matching in `switch`, and Java 21 library methods such as `Math.clamp` and `List.getFirst` go through `hearthlib.text.Jdk`.
+- Common code is in `src/`, Fabric code in `fabric/src`, NeoForge code in `neoforge/src` and Forge code in `forge/src`. Shared code keeps to Java 17, for 1.20.1: no pattern matching in `switch`, and Java 21 library methods such as `Math.clamp` and `List.getFirst` go through `hearthlib.util.Jdk`.
 - The public API other mods compile against is its own source set, `src/api`. Each loader's `src/api` holds that loader's native events (`api/neoforge`, `api/fabric`). The mod jars include all of it; `apiJar` builds the separate API jars.
 - Code that differs between versions is marked with comments such as `//? if >=1.21.6 {`. The optional **Stonecutter Dev** plugin highlights them.
 - Some files exist as a copy per version under `versions/<mc>/src`, and the 1.20.1 copies are mostly the same as the 1.21.1 ones. A fix to a `versions/1.21.1` copy usually needs the same fix in its `versions/1.20.1` copy.

@@ -1,7 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.gametest;
 
 import com.mojang.serialization.JsonOps;
-import net.modcrafters.minecraft.hearthlib.text.Jdk;
+import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.barnyardromance.feed.MangerBlock;
 import net.modcrafters.minecraft.barnyardromance.feed.GrainFeederBlock;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;

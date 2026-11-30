@@ -2,7 +2,7 @@ package net.modcrafters.minecraft.barnyardromance.core;
 
 import org.junit.jupiter.api.Test;
 
-import net.modcrafters.minecraft.hearthlib.text.Jdk;
+import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

@@ -3,7 +3,7 @@ package net.modcrafters.minecraft.barnyardromance.familiarity;
 import net.minecraft.world.entity.animal.Animal;
 import net.modcrafters.minecraft.barnyardromance.api.BarnyardEvents;
 import net.modcrafters.minecraft.barnyardromance.api.event.FamiliarityChange;
-import net.modcrafters.minecraft.hearthlib.text.Jdk;
+import net.modcrafters.minecraft.hearthlib.util.Jdk;
 
 // Every familiarity write on a loaded animal asks other mods first (the public FamiliarityChange event).
 public final class FamiliarityChanges {

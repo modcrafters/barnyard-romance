@@ -1,7 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.familiarity;
 
 import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
-import net.modcrafters.minecraft.hearthlib.text.Jdk;
+import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.hearthlib.path.Reach;
 import net.minecraft.core.BlockPos;

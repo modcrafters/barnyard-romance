@@ -3,7 +3,7 @@ package net.modcrafters.minecraft.barnyardromance.gametest;
 import java.util.stream.IntStream;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeClasses;
 import net.minecraft.world.inventory.ContainerInput;
-import net.modcrafters.minecraft.hearthlib.text.Jdk;
+import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.hearthlib.data.ItemData;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.barnyardromance.core.config.Range;

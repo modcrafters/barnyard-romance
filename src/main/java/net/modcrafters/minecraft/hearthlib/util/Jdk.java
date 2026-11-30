@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.hearthlib.text;
+package net.modcrafters.minecraft.hearthlib.util;
 
 //? if <1.21.1 {
 /*import com.google.common.collect.Lists;
