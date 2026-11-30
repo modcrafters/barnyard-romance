@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.core.data;
+package net.modcrafters.minecraft.hearthlib.data;
 
 import net.minecraft.SharedConstants;
 //? if >=26.1 {

@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.pregnancy;
 
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.Pregnancy;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.SkippedTime;
 import net.modcrafters.minecraft.barnyardromance.advancement.api.AdvancementsApi;

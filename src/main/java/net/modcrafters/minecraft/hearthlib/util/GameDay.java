@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.core.age;
+package net.modcrafters.minecraft.hearthlib.util;
 
 // Days on the overworld clock, which wakes sleepers at 0 and reaches midnight at 18,000.
 // A day turns over at midnight, so once-a-day actions reset then instead of drifting with a timer.

@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.vigour;
 
-import net.modcrafters.minecraft.barnyardromance.core.age.GameDay;
+import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
 import net.modcrafters.minecraft.barnyardromance.core.age.AgeController;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.FamiliarityApi;
@@ -13,8 +13,8 @@ import java.util.Optional;
 import net.modcrafters.minecraft.barnyardromance.core.compat.VersionCompat;
 import net.modcrafters.minecraft.barnyardromance.food.api.Feed;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
-import net.modcrafters.minecraft.barnyardromance.core.text.Text;
-import net.modcrafters.minecraft.barnyardromance.core.text.TextComponents;
+import net.modcrafters.minecraft.hearthlib.text.Text;
+import net.modcrafters.minecraft.hearthlib.text.TextComponents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;

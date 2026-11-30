@@ -5,7 +5,7 @@ import net.modcrafters.minecraft.barnyardromance.familiarity.api.FamiliarityApi;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Upkeep;
 import net.modcrafters.minecraft.barnyardromance.milk.api.MilkStatus;
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
-import net.modcrafters.minecraft.barnyardromance.core.text.Text;
+import net.modcrafters.minecraft.hearthlib.text.Text;
 
 // The words the stat sheet is built from, shared by the herd book, the sneak card and Jade.
 public final class StatText {

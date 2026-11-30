@@ -2,7 +2,7 @@ package net.modcrafters.minecraft.barnyardromance.neoforge.data;
 
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
-import net.modcrafters.minecraft.barnyardromance.core.data.AttachmentKey;
+import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.data.CoreAttachments;
 //? if >=1.21.6
 import com.mojang.serialization.MapCodec;

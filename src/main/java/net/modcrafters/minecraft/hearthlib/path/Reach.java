@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.core.path;
+package net.modcrafters.minecraft.hearthlib.path;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;

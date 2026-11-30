@@ -2,7 +2,7 @@ package net.modcrafters.minecraft.barnyardromance.eggs;
 
 import org.junit.jupiter.api.Test;
 
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

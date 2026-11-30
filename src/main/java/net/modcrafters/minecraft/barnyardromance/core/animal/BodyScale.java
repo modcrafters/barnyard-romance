@@ -9,7 +9,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 /*import com.mojang.serialization.Codec;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
-import net.modcrafters.minecraft.barnyardromance.core.data.AttachmentKey;
+import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 *///?}
 

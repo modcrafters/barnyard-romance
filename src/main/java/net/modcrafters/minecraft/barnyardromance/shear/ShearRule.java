@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.shear;
 
-import net.modcrafters.minecraft.barnyardromance.core.age.GameDay;
+import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.modcrafters.minecraft.barnyardromance.shear.api.ShearState;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 

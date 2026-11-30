@@ -1,6 +1,6 @@
-package net.modcrafters.minecraft.barnyardromance.core.text;
+package net.modcrafters.minecraft.hearthlib.text;
 
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 import java.util.List;
 
 // Text for players, kept free of Minecraft classes so pure helpers can build it and unit tests can read it.

@@ -1,7 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.look;
 
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;

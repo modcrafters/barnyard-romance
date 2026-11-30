@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.pregnancy.api;
 
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 // What food did for a pregnancy: ticks gained or lost, one speed boost, and a better-fed litter.
 // The boost is read from the clock, so nothing ticks.
 public record PregnancyCare(long bankedTicks, long boostFrom, long boostUntil, double boostFactor, double nutritionBonus) {

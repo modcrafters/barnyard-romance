@@ -1,6 +1,6 @@
-package net.modcrafters.minecraft.barnyardromance.core.compat;
+package net.modcrafters.minecraft.hearthlib.util;
 
-import net.modcrafters.minecraft.barnyardromance.core.Constants;
+import net.modcrafters.minecraft.hearthlib.HearthLib;
 
 import java.lang.reflect.Field;
 import java.util.Map;
@@ -53,7 +53,7 @@ public final class ModFields {
             }
             throw new NoSuchFieldException(type.getName() + " has no field " + name);
         } catch (ReflectiveOperationException | RuntimeException exception) {
-            Constants.LOG.warn("Can't set the field {} on {}, so a mod's own behaviour there is left as it is", name,
+            HearthLib.LOG.warn("Can't set the field {} on {}, so a mod's own behaviour there is left as it is", name,
                     type.getName(), exception);
             return Optional.empty();
         }
@@ -61,7 +61,7 @@ public final class ModFields {
 
     private static void giveUp(Class<?> type, String field, Exception exception) {
         FIELDS.computeIfAbsent(type, ignored -> new ConcurrentHashMap<>()).put(field, Optional.empty());
-        Constants.LOG.warn("Can't set the field {} on {}, so a mod's own behaviour there is left as it is", field,
+        HearthLib.LOG.warn("Can't set the field {} on {}, so a mod's own behaviour there is left as it is", field,
                 type.getName(), exception);
     }
 }

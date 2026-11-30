@@ -1,7 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.forge.data;
 
 import net.minecraft.world.entity.animal.Animal;
-import net.modcrafters.minecraft.barnyardromance.core.data.AttachmentKey;
+import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.data.EntityDataService;
 
 import java.util.Objects;

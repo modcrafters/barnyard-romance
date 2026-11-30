@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.core.text;
+package net.modcrafters.minecraft.hearthlib.text;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;

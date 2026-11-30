@@ -9,7 +9,7 @@ import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
-import net.modcrafters.minecraft.barnyardromance.core.text.Text;
+import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
 
 import java.util.ArrayList;

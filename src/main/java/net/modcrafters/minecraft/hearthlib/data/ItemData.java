@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.core.data;
+package net.modcrafters.minecraft.hearthlib.data;
 
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.item.ItemStack;
@@ -9,7 +9,7 @@ import java.util.function.UnaryOperator;
 /*import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.modcrafters.minecraft.barnyardromance.core.Constants;
+import net.modcrafters.minecraft.hearthlib.HearthLib;
 *///?}
 
 // What a stack carries under one of the mod's own component types. Minecraft 1.20.1 has no item components (a stack
@@ -30,7 +30,7 @@ public final class ItemData {
             return null;
         }
         return type.codec().parse(NbtOps.INSTANCE, tag.get(key))
-                .resultOrPartial(error -> Constants.LOG.warn("Ignoring {} on {}: {}", key, stack, error))
+                .resultOrPartial(error -> HearthLib.LOG.warn("Ignoring {} on {}: {}", key, stack, error))
                 .orElse(null);
         *///?}
     }

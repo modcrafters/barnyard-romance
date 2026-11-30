@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.core.text;
 
+import net.modcrafters.minecraft.hearthlib.text.Text;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

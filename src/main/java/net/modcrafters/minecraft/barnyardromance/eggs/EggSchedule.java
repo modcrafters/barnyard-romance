@@ -1,7 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.eggs;
 
-import net.modcrafters.minecraft.barnyardromance.core.age.GameDay;
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.util.GameDay;
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 
 import java.util.ArrayList;
 import java.util.Collections;

@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.feed;
 
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 // One item is one animal's daily meal, as in the feeder window. A nonempty store never looks empty,
 // and the full stage requires the configured number of herd-days to actually be stocked.
 public final class FeederFill {

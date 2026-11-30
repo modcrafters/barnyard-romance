@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.food;
 
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 import net.modcrafters.minecraft.barnyardromance.food.api.FoodEffects;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;

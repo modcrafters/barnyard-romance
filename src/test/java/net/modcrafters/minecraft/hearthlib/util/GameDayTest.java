@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.core.age;
+package net.modcrafters.minecraft.hearthlib.util;
 
 import org.junit.jupiter.api.Test;
 

@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.mixin;
 
-import net.modcrafters.minecraft.barnyardromance.core.compat.ModFields;
+import net.modcrafters.minecraft.hearthlib.util.ModFields;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggLaying;
 import net.minecraft.world.entity.animal.Animal;
 import org.spongepowered.asm.mixin.Mixin;

@@ -4,7 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import org.jspecify.annotations.Nullable;
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 
 // How a species lays eggs instead of giving birth. plainEgg is the item a hen lays; null means vanilla's egg for the
 // hen's variant. Counts are eggs a day, ranges are blocks, and hatchTicks is how long a fertilized egg sits in a box.

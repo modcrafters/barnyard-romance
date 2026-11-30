@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.client;
 
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 // 26.3 draws entities in screens from render states. On 1.21.1 the book goes without head close-ups, as designed.
 //? if >=26.1 {
 

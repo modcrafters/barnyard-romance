@@ -10,6 +10,8 @@ import java.util.stream.Stream;
 // File walking for the tests that read the mod's own sources.
 final class SourceScan {
     private static final String MOD_PACKAGE = "net/modcrafters/minecraft/barnyardromance/";
+    private static final String LIB_PACKAGE = "net/modcrafters/minecraft/hearthlib/";
+    private static final String LIB_PREFIX = "hearthlib:";
 
     private SourceScan() {
     }
@@ -42,10 +44,20 @@ final class SourceScan {
         }
     }
 
-    // The file's path under the mod's package, without ".java", e.g. rivalry/Courtship.
+    // The file's path under the mod's package, without ".java", e.g. rivalry/Courtship. A Hearth Lib file's is its path
+    // under the lib's package after "hearthlib:", e.g. hearthlib:util/ServerScoped.
     static String modPath(Path sources, Path file) {
         String name = sources.relativize(file).toString().replace('\\', '/');
+        int lib = name.indexOf(LIB_PACKAGE);
+        if (lib >= 0) {
+            return LIB_PREFIX + name.substring(lib + LIB_PACKAGE.length(), name.length() - ".java".length());
+        }
         return name.substring(name.indexOf(MOD_PACKAGE) + MOD_PACKAGE.length(), name.length() - ".java".length());
+    }
+
+    // Whether a modPath is a Hearth Lib file, which HearthLibBoundaryScanTest checks instead of the mod's own rules.
+    static boolean inLib(String modPath) {
+        return modPath.startsWith(LIB_PREFIX);
     }
 
     static List<String> lines(Path file) {

@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.core.config;
 
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 public record Range(long min, long max) {
     public static Range of(long a, long b) {
         return a <= b ? new Range(a, b) : new Range(b, a);

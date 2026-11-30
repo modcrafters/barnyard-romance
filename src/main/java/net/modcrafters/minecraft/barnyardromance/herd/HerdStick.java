@@ -1,9 +1,9 @@
 package net.modcrafters.minecraft.barnyardromance.herd;
 
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeRanges;
-import net.modcrafters.minecraft.barnyardromance.core.data.ItemData;
-import net.modcrafters.minecraft.barnyardromance.core.text.TextComponents;
-import net.modcrafters.minecraft.barnyardromance.core.text.Text;
+import net.modcrafters.minecraft.hearthlib.data.ItemData;
+import net.modcrafters.minecraft.hearthlib.text.TextComponents;
+import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.barnyardromance.core.compat.VersionCompat;
 import net.modcrafters.minecraft.barnyardromance.core.age.AgeController;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;

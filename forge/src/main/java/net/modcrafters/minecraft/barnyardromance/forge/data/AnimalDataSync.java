@@ -12,7 +12,7 @@ import net.modcrafters.minecraft.barnyardromance.compat.legacy.RegistryFriendlyB
 import net.modcrafters.minecraft.barnyardromance.compat.legacy.StreamCodec;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.animal.BodyScale;
-import net.modcrafters.minecraft.barnyardromance.core.data.AttachmentKey;
+import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.barnyardromance.forge.platform.ForgeNetworkService;
 import org.jspecify.annotations.Nullable;

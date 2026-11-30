@@ -1,7 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance;
 
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
-import net.modcrafters.minecraft.barnyardromance.core.ServerScoped;
+import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.config.ExcludedTag;
 import net.modcrafters.minecraft.barnyardromance.core.config.IncludedTag;

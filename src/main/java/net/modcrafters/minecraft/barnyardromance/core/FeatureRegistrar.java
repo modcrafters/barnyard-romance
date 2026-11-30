@@ -2,7 +2,7 @@ package net.modcrafters.minecraft.barnyardromance.core;
 
 import net.minecraft.world.item.ItemStack;
 import net.modcrafters.minecraft.barnyardromance.core.config.MilkResult;
-import net.modcrafters.minecraft.barnyardromance.core.data.AttachmentKey;
+import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.event.AnimalEvent;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardRegistrations;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSlice;

@@ -3,7 +3,7 @@ package net.modcrafters.minecraft.barnyardromance.core;
 import net.modcrafters.minecraft.barnyardromance.core.registry.TabEntries;
 import com.mojang.serialization.Codec;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.modcrafters.minecraft.barnyardromance.core.data.AttachmentKey;
+import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.event.AnimalEvent;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSlice;
 import org.junit.jupiter.api.Test;

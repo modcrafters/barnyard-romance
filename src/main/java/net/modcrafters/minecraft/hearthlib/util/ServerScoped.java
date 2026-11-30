@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.core;
+package net.modcrafters.minecraft.hearthlib.util;
 
 import java.util.Collection;
 import java.util.List;

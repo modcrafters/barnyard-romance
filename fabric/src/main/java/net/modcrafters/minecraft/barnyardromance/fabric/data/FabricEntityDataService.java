@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.fabric.data;
 
-import net.modcrafters.minecraft.barnyardromance.core.data.AttachmentKey;
+import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.data.EntityDataService;
 import net.minecraft.world.entity.animal.Animal;
 

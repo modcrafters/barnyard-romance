@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.core.text;
 
+import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.barnyardromance.api.AgeStage;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.minecraft.core.registries.BuiltInRegistries;

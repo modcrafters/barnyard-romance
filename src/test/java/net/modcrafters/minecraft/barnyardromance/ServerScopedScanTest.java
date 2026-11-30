@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 // one world's animals into the next.
 class ServerScopedScanTest {
     private static final Map<String, String> OUTLIVES_THE_SERVER = Map.ofEntries(
-            Map.entry("core/ServerScoped.CLEARS", "the clears themselves, registered once per class"),
+            Map.entry("hearthlib:util/ServerScoped.CLEARS", "the clears themselves, registered once per class"),
             Map.entry("client/HerdBookHeads.STAND_INS", "client only: stand-in entities for the herd book's heads"),
             Map.entry("client/HerdBookHeads.FRAMES", "client only, weak keys"),
             Map.entry("client/NestingBoxHen.COPIES", "client only, weak keys"),
@@ -30,7 +30,7 @@ class ServerScopedScanTest {
             Map.entry("food/FoodData.WARNED", "log messages already shown, cleared on reload"),
             Map.entry("look/AnimalLooks.WARNED", "log messages already shown"),
             Map.entry("core/config/ConfigEnabled.WARNED", "unknown condition keys already logged"),
-            Map.entry("core/compat/ModFields.FIELDS", "class and field name to another mod's field, found by reflection; holds no world state"),
+            Map.entry("hearthlib:util/ModFields.FIELDS", "class and field name to another mod's field, found by reflection; holds no world state"),
             Map.entry("fabric/data/FabricAnimalData.TYPES", "startup state: attachment types are registered once per game"),
             Map.entry("neoforge/data/NeoForgeAnimalData.TYPES", "startup state: attachment types are registered once per game")
     );

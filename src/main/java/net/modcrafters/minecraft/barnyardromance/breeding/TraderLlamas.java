@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.breeding;
 
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 // A wandering trader's llamas are bred for the road: big, and strong enough to carry a lot.
 public final class TraderLlamas {
     public static final String SPECIES = "minecraft:trader_llama";

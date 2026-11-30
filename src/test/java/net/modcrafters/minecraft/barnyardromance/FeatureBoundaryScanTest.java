@@ -100,6 +100,9 @@ class FeatureBoundaryScanTest {
                     continue;
                 }
                 String name = version + "/" + SourceScan.modPath(sources, file);
+                if (SourceScan.inLib(SourceScan.modPath(sources, file))) {
+                    continue;
+                }
                 if (name.startsWith("1.20.1/" + LEGACY_PACKAGE + "/")) {
                     continue;
                 }
@@ -154,6 +157,10 @@ class FeatureBoundaryScanTest {
         for (Path sources : dirs) {
             for (Path file : SourceScan.javaFiles(sources)) {
                 String name = SourceScan.modPath(sources, file);
+                // Hearth Lib has its own rule: it imports nothing from the mod (HearthLibBoundaryScanTest).
+                if (SourceScan.inLib(name)) {
+                    continue;
+                }
                 Zone from = zoneOf(name);
                 if (from == null) {
                     unclassified.add(unclassifiedMessage(name));

@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class Java17ScanTest {
     private static final List<String> SHARED = List.of("src/main/java", "src/api/java", "src/gametest/java",
             "fabric/src", "neoforge/src", "forge/src");
-    private static final String JDK = "core/compat/Jdk";
+    private static final String JDK = "hearthlib:text/Jdk";
     private static final String REVERSED = "List.reversed, use Jdk.reversed";
     private static final Map<String, Pattern> BANNED = Map.of(
             "Math.clamp, use Jdk.clamp", Pattern.compile("\\bMath\\.clamp\\("),

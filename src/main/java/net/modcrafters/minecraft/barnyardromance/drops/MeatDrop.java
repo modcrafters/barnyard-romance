@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.drops;
 
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 import java.util.Set;
 
 public final class MeatDrop {

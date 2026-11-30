@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.core.compat;
+package net.modcrafters.minecraft.hearthlib.text;
 
 import org.junit.jupiter.api.Test;
 

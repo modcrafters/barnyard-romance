@@ -3,7 +3,7 @@ package net.modcrafters.minecraft.barnyardromance.eggs;
 import net.modcrafters.minecraft.barnyardromance.core.AnimalPhase;
 import net.modcrafters.minecraft.barnyardromance.core.Feature;
 import net.modcrafters.minecraft.barnyardromance.core.FeatureRegistrar;
-import net.modcrafters.minecraft.barnyardromance.core.data.AttachmentKey;
+import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.eggs.api.EggsApi;
 import net.modcrafters.minecraft.barnyardromance.eggs.api.Laying;
 

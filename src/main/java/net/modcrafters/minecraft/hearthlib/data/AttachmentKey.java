@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.core.data;
+package net.modcrafters.minecraft.hearthlib.data;
 
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;

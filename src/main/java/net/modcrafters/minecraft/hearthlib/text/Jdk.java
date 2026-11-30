@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.core.compat;
+package net.modcrafters.minecraft.hearthlib.text;
 
 //? if <1.21.1 {
 /*import com.google.common.collect.Lists;

@@ -2,7 +2,7 @@ package net.modcrafters.minecraft.barnyardromance.core.config;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 
 // The numbers behind familiarity, growth, inheritance, fertility, old age, food healing, milk, yield, Vigour, fights,
 // feeders, escapes and grumpy pets. Ranges are in blocks.

@@ -31,7 +31,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.modcrafters.minecraft.barnyardromance.api.event.Milking;
-import net.modcrafters.minecraft.barnyardromance.core.age.GameDay;
+import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.config.ConfigEnabled;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Refusable;
