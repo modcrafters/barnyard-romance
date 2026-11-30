@@ -18,7 +18,7 @@ import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityFeature;
 import net.modcrafters.minecraft.barnyardromance.food.FoodFeature;
 import net.modcrafters.minecraft.barnyardromance.milk.MilkFeature;
 import net.modcrafters.minecraft.barnyardromance.pail.PailFeature;
-import net.modcrafters.minecraft.barnyardromance.naturalist.NaturalistFeature;
+import net.modcrafters.minecraft.barnyardromance.compat.naturalist.NaturalistFeature;
 import net.modcrafters.minecraft.barnyardromance.rivalry.RivalryFeature;
 import net.modcrafters.minecraft.barnyardromance.shear.ShearFeature;
 import net.modcrafters.minecraft.barnyardromance.stats.StatsFeature;

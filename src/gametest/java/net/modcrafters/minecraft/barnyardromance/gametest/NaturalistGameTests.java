@@ -2,7 +2,7 @@ package net.modcrafters.minecraft.barnyardromance.gametest;
 
 import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
-import net.modcrafters.minecraft.barnyardromance.naturalist.NaturalistCompat;
+import net.modcrafters.minecraft.barnyardromance.compat.naturalist.NaturalistCompat;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggData;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggLaying;

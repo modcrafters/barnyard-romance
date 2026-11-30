@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.naturalist;
+package net.modcrafters.minecraft.barnyardromance.compat.naturalist;
 
 import net.modcrafters.minecraft.barnyardromance.core.Feature;
 import net.modcrafters.minecraft.barnyardromance.core.FeatureRegistrar;

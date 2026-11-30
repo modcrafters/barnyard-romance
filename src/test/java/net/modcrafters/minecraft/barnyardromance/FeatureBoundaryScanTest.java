@@ -23,9 +23,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 // move, not an allowance here.
 class FeatureBoundaryScanTest {
     private static final Set<String> FEATURES = Set.of("familiarity", "breeding", "pregnancy", "eggs", "feed", "food",
-            "milk", "pail", "shear", "vigour", "rivalry", "drops", "herd", "stats", "advancement", "naturalist");
+            "milk", "pail", "shear", "vigour", "rivalry", "drops", "herd", "stats", "advancement");
     private static final Set<String> HOOK_PACKAGES = Set.of("mixin", "mixin/client", "client", "look", "command", "compat/jade",
-            "compat/untitledduckmod", "compat/friendsandfoes", "compat/meadow", "compat/autumnity", "compat/environmental");
+            "compat/naturalist", "compat/untitledduckmod", "compat/friendsandfoes", "compat/meadow", "compat/autumnity",
+            "compat/environmental");
     // The composition root, in the mod's root package, and the flag the Jade plugin sets, which loads without Jade.
     private static final Set<String> HOOK_CLASSES = Set.of("BarnyardRomance", "BarnyardFeatures", "compat/JadeBridge");
     // Mixin accessors stay where Mixin needs them but count as core.
