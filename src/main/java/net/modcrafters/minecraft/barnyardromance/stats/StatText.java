@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.stats;
 
+import net.modcrafters.minecraft.barnyardromance.core.text.Names;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.FamiliarityApi;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Upkeep;
@@ -76,7 +77,7 @@ public final class StatText {
         }
         FamiliarityApi familiarityApi = FeaturesRepository.get(FamiliarityApi.class);
         if (!familiarityApi.isFamiliarAt(familiarity)) {
-            return Text.of("gui.barnyard_romance.inspector.needs_familiarity", Text.percent(familiarityApi.familiarThreshold()));
+            return Text.of("gui.barnyard_romance.inspector.needs_familiarity", Names.percent(familiarityApi.familiarThreshold()));
         }
         if (young) {
             return TOO_YOUNG;

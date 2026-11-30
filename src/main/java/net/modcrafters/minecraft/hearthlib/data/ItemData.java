@@ -14,7 +14,7 @@ import net.modcrafters.minecraft.hearthlib.HearthLib;
 
 // What a stack carries under one of the mod's own component types. Minecraft 1.20.1 has no item components (a stack
 // keeps its data in an NBT tag), so shared code goes through here and each version keeps the data its own way. On
-// 1.20.1 a value sits in the stack's tag under its type's id (barnyard_romance:<path>), saved with the type's codec;
+// 1.20.1 a value sits in the stack's tag under its type's id (<mod id>:<path>), saved with the type's codec;
 // no key means no value, and a tag left empty is dropped, so a stack without the mod's data stacks with a plain one.
 public final class ItemData {
     private ItemData() {

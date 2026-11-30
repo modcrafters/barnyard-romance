@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.familiarity;
 
+import net.modcrafters.minecraft.barnyardromance.core.text.Names;
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
 import net.modcrafters.minecraft.hearthlib.text.Jdk;
 import net.modcrafters.minecraft.hearthlib.text.Text;
@@ -120,6 +121,6 @@ public final class Familiarity {
     }
 
     public static Text percent(double familiarity) {
-        return Text.percent(familiarity);
+        return Names.percent(familiarity);
     }
 }

@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.herd;
 
+import net.modcrafters.minecraft.barnyardromance.core.text.Names;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeRanges;
 import net.modcrafters.minecraft.hearthlib.data.ItemData;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
@@ -158,8 +159,8 @@ public class HerdStick extends Item {
             Services.DATA.set(animal, updated);
             double familiarity = familiarityApi.familiarity(updated);
             familiarityApi.tameIfFamiliar(animal, player, familiarity);
-            return new Outcome(true, Text.of("message.barnyard_romance.herd_stick.familiarity", Text.percent(before),
-                    Text.percent(familiarity)));
+            return new Outcome(true, Text.of("message.barnyard_romance.herd_stick.familiarity", Names.percent(before),
+                    Names.percent(familiarity)));
         }
         Pregnancy current = pregnancies.pregnancy(animal).orElse(null);
         if (current == null) {

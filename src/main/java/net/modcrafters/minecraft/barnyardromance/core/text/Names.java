@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.core.text;
 
+import net.modcrafters.minecraft.hearthlib.text.Jdk;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.barnyardromance.api.AgeStage;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
@@ -15,6 +16,12 @@ import java.util.Optional;
 // stay here.
 public final class Names {
     private Names() {
+    }
+
+    // A value from 0 to 1 as a whole percent, in the mod's own words.
+    public static Text percent(double value) {
+        long points = Math.round(Jdk.clamp(value, 0.0, 1.0) * 100.0);
+        return Text.of("gui.barnyard_romance.percent", points);
     }
 
     public static Text of(Sex sex) {

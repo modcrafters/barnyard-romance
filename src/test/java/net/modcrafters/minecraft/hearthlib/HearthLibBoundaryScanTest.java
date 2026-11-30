@@ -16,16 +16,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Hearth Lib is shared by the mods built on it, so it never reaches into Barnyard Romance: no class under hearthlib, in
-// common, a loader module or a version's overrides, names the barnyard's package. Comments count too, since Stonecutter
+// common, a loader module or a version's overrides, names the barnyard's package or its mod id. Comments count too, since Stonecutter
 // keeps the other versions' code in comments, and that code is live when its version is active.
 class HearthLibBoundaryScanTest {
     private static final String BARNYARD = "net.modcrafters.minecraft.barnyardromance";
+    // The mod's id, as in its translation keys and resource ids: text a mod without Barnyard Romance would show raw.
+    private static final String BARNYARD_ID = "barnyard_romance";
     private static final String LIB_PATH = "net/modcrafters/minecraft/hearthlib/";
 
     // The paths whose source names the barnyard's package, in the order given.
     static List<String> violations(Map<String, String> sourcesByPath) {
         return sourcesByPath.entrySet().stream()
-                .filter(source -> source.getValue().contains(BARNYARD))
+                .filter(source -> source.getValue().contains(BARNYARD) || source.getValue().contains(BARNYARD_ID))
                 .map(Map.Entry::getKey)
                 .toList();
     }
@@ -47,6 +49,12 @@ class HearthLibBoundaryScanTest {
     void anotherVersionsCodeInACommentIsFlagged() {
         assertEquals(List.of("A.java"), violations(sources(
                 "A.java", "//? if <1.20.5 {\n/*import net.modcrafters.minecraft.barnyardromance.compat.legacy.Ids;\n*///?}")));
+    }
+
+    @Test
+    void theBarnyardsOwnIdInAStringIsFlagged() {
+        assertEquals(List.of("A.java"), violations(sources(
+                "A.java", "return of(\"gui.barnyard_romance.percent\", points);")));
     }
 
     @Test
