@@ -1,7 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.gametest;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 
 import java.util.Arrays;
 
@@ -14,7 +14,7 @@ public final class FarmMods {
     // True when the test should run. A mod that's missing but expected fails the test; one that's missing and not
     // expected (a normal run) succeeds the test, so it doesn't count as skipped, and returns false.
     public static boolean present(GameTestHelper helper, String modId) {
-        if (Services.PLATFORM.isModLoaded(modId)) {
+        if (HearthServices.PLATFORM.isModLoaded(modId)) {
             return true;
         }
         if (expected(System.getProperty("barnyard_romance.expect_mods", ""), modId)) {

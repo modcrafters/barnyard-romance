@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.pail;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -11,7 +12,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
-import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 
 import org.jspecify.annotations.Nullable;
 
@@ -67,7 +67,7 @@ public final class PailFluids {
 
     // The fluid's name from its loader. A fluid that isn't registered any more shows its id.
     public static Component name(Identifier id) {
-        return registered(id).map(Services.PLATFORM::fluidName).orElseGet(() -> Component.literal(id.toString()));
+        return registered(id).map(HearthServices.PLATFORM::fluidName).orElseGet(() -> Component.literal(id.toString()));
     }
 
     // RGB, for the pail's bar.

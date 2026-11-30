@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.client;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.hearthlib.text.Jdk;
@@ -9,7 +10,6 @@ import net.modcrafters.minecraft.barnyardromance.herd.HerdEntry;
 import net.modcrafters.minecraft.barnyardromance.stats.api.StatKind;
 import net.modcrafters.minecraft.barnyardromance.shear.api.ShearState;
 import net.modcrafters.minecraft.barnyardromance.herd.HerdBookPayloads;
-import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -239,7 +239,7 @@ public class HerdBookScreen extends Screen {
             this.removeArmed = true;
             return;
         }
-        Services.NETWORK.sendToServer(new HerdBookPayloads.RemoveFromBook(this.book.get(), this.animal));
+        HearthServices.NETWORK.sendToServer(new HerdBookPayloads.RemoveFromBook(this.book.get(), this.animal));
         this.removeArmed = false;
     }
 

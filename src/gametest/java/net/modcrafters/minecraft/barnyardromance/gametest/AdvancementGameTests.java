@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.gametest;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.advancement.CreditData;
 import net.modcrafters.minecraft.barnyardromance.advancement.CreditLedger;
@@ -296,7 +297,7 @@ public final class AdvancementGameTests {
         helper.assertTrue(ladderLoaded(helper, "pig", 100), "the pig ladder's second step isn't loaded");
         helper.assertTrue(ladderLoaded(helper, "horse", 10), "the horse ladder isn't loaded");
         helper.assertTrue(!ladderLoaded(helper, "deer", 10), "the deer ladder is loaded, and deer aren't tracked");
-        boolean environmental = Services.PLATFORM.isModLoaded("environmental");
+        boolean environmental = HearthServices.PLATFORM.isModLoaded("environmental");
         helper.assertTrue(ladderLoaded(helper, "yak", 10) == environmental, "the yak ladder is " + (environmental ? "not " : "")
                 + "loaded, and Environmental is " + (environmental ? "" : "not ") + "installed");
         helper.succeed();

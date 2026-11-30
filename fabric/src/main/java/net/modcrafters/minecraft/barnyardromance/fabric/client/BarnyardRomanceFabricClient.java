@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.fabric.client;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.modcrafters.minecraft.barnyardromance.client.FeederScreen;
 import net.modcrafters.minecraft.barnyardromance.client.NestingBoxRenderer;
 import net.modcrafters.minecraft.barnyardromance.client.NestingBoxScreen;
@@ -21,7 +22,6 @@ import net.modcrafters.minecraft.barnyardromance.core.config.ClientConfig;
 import net.modcrafters.minecraft.barnyardromance.look.HeadShapes;
 import net.modcrafters.minecraft.barnyardromance.look.HornShapes;
 import net.modcrafters.minecraft.barnyardromance.herd.HerdBookPayloads;
-import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
@@ -38,7 +38,7 @@ import net.minecraft.world.level.material.Fluid;
 public class BarnyardRomanceFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        ClientConfig.load(Services.PLATFORM.configDirectory().resolve("barnyard_romance-client.json"));
+        ClientConfig.load(HearthServices.PLATFORM.configDirectory().resolve("barnyard_romance-client.json"));
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(HornShapes.ID, HornShapes.listener());
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(HeadShapes.ID, HeadShapes.listener());
         ParticleProviderRegistry.getInstance().register(

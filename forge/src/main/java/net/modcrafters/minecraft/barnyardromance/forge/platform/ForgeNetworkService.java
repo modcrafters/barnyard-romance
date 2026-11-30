@@ -19,7 +19,7 @@ import net.modcrafters.minecraft.hearthlib.legacy.CustomPacketPayload;
 import net.modcrafters.minecraft.hearthlib.legacy.RegistryFriendlyByteBuf;
 import net.modcrafters.minecraft.hearthlib.legacy.StreamCodec;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
-import net.modcrafters.minecraft.barnyardromance.core.platform.NetworkService;
+import net.modcrafters.minecraft.hearthlib.platform.NetworkService;
 import net.modcrafters.minecraft.barnyardromance.forge.client.BarnyardRomanceForgeClient;
 
 import java.util.ArrayList;

@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.eggs;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.MenuType;
@@ -10,7 +11,6 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.MapColor;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
-import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardRegistrations;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BlockProperties;
 
@@ -25,8 +25,8 @@ public final class EggsBlocks {
             .ignitedByLava()
             .noOcclusion());
     public static final Item NESTING_BOX_ITEM = new BlockItem(NESTING_BOX, BlockProperties.item(NESTING_BOX_ID));
-    public static final BlockEntityType<NestingBoxBlockEntity> NESTING_BOX_ENTITY = Services.PLATFORM.blockEntityType(NestingBoxBlockEntity::new, NESTING_BOX);
-    public static final MenuType<NestingBoxMenu> NESTING_BOX_MENU = Services.PLATFORM.menuType(NestingBoxMenu::new);
+    public static final BlockEntityType<NestingBoxBlockEntity> NESTING_BOX_ENTITY = HearthServices.PLATFORM.blockEntityType(NestingBoxBlockEntity::new, NESTING_BOX);
+    public static final MenuType<NestingBoxMenu> NESTING_BOX_MENU = HearthServices.PLATFORM.menuType(NestingBoxMenu::new);
 
     private EggsBlocks() {
     }

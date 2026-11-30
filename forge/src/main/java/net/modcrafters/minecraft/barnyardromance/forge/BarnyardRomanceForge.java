@@ -41,7 +41,7 @@ import net.modcrafters.minecraft.barnyardromance.forge.data.AnimalDataSync;
 import net.modcrafters.minecraft.barnyardromance.forge.data.ForgeAnimalData;
 import net.modcrafters.minecraft.barnyardromance.forge.pail.PailFluidHandler;
 import net.modcrafters.minecraft.barnyardromance.forge.platform.ForgeNetworkService;
-import net.modcrafters.minecraft.barnyardromance.forge.platform.ForgePlatformHelper;
+import net.modcrafters.minecraft.barnyardromance.forge.platform.ForgeBarnyardPlatform;
 import net.modcrafters.minecraft.barnyardromance.herd.HerdBookPayloads;
 import net.modcrafters.minecraft.barnyardromance.herd.HerdBooks;
 import net.modcrafters.minecraft.barnyardromance.pail.PailItem;
@@ -65,7 +65,7 @@ public class BarnyardRomanceForge {
         ConfigEnabledCondition.register();
         // Cow milk in pails is Forge's own milk fluid, which is off unless a mod asks for it.
         ForgeMod.enableMilkFluid();
-        ForgePlatformHelper.FLUID_TYPES.register(modBus);
+        ForgeBarnyardPlatform.FLUID_TYPES.register(modBus);
         registerPayloads();
         modBus.addListener(BarnyardRomanceForge::registerContent);
         modBus.addListener(BarnyardRomanceForge::addToCreativeTabs);

@@ -1,7 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.gametest;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 
 import java.util.List;
 import java.util.Map;
@@ -20,7 +20,7 @@ public final class FarmModsGameTests {
     public static void expectedFarmModsAreLoaded(GameTestHelper helper) {
         for (String id : System.getProperty("barnyard_romance.expect_mods", "").split(",")) {
             String mod = id.trim();
-            if (!mod.isEmpty() && !Services.PLATFORM.isModLoaded(mod)) {
+            if (!mod.isEmpty() && !HearthServices.PLATFORM.isModLoaded(mod)) {
                 throw GameTestCompat.failure(helper, "this run should have " + mod + " in its mods folder, and it isn't loaded");
             }
         }
@@ -39,7 +39,7 @@ public final class FarmModsGameTests {
 
     public static void farmModLaddersLoad(GameTestHelper helper) {
         for (Map.Entry<String, List<String>> mod : LADDERS.entrySet()) {
-            if (!Services.PLATFORM.isModLoaded(mod.getKey())) {
+            if (!HearthServices.PLATFORM.isModLoaded(mod.getKey())) {
                 continue;
             }
             for (String name : mod.getValue()) {

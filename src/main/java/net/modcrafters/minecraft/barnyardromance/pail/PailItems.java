@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.pail;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -7,7 +8,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
-import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardRegistrations;
 import net.modcrafters.minecraft.barnyardromance.core.registry.ItemProperties;
 
@@ -23,7 +23,7 @@ public final class PailItems {
     public static final Item COPPER_PAIL = new PailItem(ItemProperties.of(COPPER_PAIL_ID).stacksTo(1), 3000);
     public static final Item IRON_PAIL = new PailItem(ItemProperties.of(IRON_PAIL_ID).stacksTo(1), 5000);
     public static final Identifier PAIL_MENU_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "pail");
-    public static final MenuType<PailMenu> PAIL_MENU = Services.PLATFORM.menuType(PailMenu::new);
+    public static final MenuType<PailMenu> PAIL_MENU = HearthServices.PLATFORM.menuType(PailMenu::new);
 
     private PailItems() {
     }

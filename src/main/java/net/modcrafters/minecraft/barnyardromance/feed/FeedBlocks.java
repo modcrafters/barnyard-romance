@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.feed;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.MenuType;
@@ -10,7 +11,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
-import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardRegistrations;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BlockProperties;
 
@@ -29,9 +29,9 @@ public final class FeedBlocks {
     public static final Item PET_BOWL_ITEM = new FeederBlockItem(PET_BOWL, FeederKind.PET_BOWL, BlockProperties.item(id(FeederKind.PET_BOWL)));
     // All five share one block entity and one window; the block says which kind it is.
     public static final Identifier FEEDING_BLOCK_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "feeding_block");
-    public static final BlockEntityType<FeederBlockEntity> FEEDER_ENTITY = Services.PLATFORM.blockEntityType(FeederBlockEntity::new,
+    public static final BlockEntityType<FeederBlockEntity> FEEDER_ENTITY = HearthServices.PLATFORM.blockEntityType(FeederBlockEntity::new,
             BIRD_FEEDER, TROUGH, FEEDER, MANGER, PET_BOWL);
-    public static final MenuType<FeederMenu> FEEDER_MENU = Services.PLATFORM.menuType(FeederMenu::new);
+    public static final MenuType<FeederMenu> FEEDER_MENU = HearthServices.PLATFORM.menuType(FeederMenu::new);
 
     private FeedBlocks() {
     }

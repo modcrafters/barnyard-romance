@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.gametest;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.modcrafters.minecraft.barnyardromance.naturalist.NaturalistCompat;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
@@ -93,7 +94,7 @@ public final class NaturalistGameTests {
 
     // True when the test should run.
     private static boolean naturalist(GameTestHelper helper) {
-        if (Services.PLATFORM.isModLoaded("naturalist")) {
+        if (HearthServices.PLATFORM.isModLoaded("naturalist")) {
             return true;
         }
         if (Boolean.getBoolean("barnyard_romance.expect_naturalist")) {

@@ -4,20 +4,13 @@ import com.mojang.datafixers.util.Either;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.flag.FeatureFlags;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.common.ForgeMod;
@@ -25,50 +18,26 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.SoundActions;
 import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
 import net.minecraftforge.fluids.FluidType;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.loading.FMLLoader;
-import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
-import net.modcrafters.minecraft.barnyardromance.core.platform.IPlatformHelper;
+import net.modcrafters.minecraft.barnyardromance.core.platform.BarnyardPlatform;
 import net.modcrafters.minecraft.barnyardromance.forge.client.ForgeMilkTextures;
 import net.modcrafters.minecraft.barnyardromance.pail.MilkFluid;
 import org.jspecify.annotations.Nullable;
 
-import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-public class ForgePlatformHelper implements IPlatformHelper {
+public class ForgeBarnyardPlatform implements BarnyardPlatform {
     // Each milk's fluid type, added as its fluid is made. Fluids register before fluid types do (Forge's own registries
     // come after the vanilla ones), so every type is in by the time this registers; one added later would throw rather
     // than go missing.
     public static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(ForgeRegistries.Keys.FLUID_TYPES, Constants.MOD_ID);
-
-    @Override
-    public String getPlatformName() {
-        return "Forge";
-    }
-
-    @Override
-    public boolean isModLoaded(String modId) {
-        return ModList.get().isLoaded(modId);
-    }
-
-    @Override
-    public boolean isDevelopmentEnvironment() {
-        return !FMLLoader.isProduction();
-    }
-
-    @Override
-    public Path configDirectory() {
-        return FMLPaths.CONFIGDIR.get();
-    }
 
     @Override
     public @Nullable AgeableMob onBabySpawn(Animal parentA, Animal parentB, @Nullable AgeableMob proposed) {
@@ -77,16 +46,6 @@ public class ForgePlatformHelper implements IPlatformHelper {
             return null;
         }
         return event.getChild();
-    }
-
-    @Override
-    public <T extends BlockEntity> BlockEntityType<T> blockEntityType(BlockEntityFactory<T> factory, Block... blocks) {
-        return BlockEntityType.Builder.of(factory::create, blocks).build(null);
-    }
-
-    @Override
-    public <T extends AbstractContainerMenu> MenuType<T> menuType(MenuFactory<T> factory) {
-        return new MenuType<>(factory::create, FeatureFlags.VANILLA_SET);
     }
 
     @Override
@@ -117,11 +76,6 @@ public class ForgePlatformHelper implements IPlatformHelper {
     @Override
     public Optional<Holder<Fluid>> loaderMilk() {
         return Optional.of(new LaterHolder(ForgeMod.MILK));
-    }
-
-    @Override
-    public Component fluidName(Fluid fluid) {
-        return fluid.getFluidType().getDescription();
     }
 
     // A holder for a fluid Forge makes only once fluids register. MilkFluids reads the loader's milk while the first

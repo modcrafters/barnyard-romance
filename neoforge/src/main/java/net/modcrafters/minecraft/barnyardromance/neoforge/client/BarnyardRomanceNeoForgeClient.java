@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.neoforge.client;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.modcrafters.minecraft.barnyardromance.client.FeederScreen;
 import net.modcrafters.minecraft.barnyardromance.client.NestingBoxRenderer;
 import net.modcrafters.minecraft.barnyardromance.client.NestingBoxScreen;
@@ -31,7 +32,6 @@ import net.modcrafters.minecraft.barnyardromance.core.config.ClientConfig;
 import net.modcrafters.minecraft.barnyardromance.look.HeadShapes;
 import net.modcrafters.minecraft.barnyardromance.look.HornShapes;
 import net.modcrafters.minecraft.barnyardromance.herd.HerdBookPayloads;
-import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -52,7 +52,7 @@ public final class BarnyardRomanceNeoForgeClient {
     }
 
     public static void register(IEventBus modBus) {
-        ClientConfig.load(Services.PLATFORM.configDirectory().resolve("barnyard_romance-client.json"));
+        ClientConfig.load(HearthServices.PLATFORM.configDirectory().resolve("barnyard_romance-client.json"));
         modBus.addListener(BarnyardRomanceNeoForgeClient::registerReloadListeners);
         modBus.addListener(BarnyardRomanceNeoForgeClient::registerLayers);
         modBus.addListener(BarnyardRomanceNeoForgeClient::registerParticles);
