@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.mixin;
+package net.modcrafters.minecraft.barnyardromance.compat.naturalist.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.modcrafters.minecraft.barnyardromance.eggs.ThrownEggs;
@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 // the nextInt call (remap = true on its @At).
 @Pseudo
 @Mixin(targets = "com.crispytwig.naturalist.world.entity.projectile.throwableitemprojectile.ThrownDuckEgg", remap = false)
-public class NaturalistThrownEggMixin {
+public class ThrownEggMixin {
     //? if >=1.20.5 {
     @Inject(method = "onHit", at = @At("HEAD"), require = 0)
     //?} else

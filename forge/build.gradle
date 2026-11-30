@@ -36,7 +36,9 @@ tasks.named('compileJava', JavaCompile) {
 
 // Mixin configs load from the jar's manifest on Forge 1.20.1: the common ones and Forge's own. The shippable jar is
 // reobfJar's, which remaps this one (kept in build/devlibs) to SRG names.
-def mixinConfigs = ["${mod_id}.mixins.json", "${mod_id}.forge.mixins.json"]*.toString()
+// Each mod with compat mixins has its own config too (compat_mixin_mods in gradle.properties).
+def mixinConfigs = (["${mod_id}.mixins.json", "${mod_id}.forge.mixins.json"] + rootProject.property('compat_mixin_mods').toString()
+        .split(',').collect { it.trim() }.findAll { !it.isEmpty() }.collect { "${mod_id}.compat.${it}.mixins.json" })*.toString()
 tasks.named('jar', Jar) {
     manifest.attributes('MixinConfigs': mixinConfigs.join(','))
 }

@@ -8,7 +8,7 @@ import java.util.List;
 
 // Untitled Duck Mod's ducks and geese are matched by id, so this does nothing without the mod. They lay by the barnyard's
 // rules, tame through familiarity, and the mod's own egg timer, breeding food and thrown eggs are turned off by
-// UntitledDuckEggTimerMixin and UntitledDuckThrownEggMixin. Ducks share ducks' breeding ladder with the other mods'.
+// EggTimerMixin and ThrownEggMixin. Ducks share ducks' breeding ladder with the other mods'.
 public final class UntitledDuckModCompat implements AnimalModCompat {
     public static final String DUCK = "untitledduckmod:duck";
     public static final String GOOSE = "untitledduckmod:goose";

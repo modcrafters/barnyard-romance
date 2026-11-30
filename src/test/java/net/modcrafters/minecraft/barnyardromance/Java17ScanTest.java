@@ -38,7 +38,7 @@ class Java17ScanTest {
     private static final Map<String, String> ALLOWED = Map.of(
             "api/SizeClass: t = Math.clamp(t, 0.0, 1.0);",
             "the API jar can't use Jdk; this line sits beside a version comment holding the Java 17 form",
-            "core/compat/MoobloomSwap: for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {",
+            "compat/friendsandfoes/MoobloomSwap: for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {",
             "ASM's InsnList, not a java.util.List"
     );
 

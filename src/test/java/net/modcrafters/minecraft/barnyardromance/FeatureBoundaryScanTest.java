@@ -26,7 +26,8 @@ class FeatureBoundaryScanTest {
             "milk", "pail", "shear", "vigour", "rivalry", "drops", "herd", "stats", "advancement");
     private static final Set<String> HOOK_PACKAGES = Set.of("mixin", "mixin/client", "client", "look", "command", "compat/jade",
             "compat/naturalist", "compat/untitledduckmod", "compat/friendsandfoes", "compat/meadow", "compat/autumnity",
-            "compat/environmental");
+            "compat/environmental", "compat/geckolib", "compat/naturalist/mixin", "compat/untitledduckmod/mixin",
+            "compat/friendsandfoes/mixin", "compat/autumnity/mixin", "compat/environmental/mixin", "compat/geckolib/mixin");
     // The composition root, in the mod's root package, the flag the Jade plugin sets, which loads without Jade, and the
     // animal-mod providers' interface and list.
     private static final Set<String> HOOK_CLASSES = Set.of("BarnyardRomance", "BarnyardFeatures", "compat/JadeBridge",
@@ -39,15 +40,15 @@ class FeatureBoundaryScanTest {
     private static final String LEGACY_PACKAGE = "core/legacy";
     // Files one version adds rather than overrides, as <version>/<path>; anything else under versions/ needs a main file.
     private static final Set<String> VERSION_ONLY = Set.of(
+            "1.20.1/compat/geckolib/mixin/LeashMixin",
+            "1.20.1/compat/geckolib/mixin/UpsideDownMixin",
+            "1.20.1/compat/naturalist/mixin/OstrichSeatMixin",
             "1.20.1/mixin/AnimalHurtLoveMixin",
             "1.20.1/mixin/CamelSeatMixin",
             "1.20.1/mixin/EntityRandomAccessor",
-            "1.20.1/mixin/NaturalistOstrichSeatMixin",
             "1.20.1/mixin/client/ChickenModelAccessor",
             "1.20.1/mixin/client/EntityRenderDispatcherMixin",
             "1.20.1/mixin/client/EntityRendererNameTagMixin",
-            "1.20.1/mixin/client/GeckoLibLeashMixin",
-            "1.20.1/mixin/client/GeckoLibUpsideDownMixin",
             "1.20.1/mixin/client/InventoryScreenMixin",
             "1.20.1/mixin/client/MobRendererLeashMixin",
             "1.20.1/mixin/client/QuadrupedModelAccessor",
@@ -190,10 +191,10 @@ class FeatureBoundaryScanTest {
     }
 
     // Outside compat, a mod's own compat package (compat/<modname>/...) is out of reach: the rest of the mod goes through
-    // compat's top level (AnimalMods, JadeBridge). The compat mixins still sit in the mixin package, and reach theirs.
+    // compat's top level (AnimalMods, JadeBridge).
     private static boolean reachesIntoAModsCompat(String from, String imported) {
         boolean inAModsCompat = imported.startsWith("compat/") && imported.indexOf('/', "compat/".length()) >= 0;
-        return inAModsCompat && !from.startsWith("compat/") && !from.startsWith("mixin/");
+        return inAModsCompat && !from.startsWith("compat/");
     }
 
     // The imported top-level class as a path, e.g. core/animal/AnimalTraits for core.animal.AnimalTraits.Inner or a

@@ -7,7 +7,7 @@ import net.modcrafters.minecraft.barnyardromance.core.config.SpeciesDefaults;
 import java.util.List;
 
 // Autumnity's turkey is matched by id, so this does nothing without the mod. It lays by the barnyard's rules, and the
-// mod's own egg timer and thrown-egg hatching are turned off by AutumnityTurkeyEggTimerMixin and AutumnityThrownEggMixin.
+// mod's own egg timer and thrown-egg hatching are turned off by TurkeyEggTimerMixin and ThrownEggMixin.
 // It shares turkeys' breeding ladder with Naturalist's. Its snail and other animals stay out.
 public final class AutumnityCompat implements AnimalModCompat {
     public static final String TURKEY = "autumnity:turkey";

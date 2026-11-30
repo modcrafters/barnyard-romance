@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // 1.20.1 only: a lead runs to the fence or player in world terms, so EntityRenderDispatcherMixin's scale would send its
-// far end past them. Undone inside the lead's own push. GeckoLib draws its own leads (GeckoLibLeashMixin).
+// far end past them. Undone inside the lead's own push. GeckoLib draws its own leads (compat.geckolib.mixin.LeashMixin).
 @Mixin(MobRenderer.class)
 public class MobRendererLeashMixin {
     @Inject(

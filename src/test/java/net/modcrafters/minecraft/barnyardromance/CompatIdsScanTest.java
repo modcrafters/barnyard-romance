@@ -40,7 +40,7 @@ class CompatIdsScanTest {
         for (Path sources : dirs) {
             for (Path file : SourceScan.javaFiles(sources)) {
                 String name = SourceScan.modPath(sources, file);
-                if (SourceScan.inLib(name) || name.startsWith("compat/") || name.startsWith("mixin/")) {
+                if (SourceScan.inLib(name) || name.startsWith("compat/")) {
                     continue;
                 }
                 int number = 0;

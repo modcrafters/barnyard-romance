@@ -9,9 +9,9 @@ import net.modcrafters.minecraft.barnyardromance.core.config.SpeciesDefaults.Bir
 import java.util.List;
 
 // Environmental's duck and yak are matched by id, so this does nothing without the mod. The duck lays by the barnyard's
-// rules (EnvironmentalDuckEggTimerMixin and EnvironmentalThrownEggMixin turn off the mod's own timer and hatching) and
+// rules (DuckEggTimerMixin and ThrownEggMixin turn off the mod's own timer and hatching) and
 // shares ducks' breeding ladder; the yak is cattle, milked with an iron bucket only and sheared once a day by the same
-// rules as the rest. Its deer, reindeer, zebra and the rest stay out. EnvironmentalLitterMixin keeps its bigger pig and
+// rules as the rest. Its deer, reindeer, zebra and the rest stay out. LitterMixin keeps its bigger pig and
 // hoglin litters off animals the barnyard looks after.
 public final class EnvironmentalCompat implements AnimalModCompat {
     public static final String DUCK = "environmental:duck";

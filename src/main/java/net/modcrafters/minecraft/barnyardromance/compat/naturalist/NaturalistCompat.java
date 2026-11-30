@@ -11,8 +11,8 @@ import java.util.Set;
 // Naturalist's creatures are matched by id, so this does nothing without the mod. Only its livestock is tracked by
 // default; the rest, and any it adds later, stay Naturalist's unless a config entry or the included tag switches them on.
 // Its deer has birth defaults but isn't tracked unless a pack switches it on. Deer and boar carry pregnancies; the duck
-// and turkey lay by the barnyard's rules (NaturalistDuckEggTimerMixin, NaturalistThrownEggMixin), the turkey laying
-// vanilla's egg since she has none of her own; the ostrich keeps Naturalist's eggs (NaturalistOstrichHatchMixin).
+// and turkey lay by the barnyard's rules (DuckEggTimerMixin, ThrownEggMixin), the turkey laying
+// vanilla's egg since she has none of her own; the ostrich keeps Naturalist's eggs (OstrichHatchMixin).
 public final class NaturalistCompat implements AnimalModCompat {
     public static final Set<String> LIVESTOCK = Set.of(
             "naturalist:boar",

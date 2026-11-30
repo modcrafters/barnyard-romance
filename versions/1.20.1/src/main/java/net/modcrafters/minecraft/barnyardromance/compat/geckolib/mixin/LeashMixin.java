@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.mixin.client;
+package net.modcrafters.minecraft.barnyardromance.compat.geckolib.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 // Minecraft's, so the refmap remaps it (remap = true on its @At).
 @Pseudo
 @Mixin(targets = "software.bernie.geckolib.renderer.GeoEntityRenderer", remap = false)
-public class GeckoLibLeashMixin {
+public class LeashMixin {
     @Inject(
             // GeckoLib's own renderLeash keeps its name in a real game; vanilla's private one of the same name is m_115461_,
             // named too so SrgMixinNamesTest sees both ways covered.

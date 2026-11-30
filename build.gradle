@@ -41,6 +41,8 @@ dependencies {
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
     testImplementation 'org.ow2.asm:asm-tree:9.9.1'
+    // The compat mixin plugins are Mixin config plugins, which the unit tests build to check what they list.
+    testRuntimeOnly('net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7')
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

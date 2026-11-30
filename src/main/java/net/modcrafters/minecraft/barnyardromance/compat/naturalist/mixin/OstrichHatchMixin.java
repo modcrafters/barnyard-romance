@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.mixin;
+package net.modcrafters.minecraft.barnyardromance.compat.naturalist.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 // refmap remap the addFreshEntity call (remap = true on its @At).
 @Pseudo
 @Mixin(targets = "com.crispytwig.naturalist.world.level.block.OstrichEggBlock", remap = false)
-public class NaturalistOstrichHatchMixin {
+public class OstrichHatchMixin {
     @WrapOperation(
             //? if >=1.20.5 {
             method = "randomTick",

@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.mixin;
+package net.modcrafters.minecraft.barnyardromance.compat.naturalist.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.world.entity.animal.Animal;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 // getPassengersRidingOffset both ways (m_6048_ in a real game).
 @Pseudo
 @Mixin(targets = "com.crispytwig.naturalist.world.entity.animal.ostrich.Ostrich", remap = false)
-public class NaturalistOstrichSeatMixin {
+public class OstrichSeatMixin {
     @ModifyReturnValue(method = {"getPassengersRidingOffset", "m_6048_"}, at = @At("RETURN"), require = 0)
     private double barnyardromance$scaleSeat(double seat) {
         return (Object) this instanceof Animal ostrich ? seat * BodyScale.get(ostrich) : seat;

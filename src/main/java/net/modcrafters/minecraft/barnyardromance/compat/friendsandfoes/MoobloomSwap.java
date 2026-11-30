@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.core.compat;
+package net.modcrafters.minecraft.barnyardromance.compat.friendsandfoes;
 
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
@@ -7,7 +7,7 @@ import org.objectweb.asm.tree.MethodNode;
 
 // Whether MoobloomConversionMixin's swap of the mod's cow (its @Redirect) was woven into transformToCow.
 // The mixin carries a moobloom's record only when it was, because a carry without the swap would move the herd book to
-// a cow that never joins the level. Set by CompatMixinPlugin.postApply, before any moobloom is sheared.
+// a cow that never joins the level. Set by FriendsAndFoesMixinPlugin.postApply, before any moobloom is sheared.
 public final class MoobloomSwap {
     static final String METHOD = "transformToCow";
     // The handler keeps this in its name when Mixin renames it.

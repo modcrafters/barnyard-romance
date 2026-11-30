@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.mixin;
+package net.modcrafters.minecraft.barnyardromance.compat.environmental.mixin;
 
 import net.modcrafters.minecraft.barnyardromance.compat.environmental.EnvironmentalLitters;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 // there.
 @Pseudo
 @Mixin(targets = "com.teamabnormals.environmental.core.other.EnvironmentalEvents", remap = false)
-public class EnvironmentalLitterMixin {
+public class LitterMixin {
     @Inject(method = "onBabySpawn", at = @At("HEAD"), cancellable = true, require = 0)
     private static void barnyardromance$ownLitter(@Coerce Object event, CallbackInfo callback) {
         if (EnvironmentalLitters.ownsLitter(event)) {

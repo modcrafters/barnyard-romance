@@ -1,4 +1,4 @@
-package net.modcrafters.minecraft.barnyardromance.core.compat;
+package net.modcrafters.minecraft.barnyardromance.compat.friendsandfoes;
 
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.Opcodes;

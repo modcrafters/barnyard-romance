@@ -22,7 +22,7 @@
     },
     "mixins": [
         "${mod_id}.mixins.json",
-        "${mod_id}.fabric.mixins.json"
+        "${mod_id}.fabric.mixins.json"${compat_mixins_json}
     ],
     "depends": {
         "fabricloader": ">=${fabric_loader_version}",
