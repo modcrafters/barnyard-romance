@@ -27,8 +27,10 @@ class FeatureBoundaryScanTest {
     private static final Set<String> HOOK_PACKAGES = Set.of("mixin", "mixin/client", "client", "look", "command", "compat/jade",
             "compat/naturalist", "compat/untitledduckmod", "compat/friendsandfoes", "compat/meadow", "compat/autumnity",
             "compat/environmental");
-    // The composition root, in the mod's root package, and the flag the Jade plugin sets, which loads without Jade.
-    private static final Set<String> HOOK_CLASSES = Set.of("BarnyardRomance", "BarnyardFeatures", "compat/JadeBridge");
+    // The composition root, in the mod's root package, the flag the Jade plugin sets, which loads without Jade, and the
+    // animal-mod providers' interface and list.
+    private static final Set<String> HOOK_CLASSES = Set.of("BarnyardRomance", "BarnyardFeatures", "compat/JadeBridge",
+            "compat/AnimalModCompat", "compat/AnimalMods");
     // Mixin accessors stay where Mixin needs them but count as core.
     private static final Set<String> CORE_CLASSES_IN_HOOK_PACKAGES = Set.of("mixin/AnimalEating",
             "mixin/AnimalLoveCauseAccessor", "mixin/OcelotAccessor", "mixin/MobGoalsAccessor", "mixin/LlamaAccessor",
@@ -178,11 +180,20 @@ class FeatureBoundaryScanTest {
                         unclassified.add(unclassifiedMessage(imported));
                     } else if (!from.mayImport(to)) {
                         violations.put(name + " -> " + imported, from + " may not import " + to);
+                    } else if (reachesIntoAModsCompat(name, imported)) {
+                        violations.put(name + " -> " + imported, "only compat's top level is reachable from outside compat");
                     }
                 }
             }
         }
         return new Scan(violations, unclassified);
+    }
+
+    // Outside compat, a mod's own compat package (compat/<modname>/...) is out of reach: the rest of the mod goes through
+    // compat's top level (AnimalMods, JadeBridge). The compat mixins still sit in the mixin package, and reach theirs.
+    private static boolean reachesIntoAModsCompat(String from, String imported) {
+        boolean inAModsCompat = imported.startsWith("compat/") && imported.indexOf('/', "compat/".length()) >= 0;
+        return inAModsCompat && !from.startsWith("compat/") && !from.startsWith("mixin/");
     }
 
     // The imported top-level class as a path, e.g. core/animal/AnimalTraits for core.animal.AnimalTraits.Inner or a

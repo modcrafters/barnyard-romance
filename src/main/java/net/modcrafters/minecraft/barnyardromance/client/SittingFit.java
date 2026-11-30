@@ -1,5 +1,10 @@
 package net.modcrafters.minecraft.barnyardromance.client;
 
+import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
+import net.modcrafters.minecraft.barnyardromance.core.config.SpeciesDefaults;
+
+import java.util.Optional;
+
 // How a hen is drawn in a nesting box: how far her legs sink into the hay, and how much she's shrunk to fit under the
 // roof. Most birds are about as tall as their hitbox, and their legs are a share of that.
 record SittingFit(double sinkBy, float scale) {
@@ -7,16 +12,14 @@ record SittingFit(double sinkBy, float scale) {
     private static final double ROOM = 9.0 / 16.0;
     // A chicken's legs are this share of its height; they go in the hay.
     private static final double LEGS = 0.4;
-    // Naturalist's turkey is drawn far taller than her hitbox: her tail fan stands well above her back. In blocks, at
-    // full size.
-    private static final double TURKEY_TALL = 24.5 / 16.0;
-    private static final double TURKEY_LEGS = 5.0 / 16.0;
 
     // henScale is the size she's drawn at outside the box, which hitboxHeight already includes.
     static SittingFit of(String species, double hitboxHeight, double henScale) {
-        boolean turkey = "naturalist:turkey".equals(species);
-        double height = turkey ? TURKEY_TALL * henScale : hitboxHeight;
-        double sink = turkey ? TURKEY_LEGS * henScale : height * LEGS;
+        // A bird drawn far taller than her hitbox (Naturalist's turkey, with her tail fan) sits by the shape her mod's
+        // compat provider gives.
+        Optional<SpeciesDefaults.SittingShape> shape = FeaturesRepository.speciesDefaults(species).flatMap(SpeciesDefaults::sitting);
+        double height = shape.map(drawn -> drawn.tall() * henScale).orElse(hitboxHeight);
+        double sink = shape.map(drawn -> drawn.legs() * henScale).orElse(height * LEGS);
         double above = height - sink;
         return new SittingFit(sink, above > ROOM ? (float) (ROOM / above) : 1.0F);
     }

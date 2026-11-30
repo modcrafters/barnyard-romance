@@ -55,7 +55,7 @@ public final class Names {
         return shared ? Optional.of(modId(entityId)) : Optional.empty();
     }
 
-    // The namespace of an id such as "naturalist:duck"; an id without one is Minecraft's.
+    // The namespace of an id such as "examplemod:duck"; an id without one is Minecraft's.
     public static String modId(String id) {
         int colon = id.indexOf(':');
         return colon < 0 ? "minecraft" : id.substring(0, colon);

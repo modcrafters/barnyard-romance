@@ -1,5 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.advancement;
 
+import net.modcrafters.minecraft.barnyardromance.BarnyardFeatures;
+import org.junit.jupiter.api.BeforeAll;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -22,6 +24,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 // The ladder advancement files: each loads only while one of its species is registered and tracked (the
 // barnyard_romance:species_tracked condition, on both loaders), and each step of a ladder carries the same condition.
 class LadderFilesTest {
+    @BeforeAll
+    static void installFeatures() {
+        BarnyardFeatures.ensureInstalled();
+    }
+
     private static final String LADDER_DIR = "src/main/resources/data/barnyard_romance/advancement/barnyard/ladder";
     private static final String LANG = "src/main/resources/assets/barnyard_romance/lang/en_us.json";
     // Every species the allow-list can put on a ladder.

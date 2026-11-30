@@ -1,7 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import net.modcrafters.minecraft.barnyardromance.compat.untitledduckmod.UntitledDuckModFeature;
+import net.modcrafters.minecraft.barnyardromance.compat.untitledduckmod.UntitledDuckModCompat;
 import net.modcrafters.minecraft.barnyardromance.eggs.ThrownEggs;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
@@ -44,8 +44,8 @@ public class UntitledDuckThrownEggMixin {
     private int barnyardromance$noModDucklings(int roll) {
         ThrowableItemProjectile self = (ThrowableItemProjectile) (Object) this;
         String species = switch (BuiltInRegistries.ITEM.getKey(self.getItem().getItem()).toString()) {
-            case "untitledduckmod:duck_egg" -> UntitledDuckModFeature.DUCK;
-            case "untitledduckmod:goose_egg" -> UntitledDuckModFeature.GOOSE;
+            case "untitledduckmod:duck_egg" -> UntitledDuckModCompat.DUCK;
+            case "untitledduckmod:goose_egg" -> UntitledDuckModCompat.GOOSE;
             default -> null;
         };
         return species != null && ThrownEggs.blocksModChicks(species) ? 1 : roll;

@@ -6,10 +6,13 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.event.AnimalEvent;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSlice;
+import net.modcrafters.minecraft.barnyardromance.core.config.MilkEntry;
+import net.modcrafters.minecraft.barnyardromance.core.config.SpeciesDefaults;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -166,6 +169,47 @@ class FeatureSetTest {
     }
 
     // Every set needs the tick hooks AnimalTicks places (see AnimalTicksTest); these tests are about everything else.
+    @Test
+    void aSpeciesGivenDefaultsTwiceIsRejectedNamingBothFeatures() {
+        List<Feature> features = List.of(
+                feature("first", registrar -> registrar.species(SpeciesDefaults.of("a:b"))),
+                feature("second", registrar -> registrar.species(SpeciesDefaults.of("a:b").fighter())));
+
+        IllegalStateException thrown = assertThrows(IllegalStateException.class, () -> setOf(features));
+        assertTrue(thrown.getMessage().contains("a:b") && thrown.getMessage().contains("first")
+                && thrown.getMessage().contains("second"), thrown.getMessage());
+    }
+
+    @Test
+    void speciesDefaultsAreFoundByTheirId() {
+        SpeciesDefaults duck = SpeciesDefaults.of("a:duck").fighter();
+        FeatureSet features = setOf(List.of(feature("ducks", registrar -> registrar.species(duck))));
+
+        assertEquals(Optional.of(duck), features.speciesDefaults("a:duck"));
+        assertEquals(Optional.empty(), features.speciesDefaults("a:goose"));
+    }
+
+    @Test
+    void extraMilkKeepsTheOrderItWasRegisteredIn() {
+        MilkEntry first = new MilkEntry("a:bucket", "a:milk", null);
+        MilkEntry second = new MilkEntry("b:bucket", "b:milk", null);
+        FeatureSet features = setOf(List.of(
+                feature("one", registrar -> registrar.extraMilk("minecraft:cow", first)),
+                feature("two", registrar -> registrar.extraMilk("minecraft:cow", second))));
+
+        assertEquals(List.of(first, second), features.extraMilk("minecraft:cow"));
+        assertEquals(List.of(), features.extraMilk("minecraft:pig"));
+    }
+
+    @Test
+    void speciesAndExtraMilkAfterCloseThrow() {
+        AtomicReference<FeatureRegistrar> kept = new AtomicReference<>();
+        setOf(List.of(feature("late", kept::set)));
+
+        assertThrows(IllegalStateException.class, () -> kept.get().species(SpeciesDefaults.of("a:b")));
+        assertThrows(IllegalStateException.class, () -> kept.get().extraMilk("a:b", new MilkEntry("a:bucket", "a:milk", null)));
+    }
+
     private static FeatureSet setOf(List<Feature> features) {
         return FeatureSet.of(QuietTickHooks.with(features));
     }
