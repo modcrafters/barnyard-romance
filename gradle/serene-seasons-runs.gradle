@@ -1,0 +1,35 @@
+// Serene Seasons and GlitchCore, for the Serene Seasons game test run. The mod compiles against Serene's API
+// (compileOnly) but never ships with it or needs it: Gradle resolves the jars when the run starts and copies them to that
+// run's own mods folder, so the normal runs, the tests and the published jars don't see them.
+
+apply from: rootProject.file('gradle/modrinth-maven.gradle')
+
+configurations {
+    sereneSeasonsMods {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+}
+
+dependencies {
+    // Remapped first on Forge 1.20.1 (see gradle/modrinth-maven.gradle). The remapping configuration is made once.
+    String source = runModsSource(configurations.sereneSeasonsMods)
+    add(source, "maven.modrinth:serene-seasons:${serene_seasons_loader_version}")
+    add(source, "maven.modrinth:glitchcore:${glitchcore_loader_version}")
+}
+
+// Call for each Serene Seasons run. The mods folder is synced, so it holds exactly these jars.
+ext.sereneSeasonsInRun = { String runName, String gameDirectory ->
+    def sync = tasks.register("sync${runName.capitalize()}Mods", Sync) {
+        group = 'serene seasons'
+        description = "Copies the Serene Seasons and GlitchCore jars to ${gameDirectory}/mods."
+        from configurations.sereneSeasonsMods
+        into file("${gameDirectory}/mods")
+    }
+    tasks.matching { it.name == "run${runName.capitalize()}" }.configureEach {
+        group = 'serene seasons'
+        dependsOn sync
+    }
+    return sync
+}
