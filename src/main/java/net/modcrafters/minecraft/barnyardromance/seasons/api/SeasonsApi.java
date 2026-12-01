@@ -19,4 +19,21 @@ public interface SeasonsApi {
 
     // How many times as long the animal takes to grow up now: over 1 while Chilled, under 1 for a Summer-born baby.
     double growthFactor(Animal animal);
+
+    // The share of her usual daily milkings a female gives now (spring grass, winter, a chill).
+    double milkFactor(Animal animal);
+
+    // The share of its usual wool a sheep gives to this shearing (the winter coat on spring's first, summer, a chill
+    // from before this shearing). Called once per shearing's wool: it remembers a spring shearing, so the next one in the
+    // same spring gives the usual amount.
+    double shearWool(Animal animal);
+
+    // After any shearing the mod counts: in winter, somewhere cold, it chills the animal.
+    void afterShearing(Animal animal);
+
+    // How fast a female's fertility recovers, as a share of the usual: less while Chilled, and by her constitution.
+    double fertilityRecoveryFactor(AnimalTraits traits);
+
+    // A roll from 0 to 1 that stays the same for this animal all day (a GameDay), for counts decided once a day.
+    double dailyRoll(Animal animal, long day);
 }

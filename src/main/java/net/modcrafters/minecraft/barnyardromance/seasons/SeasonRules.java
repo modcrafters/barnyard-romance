@@ -5,6 +5,8 @@ import net.modcrafters.minecraft.hearthlib.season.Season;
 import net.modcrafters.minecraft.hearthlib.season.SubSeason;
 
 import java.util.Optional;
+import java.util.Random;
+import java.util.UUID;
 
 // The season rules as plain numbers, with no world: what a part of the year does to an amount, a time or a chance.
 // No season (no seasons mod, a tropical biome) always gives the plain amount.
@@ -69,6 +71,11 @@ public final class SeasonRules {
     public static int ageStep(long gameTime, double factor) {
         double extra = 1.0 / factor - 1.0;
         return (int) (Math.floor((gameTime + 1) * extra) - Math.floor(gameTime * extra));
+    }
+
+    // The same roll all day for one animal, from its UUID and the day, so a count decided once a day stays decided.
+    public static double dailyRoll(UUID animal, long day) {
+        return new Random(animal.getMostSignificantBits() ^ animal.getLeastSignificantBits() * 31L ^ day * 0x9E3779B97F4A7C15L).nextDouble();
     }
 
     public static boolean rolls(double chance, double roll) {

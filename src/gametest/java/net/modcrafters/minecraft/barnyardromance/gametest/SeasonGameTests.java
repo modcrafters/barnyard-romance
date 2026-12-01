@@ -2,6 +2,11 @@ package net.modcrafters.minecraft.barnyardromance.gametest;
 
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.animal.Animal;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
@@ -37,7 +42,12 @@ public final class SeasonGameTests {
             new BreedingGameTests.Case("early_summer_calf_is_summer_born", 20, SeasonGameTests::earlySummerCalfIsSummerBorn),
             new BreedingGameTests.Case("no_seasons_mod_no_marks", 20, SeasonGameTests::noSeasonsModNoMarks),
             new BreedingGameTests.Case("switched_off_species_is_never_chilled", 20, SeasonGameTests::switchedOffSpeciesIsNeverChilled),
-            new BreedingGameTests.Case("chilled_calf_grows_slower", 400, SeasonGameTests::chilledCalfGrowsSlower)
+            new BreedingGameTests.Case("chilled_calf_grows_slower", 400, SeasonGameTests::chilledCalfGrowsSlower),
+            new BreedingGameTests.Case("winter_shearing_in_the_cold_chills", 40, SeasonGameTests::winterShearingInTheColdChills),
+            new BreedingGameTests.Case("winter_shearing_in_a_warm_barn_does_not_chill", 20, SeasonGameTests::winterShearingInAWarmBarnDoesNotChill),
+            new BreedingGameTests.Case("shearing_chill_wears_off_when_wool_grows_back", 40, SeasonGameTests::shearingChillWearsOffWhenWoolGrowsBack),
+            new BreedingGameTests.Case("chill_lifts_when_seasons_switch_off", 40, SeasonGameTests::chillLiftsWhenSeasonsSwitchOff),
+            new BreedingGameTests.Case("spring_wool_factor_reaches_the_drops", 20, SeasonGameTests::springWoolFactorReachesTheDrops)
     );
 
     private SeasonGameTests() {
@@ -116,6 +126,96 @@ public final class SeasonGameTests {
             helper.assertTrue(Math.abs(chilledGrew - 200) <= 5, "the chilled calf grew " + chilledGrew + " while the plain one grew " + plainGrew);
             helper.succeed();
         });
+    }
+
+    // Sheared in the cold in winter: Chilled, and from the next tick a lot slower.
+    public static void winterShearingInTheColdChills(GameTestHelper helper) {
+        Sheep sheep = (Sheep) female(helper, EntityTypes.SHEEP);
+        withSeason(Optional.of(SubSeason.MID_WINTER), false, () -> GameTestCompat.useOn(sheep, FoodGameTests.holding(helper, Items.SHEARS)));
+        helper.assertTrue(sheep.isSheared(), "the sheep wasn't sheared");
+        helper.assertTrue(state(helper, sheep).chill().cause() == SeasonState.Cause.SHEARING, "a sheep shorn in the cold isn't chilled: " + state(helper, sheep));
+        Optional<SubSeason> before = Seasons.testSeason();
+        Seasons.setTestSeason(Optional.empty());
+        helper.runAfterDelay(2, () -> {
+            restore(before);
+            double speed = sheep.getAttribute(Attributes.MOVEMENT_SPEED).getValue();
+            double base = sheep.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue();
+            helper.assertTrue(Math.abs(speed - 0.6 * base) < 1.0e-6, "a chilled sheep moves at " + speed + " of " + base);
+            helper.succeed();
+        });
+    }
+
+    public static void winterShearingInAWarmBarnDoesNotChill(GameTestHelper helper) {
+        Sheep sheep = (Sheep) female(helper, EntityTypes.SHEEP);
+        withSeason(Optional.of(SubSeason.MID_WINTER), true, () -> GameTestCompat.useOn(sheep, FoodGameTests.holding(helper, Items.SHEARS)));
+        helper.assertTrue(sheep.isSheared(), "the sheep wasn't sheared");
+        helper.assertTrue(!state(helper, sheep).chilled(), "a sheep shorn in a warm barn is chilled: " + state(helper, sheep));
+        helper.succeed();
+    }
+
+    public static void shearingChillWearsOffWhenWoolGrowsBack(GameTestHelper helper) {
+        Sheep sheep = (Sheep) female(helper, EntityTypes.SHEEP);
+        chill(helper, sheep, SeasonState.Cause.SHEARING);
+        sheep.setSheared(false);
+        Optional<SubSeason> before = Seasons.testSeason();
+        Seasons.setTestSeason(Optional.empty());
+        helper.runAfterDelay(2, () -> {
+            restore(before);
+            helper.assertTrue(!state(helper, sheep).chilled(), "a sheep with its wool back is still chilled: " + state(helper, sheep));
+            assertSpeed(helper, sheep, 1.0);
+            helper.succeed();
+        });
+    }
+
+    // When seasons stop applying to it the animal isn't slowed, but it stays Chilled for when they apply again. Seasons
+    // are switched off for pigs alone (no other season test uses them): the shared test season can't be switched off
+    // while tests beside this one hold it.
+    public static void chillLiftsWhenSeasonsSwitchOff(GameTestHelper helper) {
+        Animal pig = female(helper, EntityTypes.PIG);
+        chill(helper, pig, SeasonState.Cause.BIRTH);
+        Optional<SubSeason> before = Seasons.testSeason();
+        Seasons.setTestSeason(Optional.empty());
+        helper.runAfterDelay(2, () -> {
+            assertSpeed(helper, pig, 0.6);
+            BarnyardConfig config = BarnyardConfig.current();
+            BarnyardConfig.set(BarnyardConfig.parse("{\"species\": {\"minecraft:pig\": {\"seasons\": false}}}"));
+            helper.runAfterDelay(2, () -> {
+                BarnyardConfig.set(config);
+                restore(before);
+                assertSpeed(helper, pig, 1.0);
+                helper.assertTrue(state(helper, pig).chilled(), "switching seasons off forgot the chill");
+                helper.succeed();
+            });
+        });
+    }
+
+    // A factor of 0 leaves nothing to drop, so the spring factor is seen in the wool itself.
+    public static void springWoolFactorReachesTheDrops(GameTestHelper helper) {
+        BarnyardConfig config = BarnyardConfig.current();
+        BarnyardConfig.set(BarnyardConfig.parse("{\"seasons\": {\"springWoolFactor\": 0}}"));
+        try {
+            Sheep sheep = (Sheep) female(helper, EntityTypes.SHEEP);
+            withSeason(Optional.of(SubSeason.MID_SPRING), true, () -> GameTestCompat.useOn(sheep, FoodGameTests.holding(helper, Items.SHEARS)));
+            helper.assertTrue(sheep.isSheared(), "the sheep wasn't sheared");
+            int wool = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(sheep.blockPosition()).inflate(4.0)).stream()
+                    .mapToInt(entity -> entity.getItem().getCount()).sum();
+            helper.assertTrue(wool == 0, "spring's first shearing at a factor of 0 dropped " + wool + " wool");
+            helper.assertTrue(state(helper, sheep).shornThisSpring(), "the first spring shearing wasn't remembered");
+        } finally {
+            BarnyardConfig.set(config);
+        }
+        helper.succeed();
+    }
+
+    private static void chill(GameTestHelper helper, Animal animal, SeasonState.Cause cause) {
+        Services.DATA.set(animal, traits(helper, animal).with(SeasonSlices.SEASONS, SeasonState.NONE.withChill(
+                new SeasonState.Chill(cause, helper.getLevel().getGameTime(), 0, -1L))));
+    }
+
+    private static void assertSpeed(GameTestHelper helper, Animal animal, double factor) {
+        double speed = animal.getAttribute(Attributes.MOVEMENT_SPEED).getValue();
+        double base = animal.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue();
+        helper.assertTrue(Math.abs(speed - factor * base) < 1.0e-6, animal.getType() + " moves at " + speed + " of " + base + ", not " + factor);
     }
 
     private static Animal calf(GameTestHelper helper, int x) {

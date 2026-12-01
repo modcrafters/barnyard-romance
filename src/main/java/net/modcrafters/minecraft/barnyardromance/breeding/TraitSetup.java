@@ -4,27 +4,21 @@ import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSex;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.BodyScale;
+import net.modcrafters.minecraft.barnyardromance.core.animal.Modifiers;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeRanges;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
 import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.barnyardromance.mixin.LlamaAccessor;
-import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 
 import java.util.Optional;
-//? if <1.20.5 {
-/*import java.nio.charset.StandardCharsets;
-import java.util.UUID;
-*///?}
 
 // An animal's traits on the server: rolled the first time it joins a level, and its size put on its body when it joins
 // and when it grows up (see BreedingFeature).
@@ -80,65 +74,28 @@ public final class TraitSetup {
         if (animal instanceof Wolf) {
             float maxBefore = animal.getMaxHealth();
             float share = animal.getHealth() / maxBefore;
-            remove(animal, Attributes.ATTACK_DAMAGE, WOLF_ATTACK);
-            remove(animal, Attributes.MAX_HEALTH, WOLF_HEALTH);
+            Modifiers.remove(animal, Attributes.ATTACK_DAMAGE, WOLF_ATTACK);
+            Modifiers.remove(animal, Attributes.MAX_HEALTH, WOLF_HEALTH);
             if (animal.getMaxHealth() != maxBefore) {
                 animal.setHealth(share * animal.getMaxHealth());
             }
         }
     }
 
-    //? if >=1.20.5 {
-    private static void remove(Animal animal, Holder<Attribute> attribute, Identifier id) {
-        AttributeInstance instance = animal.getAttribute(attribute);
-        if (instance != null) {
-            instance.removeModifier(id);
-        }
-    }
-    //?} else {
-    /*private static void remove(Animal animal, Attribute attribute, Identifier id) {
-        AttributeInstance instance = animal.getAttribute(attribute);
-        if (instance != null) {
-            instance.removeModifier(modifierId(id));
-        }
-    }
 
-    // Modifiers are keyed by UUID here: the same id always gives the same one.
-    private static UUID modifierId(Identifier id) {
-        return UUID.nameUUIDFromBytes(id.toString().getBytes(StandardCharsets.UTF_8));
-    }
-    *///?}
-
-    // A grown wolf bites and lasts by its size (see WolfStrength); a pup is a vanilla pup until it grows up.
+    // A grown wolf bites and lasts by its size (see WolfStrength); a pup is a vanilla pup until it grows up. The modifiers
+    // are saved with the wolf, so a big one's health is not cut down to vanilla's maximum while it loads.
     private static void applyWolfStrength(Animal animal, AnimalTraits traits, SizeSettings size) {
         boolean baby = animal.isBaby();
-        multiply(animal, Attributes.ATTACK_DAMAGE, WOLF_ATTACK, baby ? 1.0 : WolfStrength.attack(traits.scale(), size));
+        Modifiers.multiplyPermanent(animal, Attributes.ATTACK_DAMAGE, WOLF_ATTACK, baby ? 1.0 : WolfStrength.attack(traits.scale(), size));
         float maxBefore = animal.getMaxHealth();
         float share = animal.getHealth() / maxBefore;
-        multiply(animal, Attributes.MAX_HEALTH, WOLF_HEALTH, baby ? 1.0 : WolfStrength.health(traits.scale(), size));
+        Modifiers.multiplyPermanent(animal, Attributes.MAX_HEALTH, WOLF_HEALTH, baby ? 1.0 : WolfStrength.health(traits.scale(), size));
         // A new maximum keeps the same share of health: a wolf at full health stays full.
         if (animal.getMaxHealth() != maxBefore) {
             animal.setHealth(share * animal.getMaxHealth());
         }
     }
-
-    // Saved with the animal, so a big wolf's health is not cut down to vanilla's maximum while it loads.
-    //? if >=1.20.5 {
-    private static void multiply(Animal animal, Holder<Attribute> attribute, Identifier id, double multiplier) {
-        AttributeInstance instance = animal.getAttribute(attribute);
-        if (instance != null) {
-            instance.addOrReplacePermanentModifier(new AttributeModifier(id, multiplier - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-        }
-    }
-    //?} else {
-    /*private static void multiply(Animal animal, Attribute attribute, Identifier id, double multiplier) {
-        AttributeInstance instance = animal.getAttribute(attribute);
-        if (instance != null) {
-            instance.removeModifier(modifierId(id));
-            instance.addPermanentModifier(new AttributeModifier(modifierId(id), id.toString(), multiplier - 1.0, AttributeModifier.Operation.MULTIPLY_TOTAL));
-        }
-    }
-    *///?}
 
     private static AnimalTraits roll(Animal animal, BarnyardConfig config, String speciesId) {
         Sex sex = SexRoll.roll(animal.getRandom().nextDouble(), config.femaleRatio());

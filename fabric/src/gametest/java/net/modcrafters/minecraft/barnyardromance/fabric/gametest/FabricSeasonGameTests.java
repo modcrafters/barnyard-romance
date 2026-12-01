@@ -41,4 +41,29 @@ public class FabricSeasonGameTests {
     public void chilledCalfGrowsSlower(GameTestHelper helper) {
         SeasonGameTests.chilledCalfGrowsSlower(helper);
     }
+
+    @GameTest(structure = PEN, maxTicks = 40)
+    public void winterShearingInTheColdChills(GameTestHelper helper) {
+        SeasonGameTests.winterShearingInTheColdChills(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void winterShearingInAWarmBarnDoesNotChill(GameTestHelper helper) {
+        SeasonGameTests.winterShearingInAWarmBarnDoesNotChill(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 40)
+    public void shearingChillWearsOffWhenWoolGrowsBack(GameTestHelper helper) {
+        SeasonGameTests.shearingChillWearsOffWhenWoolGrowsBack(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 40)
+    public void chillLiftsWhenSeasonsSwitchOff(GameTestHelper helper) {
+        SeasonGameTests.chillLiftsWhenSeasonsSwitchOff(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void springWoolFactorReachesTheDrops(GameTestHelper helper) {
+        SeasonGameTests.springWoolFactorReachesTheDrops(helper);
+    }
 }

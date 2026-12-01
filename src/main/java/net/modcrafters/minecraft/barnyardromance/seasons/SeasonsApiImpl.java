@@ -1,7 +1,12 @@
 package net.modcrafters.minecraft.barnyardromance.seasons;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.animal.Animal;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSex;
+import net.modcrafters.minecraft.barnyardromance.core.animal.Constitution;
+import net.modcrafters.minecraft.barnyardromance.core.config.SeasonSettings;
+import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
+import net.modcrafters.minecraft.hearthlib.season.Season;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Tracked;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
@@ -39,5 +44,52 @@ final class SeasonsApiImpl implements SeasonsApi {
         SeasonState state = traits.get().get(SeasonSlices.SEASONS);
         boolean summerBorn = state.bornIn().map(SeasonRules::earlySummer).orElse(false);
         return SeasonRules.growthFactor(state.chilled(), summerBorn, animal.isBaby(), BarnyardConfig.current().seasons());
+    }
+
+    @Override
+    public double milkFactor(Animal animal) {
+        if (!appliesTo(animal)) {
+            return 1.0;
+        }
+        boolean chilled = Tracked.traits(animal).map(this::chilled).orElse(false);
+        return SeasonRules.milkFactor(seasonAt(animal), chilled, BarnyardConfig.current().seasons());
+    }
+
+    @Override
+    public double shearWool(Animal animal) {
+        Optional<AnimalTraits> traits = Tracked.traits(animal);
+        if (!appliesTo(animal) || traits.isEmpty()) {
+            return 1.0;
+        }
+        Optional<SubSeason> season = seasonAt(animal);
+        SeasonState state = traits.get().get(SeasonSlices.SEASONS);
+        // A chill this very shearing gave (1.20.1 counts the shearing before it sizes the wool) doesn't thin its own wool.
+        boolean chilledBefore = state.chilled() && state.chill().since() != animal.level().getGameTime();
+        double factor = SeasonRules.woolFactor(season, state.shornThisSpring(), chilledBefore, BarnyardConfig.current().seasons());
+        boolean spring = season.map(s -> s.season() == Season.SPRING).orElse(false);
+        if (spring != state.shornThisSpring()) {
+            Services.DATA.set(animal, traits.get().with(SeasonSlices.SEASONS, state.withShornThisSpring(spring)));
+        }
+        return factor;
+    }
+
+    @Override
+    public void afterShearing(Animal animal) {
+        if (animal.level() instanceof ServerLevel level && appliesTo(animal)) {
+            SeasonChill.afterShearing(animal, level, seasonAt(animal));
+        }
+    }
+
+    @Override
+    public double fertilityRecoveryFactor(AnimalTraits traits) {
+        double constitution = traits.get(Constitution.SLICE).factor();
+        SeasonSettings settings = BarnyardConfig.current().seasons();
+        boolean chilled = Seasons.active() && settings.enabled() && settings.chill() && chilled(traits);
+        return chilled ? constitution * settings.chilledYield() : constitution;
+    }
+
+    @Override
+    public double dailyRoll(Animal animal, long day) {
+        return SeasonRules.dailyRoll(animal.getUUID(), day);
     }
 }

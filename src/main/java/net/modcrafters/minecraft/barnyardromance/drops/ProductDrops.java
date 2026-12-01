@@ -1,5 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.drops;
 
+import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
+import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.age.AgeController;
 import net.modcrafters.minecraft.barnyardromance.api.AgeStage;
@@ -59,6 +61,17 @@ public final class ProductDrops {
             stack.setCount(Yield.round(amount, random.nextDouble()));
         }
         return stack;
+    }
+
+    // Shorn wool after its size: the season's share (the winter coat in spring, summer, a chill), rounded at random so
+    // the average is exact. Call once per shearing's wool: it also remembers a spring shearing.
+    public static ItemStack seasonalWool(Animal animal, ItemStack sized, RandomSource random) {
+        double factor = FeaturesRepository.get(SeasonsApi.class).shearWool(animal);
+        if (factor == 1.0 || sized.isEmpty()) {
+            return sized;
+        }
+        sized.setCount(Yield.round(sized.getCount() * factor, random.nextDouble()));
+        return sized;
     }
 
     // One loot stack from a tracked animal's death: resized, offered to other mods, then spawned in stacks that fit.

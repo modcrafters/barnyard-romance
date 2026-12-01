@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.milk;
 
+import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Refusable;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeClasses;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeRanges;
@@ -208,8 +209,8 @@ public final class MilkActions {
         if (!animal.level().isClientSide() && familiarityApi.firstUnsettledDay(traits) < GameDay.of(clock)) {
             return InteractionResult.CONSUME;
         }
-        MilkRules.Check check = MilkRules.check(traits.sex(), sizeClass(animal, traits), traits.get(LACTATION), now, clock, tuning,
-                familiarityApi.wasHungryYesterday(traits, GameDay.of(clock)));
+        MilkRules.Check check = MilkRules.check(traits.sex(), traits.get(LACTATION), now, clock, tuning,
+                familiarityApi.wasHungryYesterday(traits, GameDay.of(clock)), perDay(animal, sizeClass(animal, traits), clock));
         if (check != MilkRules.Check.OK) {
             if (!animal.level().isClientSide()) {
                 VersionCompat.sendOverlay(player, TextComponents.of(MilkRules.text(check)));
@@ -327,17 +328,26 @@ public final class MilkActions {
         if (traits.sex() != Sex.FEMALE || !givesMilk(animal) || Tracked.traits(animal).isEmpty()) {
             return Optional.empty();
         }
-        return status(traits, sizeClass(animal, traits), now, clock);
+        return status(traits, now, clock, perDay(animal, sizeClass(animal, traits), clock));
+    }
+
+    // Her milkings today: by her size, and the season's share of them (see SeasonsApi.milkFactor).
+    private static int perDay(Animal animal, SizeClass size, long clock) {
+        SeasonsApi seasons = FeaturesRepository.get(SeasonsApi.class);
+        return MilkRules.perDay(size, BarnyardConfig.current().tuning(), seasons.milkFactor(animal), seasons.dailyRoll(animal, GameDay.of(clock)));
     }
 
     // The same for a female whose species gives milk, from her traits alone (the herd book's records).
     public static Optional<MilkStatus> status(AnimalTraits traits, SizeClass size, long now, long clock) {
+        return status(traits, now, clock, MilkRules.perDay(size, BarnyardConfig.current().tuning()));
+    }
+
+    private static Optional<MilkStatus> status(AnimalTraits traits, long now, long clock, int perDay) {
         Tuning tuning = BarnyardConfig.current().tuning();
         Lactation lactation = traits.get(LACTATION);
         if (!lactation.hasMilk(now, tuning.milkKeepsFlowingTicks())) {
             return Optional.empty();
         }
-        int perDay = MilkRules.perDay(size, tuning);
         // A female that went hungry yesterday can't be milked today.
         boolean hungry = FeaturesRepository.get(FamiliarityApi.class).wasHungryYesterday(traits, GameDay.of(clock));
         return Optional.of(new MilkStatus(

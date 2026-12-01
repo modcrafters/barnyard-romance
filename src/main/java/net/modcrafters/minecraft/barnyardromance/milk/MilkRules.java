@@ -77,10 +77,15 @@ public final class MilkRules {
 
     // A female that went hungry yesterday has no milk today (see Hunger).
     public static Check check(Sex sex, SizeClass size, Lactation lactation, long now, long clock, Tuning tuning, boolean hungryYesterday) {
+        return check(sex, lactation, now, clock, tuning, hungryYesterday, perDay(size, tuning));
+    }
+
+    // The same with her milkings a day already worked out (the seasons change them, see perDay).
+    public static Check check(Sex sex, Lactation lactation, long now, long clock, Tuning tuning, boolean hungryYesterday, int perDay) {
         if (sex == Sex.MALE) {
             return Check.MALE;
         }
-        if (perDay(size, tuning) <= 0) {
+        if (perDay <= 0) {
             return Check.DISABLED;
         }
         if (!lactation.hasMilk(now, tuning.milkKeepsFlowingTicks())) {
@@ -89,7 +94,7 @@ public final class MilkRules {
         if (hungryYesterday) {
             return Check.HUNGRY;
         }
-        if (lactation.milkingsLeft(clock, perDay(size, tuning)) <= 0) {
+        if (lactation.milkingsLeft(clock, perDay) <= 0) {
             return Check.ENOUGH_TODAY;
         }
         return Check.OK;
@@ -97,6 +102,17 @@ public final class MilkRules {
 
     public static int perDay(SizeClass size, Tuning tuning) {
         return size == SizeClass.L || size == SizeClass.XL ? tuning.milkingsPerDayLarge() : tuning.milkingsPerDaySmall();
+    }
+
+    // Scaled by the season's factor, the fraction left over a chance of one more milking; roll is the same all day.
+    public static int perDay(SizeClass size, Tuning tuning, double factor, double roll) {
+        int base = perDay(size, tuning);
+        if (factor == 1.0) {
+            return base;
+        }
+        double amount = base * factor;
+        int whole = (int) Math.floor(amount + 1.0e-9);
+        return roll < amount - whole - 1.0e-9 ? whole + 1 : whole;
     }
 
     // An animal's first join since Stage 5. Babies and males are only marked. An adult female from before Stage 5,

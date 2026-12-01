@@ -6,12 +6,15 @@ import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
 import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
 import net.modcrafters.minecraft.hearthlib.season.Seasons;
 
-// Every tick, what a season mark does to the animal now: a Chilled baby grows more slowly, a Summer-born one faster.
+// Every tick, what a season mark does to the animal now: a Chilled animal is slowed (SeasonChill), a Chilled baby grows
+// more slowly and a Summer-born one faster.
 final class SeasonCondition {
     private SeasonCondition() {
     }
 
     static void tick(Animal animal, ServerLevel level) {
+        // Also when seasons are off: that's when a chill's slowness comes off.
+        SeasonChill.tick(animal);
         if (!Seasons.active() || !animal.isBaby()) {
             return;
         }
