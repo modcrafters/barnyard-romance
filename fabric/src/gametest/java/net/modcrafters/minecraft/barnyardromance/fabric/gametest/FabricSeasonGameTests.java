@@ -86,4 +86,29 @@ public class FabricSeasonGameTests {
     public void secondTonicSameDayRefused(GameTestHelper helper) {
         SeasonGameTests.secondTonicSameDayRefused(helper);
     }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void chilledKidGrowsUpFrail(GameTestHelper helper) {
+        SeasonGameTests.chilledKidGrowsUpFrail(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void curedKidGrowsUpPlain(GameTestHelper helper) {
+        SeasonGameTests.curedKidGrowsUpPlain(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void summerBornKidGrowsUpHardy(GameTestHelper helper) {
+        SeasonGameTests.summerBornKidGrowsUpHardy(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void frailParentsHaveUnmarkedYoung(GameTestHelper helper) {
+        SeasonGameTests.frailParentsHaveUnmarkedYoung(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void frailSizeStepReachesAppliedSize(GameTestHelper helper) {
+        SeasonGameTests.frailSizeStepReachesAppliedSize(helper);
+    }
 }

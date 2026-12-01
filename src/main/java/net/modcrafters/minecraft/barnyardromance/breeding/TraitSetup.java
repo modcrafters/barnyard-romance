@@ -4,6 +4,7 @@ import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSex;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.BodyScale;
+import net.modcrafters.minecraft.barnyardromance.core.animal.Constitution;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Modifiers;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeRanges;
@@ -26,6 +27,7 @@ public final class TraitSetup {
     // Fixed IDs, so applying again replaces a wolf's modifiers instead of adding more.
     private static final Identifier WOLF_ATTACK = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "wolf_size_attack");
     private static final Identifier WOLF_HEALTH = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "wolf_size_health");
+    private static final Identifier CONSTITUTION_HEALTH = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "constitution_health");
 
     private TraitSetup() {
     }
@@ -56,6 +58,26 @@ public final class TraitSetup {
         if (animal instanceof Wolf) {
             applyWolfStrength(animal, settled, size);
         }
+        applyConstitution(animal, settled);
+    }
+
+    // A Frail or Hardy animal's maximum health, by its constitution (see Constitution). Most animals have none, and get no
+    // modifier at all; one whose constitution went back to 1 loses it. A new maximum keeps the same share of health.
+    private static void applyConstitution(Animal animal, AnimalTraits traits) {
+        double factor = traits.get(Constitution.SLICE).factor();
+        if (factor == 1.0 && !Modifiers.has(animal, Attributes.MAX_HEALTH, CONSTITUTION_HEALTH)) {
+            return;
+        }
+        float maxBefore = animal.getMaxHealth();
+        float share = animal.getHealth() / maxBefore;
+        if (factor == 1.0) {
+            Modifiers.remove(animal, Attributes.MAX_HEALTH, CONSTITUTION_HEALTH);
+        } else {
+            Modifiers.multiplyPermanent(animal, Attributes.MAX_HEALTH, CONSTITUTION_HEALTH, factor);
+        }
+        if (animal.getMaxHealth() != maxBefore) {
+            animal.setHealth(share * animal.getMaxHealth());
+        }
     }
 
     // An animal whose species was switched off keeps its traits, so switching it back on sizes it again, but its body goes
@@ -80,8 +102,9 @@ public final class TraitSetup {
                 animal.setHealth(share * animal.getMaxHealth());
             }
         }
+        // Its constitution's health goes too, and comes back with the species (applyConstitution).
+        applyConstitution(animal, traits.with(Constitution.SLICE, Constitution.ONE));
     }
-
 
     // A grown wolf bites and lasts by its size (see WolfStrength); a pup is a vanilla pup until it grows up. The modifiers
     // are saved with the wolf, so a big one's health is not cut down to vanilla's maximum while it loads.

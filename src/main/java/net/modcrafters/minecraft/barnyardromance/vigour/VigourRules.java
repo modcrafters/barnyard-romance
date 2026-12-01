@@ -14,18 +14,36 @@ public final class VigourRules {
     // a midnight that filled him, and nothing has been spent since.
     // It runs every tick, so a day already settled hands back the same Vigour instead of making a new one.
     public static Vigour settle(Vigour vigour, long lastAteDay, long today) {
+        return settle(vigour, lastAteDay, today, 1.0);
+    }
+
+    // constitution is his lifelong factor (see Constitution): a Frail male fills to it, never past full.
+    public static Vigour settle(Vigour vigour, long lastAteDay, long today, double constitution) {
         if (vigour.day() >= today) {
             return vigour;
         }
         if (lastAteDay >= vigour.day() && lastAteDay < today) {
-            return new Vigour(1.0, today, vigour.rollDay());
+            return new Vigour(full(constitution), today, vigour.rollDay());
         }
         return new Vigour(vigour.value(), today, vigour.rollDay());
     }
 
     // lastAteDayBefore is his last meal day before this one.
     public static Vigour onMeal(Vigour settled, long lastAteDayBefore, long today) {
-        return hungry(lastAteDayBefore, today) ? settled.withValue(1.0) : settled;
+        return onMeal(settled, lastAteDayBefore, today, 1.0);
+    }
+
+    public static Vigour onMeal(Vigour settled, long lastAteDayBefore, long today, double constitution) {
+        return hungry(lastAteDayBefore, today) ? settled.withValue(full(constitution)) : settled;
+    }
+
+    // What a mating or an egg really costs him: the cost over his constitution, so a Hardy male spends less.
+    public static double cost(double cost, double constitution) {
+        return constitution > 0.0 ? cost / constitution : cost;
+    }
+
+    private static double full(double constitution) {
+        return Math.min(1.0, constitution);
     }
 
     // Never fed (-1) is hungry, even on day 0, where -1 would otherwise pass for yesterday.
@@ -41,7 +59,11 @@ public final class VigourRules {
     }
 
     public static Vigour pay(Vigour vigour, double cost) {
-        return vigour.withValue(Math.max(0.0, vigour.value() - cost));
+        return pay(vigour, cost, 1.0);
+    }
+
+    public static Vigour pay(Vigour vigour, double cost, double constitution) {
+        return vigour.withValue(Math.max(0.0, vigour.value() - cost(cost, constitution)));
     }
 
     public static Vigour add(Vigour vigour, double amount) {

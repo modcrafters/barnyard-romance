@@ -35,7 +35,6 @@ public final class SeasonsFeature implements Feature {
             }
         });
         registrar.listen(AnimalEvent.Hatched.class, event -> SeasonBirths.born(event.chick(), event.level()));
-        registrar.hook(AnimalPhase.AGE_BOUNDARY, "seasons.grow_up", (animal, level) -> {
-        });
+        registrar.hook(AnimalPhase.AGE_BOUNDARY, "seasons.grow_up", (animal, level) -> SeasonGrowUp.ageBoundary(animal));
     }
 }

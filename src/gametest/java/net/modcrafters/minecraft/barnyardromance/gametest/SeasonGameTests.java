@@ -16,7 +16,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.animal.Animal;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
+import net.modcrafters.minecraft.barnyardromance.api.SizeClass;
+import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSex;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
+import net.modcrafters.minecraft.barnyardromance.core.animal.Constitution;
+import net.modcrafters.minecraft.barnyardromance.core.animal.SizeClasses;
+import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
 import net.modcrafters.minecraft.barnyardromance.core.event.AnimalEvent;
@@ -59,7 +64,12 @@ public final class SeasonGameTests {
             new BreedingGameTests.Case("every_stack_of_a_spring_shearing_gets_the_bonus", 20, SeasonGameTests::everyStackOfASpringShearingGetsTheBonus),
             new BreedingGameTests.Case("three_tonic_days_cure_a_chilled_calf", 20, SeasonGameTests::threeTonicDaysCureAChilledCalf),
             new BreedingGameTests.Case("tonic_refused_when_not_chilled", 20, SeasonGameTests::tonicRefusedWhenNotChilled),
-            new BreedingGameTests.Case("second_tonic_same_day_refused", 20, SeasonGameTests::secondTonicSameDayRefused)
+            new BreedingGameTests.Case("second_tonic_same_day_refused", 20, SeasonGameTests::secondTonicSameDayRefused),
+            new BreedingGameTests.Case("chilled_kid_grows_up_frail", 20, SeasonGameTests::chilledKidGrowsUpFrail),
+            new BreedingGameTests.Case("cured_kid_grows_up_plain", 20, SeasonGameTests::curedKidGrowsUpPlain),
+            new BreedingGameTests.Case("summer_born_kid_grows_up_hardy", 20, SeasonGameTests::summerBornKidGrowsUpHardy),
+            new BreedingGameTests.Case("frail_parents_have_unmarked_young", 20, SeasonGameTests::frailParentsHaveUnmarkedYoung),
+            new BreedingGameTests.Case("frail_size_step_reaches_applied_size", 20, SeasonGameTests::frailSizeStepReachesAppliedSize)
     );
 
     private SeasonGameTests() {
@@ -272,6 +282,84 @@ public final class SeasonGameTests {
         });
         helper.assertTrue(factors[0] == 1.5 && factors[1] == 1.5, "the stacks of one spring shearing got " + factors[0] + " and " + factors[1]);
         helper.succeed();
+    }
+
+    // An L calf that grows up Chilled is an M Frail cow, with a fifth less health than a plain cow.
+    public static void chilledKidGrowsUpFrail(GameTestHelper helper) {
+        SizeSettings size = BarnyardConfig.current().sizeFor("minecraft:cow");
+        Animal plain = grownUp(helper, kid(helper, 6, size, SeasonState.NONE));
+        Animal calf = kid(helper, 2, size, SeasonState.NONE.withChill(new SeasonState.Chill(SeasonState.Cause.BIRTH, 0L, 0, -1L)));
+        grownUp(helper, calf);
+        AnimalTraits traits = traits(helper, calf);
+        SeasonState state = traits.get(SeasonSlices.SEASONS);
+        helper.assertTrue(state.mark() == SeasonState.Mark.FRAIL && !state.chilled(), "a calf grown up chilled: " + state);
+        helper.assertTrue(traits.get(Constitution.SLICE).factor() == 0.8, "a frail cow's constitution is " + traits.get(Constitution.SLICE));
+        helper.assertTrue(SizeClasses.of(Sex.FEMALE, traits.scale(), size) == SizeClass.M, "a frail L calf grew up " + SizeClasses.of(Sex.FEMALE, traits.scale(), size));
+        helper.assertTrue(Math.abs(calf.getMaxHealth() - 0.8F * plain.getMaxHealth()) < 1.0e-4F, "a frail cow has " + calf.getMaxHealth() + " of " + plain.getMaxHealth() + " health");
+        helper.succeed();
+    }
+
+    public static void curedKidGrowsUpPlain(GameTestHelper helper) {
+        SizeSettings size = BarnyardConfig.current().sizeFor("minecraft:cow");
+        Animal calf = grownUp(helper, kid(helper, 2, size, SeasonState.NONE.withBornIn(Optional.of(SubSeason.MID_WINTER))));
+        AnimalTraits traits = traits(helper, calf);
+        helper.assertTrue(traits.get(SeasonSlices.SEASONS).mark() == SeasonState.Mark.NONE, "a cured calf grew up " + traits.get(SeasonSlices.SEASONS));
+        helper.assertTrue(traits.get(Constitution.SLICE).equals(Constitution.ONE), "a cured calf's constitution is " + traits.get(Constitution.SLICE));
+        helper.assertTrue(Math.abs(traits.scale() - size.femaleScale()) < 1.0e-9, "a cured calf's scale changed to " + traits.scale());
+        helper.succeed();
+    }
+
+    public static void summerBornKidGrowsUpHardy(GameTestHelper helper) {
+        SizeSettings size = BarnyardConfig.current().sizeFor("minecraft:cow");
+        Animal plain = grownUp(helper, kid(helper, 6, size, SeasonState.NONE));
+        Animal calf = grownUp(helper, kid(helper, 2, size, SeasonState.NONE.withBornIn(Optional.of(SubSeason.EARLY_SUMMER))));
+        AnimalTraits traits = traits(helper, calf);
+        helper.assertTrue(traits.get(SeasonSlices.SEASONS).mark() == SeasonState.Mark.HARDY, "a summer-born calf grew up " + traits.get(SeasonSlices.SEASONS));
+        helper.assertTrue(traits.get(Constitution.SLICE).factor() == 1.15, "a hardy cow's constitution is " + traits.get(Constitution.SLICE));
+        helper.assertTrue(Math.abs(traits.scale() - size.femaleScale()) < 1.0e-9, "a hardy cow's scale changed to " + traits.scale());
+        helper.assertTrue(Math.abs(calf.getMaxHealth() - 1.15F * plain.getMaxHealth()) < 1.0e-3F, "a hardy cow has " + calf.getMaxHealth() + " of " + plain.getMaxHealth() + " health");
+        helper.succeed();
+    }
+
+    public static void frailParentsHaveUnmarkedYoung(GameTestHelper helper) {
+        Animal mother = female(helper, EntityTypes.COW);
+        Animal father = male(helper, EntityTypes.COW);
+        for (Animal parent : List.of(mother, father)) {
+            AnimalTraits traits = traits(helper, parent);
+            Services.DATA.set(parent, traits.with(Constitution.SLICE, new Constitution(0.8))
+                    .with(SeasonSlices.SEASONS, traits.get(SeasonSlices.SEASONS).withMark(SeasonState.Mark.FRAIL)));
+        }
+        mother.setInLove(null);
+        father.setInLove(null);
+        mother.spawnChildFromBreeding(helper.getLevel(), father);
+        Animal calf = forceBirth(helper, mother).get(0);
+        helper.assertTrue(traits(helper, calf).get(Constitution.SLICE).equals(Constitution.ONE), "a calf of frail parents has " + traits(helper, calf).get(Constitution.SLICE));
+        helper.assertTrue(state(helper, calf).mark() == SeasonState.Mark.NONE, "a calf of frail parents is " + state(helper, calf).mark());
+        helper.succeed();
+    }
+
+    // The smaller scale is the one the body shows (on 1.20.1, the applied size the client reads).
+    public static void frailSizeStepReachesAppliedSize(GameTestHelper helper) {
+        SizeSettings size = BarnyardConfig.current().sizeFor("minecraft:cow");
+        Animal calf = grownUp(helper, kid(helper, 2, size, SeasonState.NONE.withChill(new SeasonState.Chill(SeasonState.Cause.BIRTH, 0L, 0, -1L))));
+        double scale = traits(helper, calf).scale();
+        helper.assertTrue(Math.abs(scale - (size.femaleScale() - size.variation() / 2.0)) < 1.0e-9, "a frail cow's scale is " + scale);
+        helper.assertTrue(Math.abs(AnimalSex.currentScale(calf) - scale) < 1.0e-6, "the body shows " + AnimalSex.currentScale(calf) + ", not " + scale);
+        helper.succeed();
+    }
+
+    // A calf at the middle of the female range (an L), with the season state given.
+    private static Animal kid(GameTestHelper helper, int x, SizeSettings size, SeasonState state) {
+        Animal calf = GameTestCompat.spawn(helper, EntityTypes.COW, x, 1, 3);
+        calf.setAge(-20_000);
+        Services.DATA.set(calf, AnimalTraits.of(Sex.FEMALE, size.femaleScale()).withSizeRange(size).with(SeasonSlices.SEASONS, state));
+        return calf;
+    }
+
+    // Grows the calf up now, with seasons on (but no season anywhere) while it does.
+    private static Animal grownUp(GameTestHelper helper, Animal calf) {
+        withSeason(Optional.empty(), false, () -> calf.setAge(0));
+        return calf;
     }
 
     private static int woolNear(GameTestHelper helper, Animal animal) {
