@@ -45,8 +45,8 @@ import static net.modcrafters.minecraft.barnyardromance.gametest.BreedingGameTes
 
 // In-game checks for what the seasons do to animals. Each test sets Hearth Lib's test season and warmth for the moment
 // it needs them and puts back what was there before (tests run side by side), so tests beside it never see a season. A
-// test that ticks for a while holds only an empty test season (seasons on, but no season anywhere), which changes no
-// other test's animals.
+// test that ticks for a while holds seasons on (holdSeasonsOn) with no season anywhere, which changes no other test's
+// animals.
 public final class SeasonGameTests {
     public static final List<BreedingGameTests.Case> CASES = List.of(
             new BreedingGameTests.Case("winter_calf_in_the_cold_is_chilled", 20, SeasonGameTests::winterCalfInTheColdIsChilled),
@@ -138,10 +138,9 @@ public final class SeasonGameTests {
                 new SeasonState.Chill(SeasonState.Cause.BIRTH, helper.getLevel().getGameTime(), 0, -1L))));
         int chilledStart = chilled.getAge();
         int plainStart = plain.getAge();
-        Optional<SubSeason> before = Seasons.testSeason();
-        Seasons.setTestSeason(Optional.empty());
+        Runnable release = holdSeasonsOn();
         helper.runAfterDelay(300, () -> {
-            restore(before);
+            release.run();
             int chilledGrew = chilled.getAge() - chilledStart;
             int plainGrew = plain.getAge() - plainStart;
             helper.assertTrue(Math.abs(plainGrew - 300) <= 5, "the plain calf grew " + plainGrew);
@@ -156,10 +155,9 @@ public final class SeasonGameTests {
         withSeason(Optional.of(SubSeason.MID_WINTER), false, () -> GameTestCompat.useOn(sheep, FoodGameTests.holding(helper, Items.SHEARS)));
         helper.assertTrue(sheep.isSheared(), "the sheep wasn't sheared");
         helper.assertTrue(state(helper, sheep).chill().cause() == SeasonState.Cause.SHEARING, "a sheep shorn in the cold isn't chilled: " + state(helper, sheep));
-        Optional<SubSeason> before = Seasons.testSeason();
-        Seasons.setTestSeason(Optional.empty());
+        Runnable release = holdSeasonsOn();
         helper.runAfterDelay(2, () -> {
-            restore(before);
+            release.run();
             double speed = sheep.getAttribute(Attributes.MOVEMENT_SPEED).getValue();
             double base = sheep.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue();
             helper.assertTrue(Math.abs(speed - 0.6 * base) < 1.0e-6, "a chilled sheep moves at " + speed + " of " + base);
@@ -179,10 +177,9 @@ public final class SeasonGameTests {
         Sheep sheep = (Sheep) female(helper, EntityTypes.SHEEP);
         chill(helper, sheep, SeasonState.Cause.SHEARING);
         sheep.setSheared(false);
-        Optional<SubSeason> before = Seasons.testSeason();
-        Seasons.setTestSeason(Optional.empty());
+        Runnable release = holdSeasonsOn();
         helper.runAfterDelay(2, () -> {
-            restore(before);
+            release.run();
             helper.assertTrue(!state(helper, sheep).chilled(), "a sheep with its wool back is still chilled: " + state(helper, sheep));
             assertSpeed(helper, sheep, 1.0);
             helper.succeed();
@@ -195,15 +192,14 @@ public final class SeasonGameTests {
     public static void chillLiftsWhenSeasonsSwitchOff(GameTestHelper helper) {
         Animal pig = female(helper, EntityTypes.PIG);
         chill(helper, pig, SeasonState.Cause.BIRTH);
-        Optional<SubSeason> before = Seasons.testSeason();
-        Seasons.setTestSeason(Optional.empty());
+        Runnable release = holdSeasonsOn();
         helper.runAfterDelay(2, () -> {
             assertSpeed(helper, pig, 0.6);
             BarnyardConfig config = BarnyardConfig.current();
             BarnyardConfig.set(BarnyardConfig.parse("{\"species\": {\"minecraft:pig\": {\"seasons\": false}}}"));
             helper.runAfterDelay(2, () -> {
                 BarnyardConfig.set(config);
-                restore(before);
+                release.run();
                 assertSpeed(helper, pig, 1.0);
                 helper.assertTrue(state(helper, pig).chilled(), "switching seasons off forgot the chill");
                 helper.succeed();
@@ -405,6 +401,28 @@ public final class SeasonGameTests {
         father.setInLove(null);
         mother.spawnChildFromBreeding(helper.getLevel(), father);
         return forceBirth(helper, mother).get(0);
+    }
+
+    // Tests that tick for a while each hold seasons on (an empty test season, which changes no other test's animals)
+    // until they release it; the test season is put back only once the last of them lets go, as their holds overlap.
+    private static int holders;
+    @SuppressWarnings("OptionalAssignedToNull")
+    private static Optional<SubSeason> beforeHolders;
+
+    static Runnable holdSeasonsOn() {
+        if (holders++ == 0) {
+            beforeHolders = Seasons.testSeason();
+            Seasons.setTestSeason(Optional.empty());
+        }
+        boolean[] released = new boolean[1];
+        return () -> {
+            if (!released[0]) {
+                released[0] = true;
+                if (--holders == 0) {
+                    restore(beforeHolders);
+                }
+            }
+        };
     }
 
     // The season and warmth for the body only; what was set before is put back after.
