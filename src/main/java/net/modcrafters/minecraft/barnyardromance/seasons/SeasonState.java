@@ -5,9 +5,10 @@ import net.modcrafters.minecraft.hearthlib.season.SubSeason;
 import java.util.Optional;
 
 // What the seasons did to an animal: the part of the year it was born in (only births the mod makes), whether it's
-// Chilled and how far its tonic course has got, its lifelong mark, and whether it was shorn this spring already.
-public record SeasonState(Optional<SubSeason> bornIn, Chill chill, Mark mark, boolean shornThisSpring) {
-    public static final SeasonState NONE = new SeasonState(Optional.empty(), Chill.NONE, Mark.NONE, false);
+// Chilled and how far its tonic course has got, its lifelong mark, and the game time of its first shearing this spring
+// (-1 when it hasn't been shorn this spring).
+public record SeasonState(Optional<SubSeason> bornIn, Chill chill, Mark mark, long springShearTick) {
+    public static final SeasonState NONE = new SeasonState(Optional.empty(), Chill.NONE, Mark.NONE, -1L);
 
     public enum Cause {
         NONE,
@@ -41,18 +42,27 @@ public record SeasonState(Optional<SubSeason> bornIn, Chill chill, Mark mark, bo
     }
 
     public SeasonState withBornIn(Optional<SubSeason> season) {
-        return new SeasonState(season, chill, mark, shornThisSpring);
+        return new SeasonState(season, chill, mark, springShearTick);
     }
 
     public SeasonState withChill(Chill next) {
-        return new SeasonState(bornIn, next, mark, shornThisSpring);
+        return new SeasonState(bornIn, next, mark, springShearTick);
     }
 
     public SeasonState withMark(Mark next) {
-        return new SeasonState(bornIn, chill, next, shornThisSpring);
+        return new SeasonState(bornIn, chill, next, springShearTick);
     }
 
-    public SeasonState withShornThisSpring(boolean shorn) {
-        return new SeasonState(bornIn, chill, mark, shorn);
+    public SeasonState withSpringShearTick(long tick) {
+        return new SeasonState(bornIn, chill, mark, tick);
+    }
+
+    // Whether it was shorn earlier this spring: a shearing at now itself (its other stacks of wool) still counts as the first.
+    public boolean shornThisSpring(long now) {
+        return springShearTick >= 0L && springShearTick != now;
+    }
+
+    public boolean shornThisSpring() {
+        return springShearTick >= 0L;
     }
 }

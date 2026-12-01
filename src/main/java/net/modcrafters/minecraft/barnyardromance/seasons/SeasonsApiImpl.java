@@ -68,10 +68,12 @@ final class SeasonsApiImpl implements SeasonsApi {
         SeasonState state = traits.get().get(SeasonSlices.SEASONS);
         // A chill this very shearing gave (1.20.1 counts the shearing before it sizes the wool) doesn't thin its own wool.
         boolean chilledBefore = state.chilled() && state.chill().since() != animal.level().getGameTime();
-        double factor = SeasonRules.woolFactor(season, state.shornThisSpring(), chilledBefore, BarnyardConfig.current().seasons());
+        long now = animal.level().getGameTime();
+        double factor = SeasonRules.woolFactor(season, state.shornThisSpring(now), chilledBefore, BarnyardConfig.current().seasons());
         boolean spring = season.map(s -> s.season() == Season.SPRING).orElse(false);
-        if (spring != state.shornThisSpring()) {
-            Services.DATA.set(animal, traits.get().with(SeasonSlices.SEASONS, state.withShornThisSpring(spring)));
+        long next = spring ? (state.shornThisSpring() ? state.springShearTick() : now) : -1L;
+        if (next != state.springShearTick()) {
+            Services.DATA.set(animal, traits.get().with(SeasonSlices.SEASONS, state.withSpringShearTick(next)));
         }
         return factor;
     }

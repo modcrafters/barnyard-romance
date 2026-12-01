@@ -66,4 +66,24 @@ public class FabricSeasonGameTests {
     public void springWoolFactorReachesTheDrops(GameTestHelper helper) {
         SeasonGameTests.springWoolFactorReachesTheDrops(helper);
     }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void everyStackOfASpringShearingGetsTheBonus(GameTestHelper helper) {
+        SeasonGameTests.everyStackOfASpringShearingGetsTheBonus(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void threeTonicDaysCureAChilledCalf(GameTestHelper helper) {
+        SeasonGameTests.threeTonicDaysCureAChilledCalf(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void tonicRefusedWhenNotChilled(GameTestHelper helper) {
+        SeasonGameTests.tonicRefusedWhenNotChilled(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void secondTonicSameDayRefused(GameTestHelper helper) {
+        SeasonGameTests.secondTonicSameDayRefused(helper);
+    }
 }

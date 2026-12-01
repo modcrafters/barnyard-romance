@@ -56,6 +56,7 @@ public final class SeasonGameTests {
             new BreedingGameTests.Case("shearing_chill_wears_off_when_wool_grows_back", 40, SeasonGameTests::shearingChillWearsOffWhenWoolGrowsBack),
             new BreedingGameTests.Case("chill_lifts_when_seasons_switch_off", 40, SeasonGameTests::chillLiftsWhenSeasonsSwitchOff),
             new BreedingGameTests.Case("spring_wool_factor_reaches_the_drops", 20, SeasonGameTests::springWoolFactorReachesTheDrops),
+            new BreedingGameTests.Case("every_stack_of_a_spring_shearing_gets_the_bonus", 20, SeasonGameTests::everyStackOfASpringShearingGetsTheBonus),
             new BreedingGameTests.Case("three_tonic_days_cure_a_chilled_calf", 20, SeasonGameTests::threeTonicDaysCureAChilledCalf),
             new BreedingGameTests.Case("tonic_refused_when_not_chilled", 20, SeasonGameTests::tonicRefusedWhenNotChilled),
             new BreedingGameTests.Case("second_tonic_same_day_refused", 20, SeasonGameTests::secondTonicSameDayRefused)
@@ -258,6 +259,18 @@ public final class SeasonGameTests {
         FamiliarityActions.interact(cow, player, InteractionHand.MAIN_HAND);
         helper.assertTrue(player.getMainHandItem().getCount() == 1, "a second tonic on the same day was drunk");
         helper.assertTrue(state(helper, cow).chill().doses() == 1, "a second tonic on the same day counted: " + state(helper, cow).chill());
+        helper.succeed();
+    }
+
+    // A shearing may drop its wool as several stacks; each is sized on its own, and all of them are spring's first.
+    public static void everyStackOfASpringShearingGetsTheBonus(GameTestHelper helper) {
+        Sheep sheep = (Sheep) female(helper, EntityTypes.SHEEP);
+        double[] factors = new double[2];
+        withSeason(Optional.of(SubSeason.MID_SPRING), true, () -> {
+            factors[0] = FeaturesRepository.get(SeasonsApi.class).shearWool(sheep);
+            factors[1] = FeaturesRepository.get(SeasonsApi.class).shearWool(sheep);
+        });
+        helper.assertTrue(factors[0] == 1.5 && factors[1] == 1.5, "the stacks of one spring shearing got " + factors[0] + " and " + factors[1]);
         helper.succeed();
     }
 
