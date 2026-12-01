@@ -23,6 +23,7 @@ import net.modcrafters.minecraft.barnyardromance.gametest.StatGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.PailGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.TrackingGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.BodySizeGameTests;
+import net.modcrafters.minecraft.barnyardromance.gametest.SeasonGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.SeasonModsGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.VigourGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.UpkeepGameTests;
@@ -143,6 +144,7 @@ public final class NeoForgeBreedingGameTests {
         cases.addAll(ConversionGameTests.CASES);
         cases.addAll(VigourGameTests.CASES);
         cases.addAll(SeasonModsGameTests.CASES);
+        cases.addAll(SeasonGameTests.CASES);
         cases.addAll(UpkeepGameTests.CASES);
         cases.addAll(FeederGameTests.CASES);
         cases.addAll(StatGameTests.CASES);

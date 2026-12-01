@@ -64,6 +64,13 @@ public final class SeasonRules {
         return Math.max(base - variation, scale - variation / 2.0);
     }
 
+    // What to add to a baby's age this tick, on top of vanilla's one, so it takes factor times as long to grow up: 1.5
+    // takes one tick back every third tick, 0.75 adds one every third. Spread by game time, so it needs no saved state.
+    public static int ageStep(long gameTime, double factor) {
+        double extra = 1.0 / factor - 1.0;
+        return (int) (Math.floor((gameTime + 1) * extra) - Math.floor(gameTime * extra));
+    }
+
     public static boolean rolls(double chance, double roll) {
         return roll < chance;
     }

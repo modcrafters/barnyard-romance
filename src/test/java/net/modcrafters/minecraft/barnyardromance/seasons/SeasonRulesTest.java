@@ -83,4 +83,21 @@ class SeasonRulesTest {
         assertEquals(2, SeasonRules.dailyCount(2, 0.75, 0.1));
         assertEquals(2, SeasonRules.dailyCount(2, 1.0, 0.0));
     }
+
+    @Test
+    void ageStep_spreadsTheFactorOverTicks() {
+        assertEquals(-100, ageSteps(1.5));
+        assertEquals(100, ageSteps(0.75));
+        assertEquals(0, ageSteps(1.0));
+    }
+
+    private static int ageSteps(double factor) {
+        int sum = 0;
+        for (long tick = 12_345L; tick < 12_345L + 300L; tick++) {
+            int step = SeasonRules.ageStep(tick, factor);
+            assertTrue(step >= -1 && step <= 1, "step " + step);
+            sum += step;
+        }
+        return sum;
+    }
 }

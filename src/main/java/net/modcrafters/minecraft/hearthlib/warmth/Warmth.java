@@ -27,6 +27,11 @@ public final class Warmth {
         return test != null ? test : provider.isWarm(level, pos);
     }
 
+    // The answer game tests set now, or null for none.
+    public static @Nullable Boolean testWarm() {
+        return testWarm;
+    }
+
     // For game tests: every spot warm (true) or cold (false) until set back to null.
     public static void setTestWarm(@Nullable Boolean warm) {
         testWarm = warm;

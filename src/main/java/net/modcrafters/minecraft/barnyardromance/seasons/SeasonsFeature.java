@@ -1,6 +1,8 @@
 package net.modcrafters.minecraft.barnyardromance.seasons;
 
+import net.minecraft.server.level.ServerLevel;
 import net.modcrafters.minecraft.barnyardromance.core.AnimalPhase;
+import net.modcrafters.minecraft.barnyardromance.core.event.AnimalEvent;
 import net.modcrafters.minecraft.barnyardromance.core.Feature;
 import net.modcrafters.minecraft.barnyardromance.core.FeatureRegistrar;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Constitution;
@@ -24,8 +26,13 @@ public final class SeasonsFeature implements Feature {
         registrar.slice(Constitution.SLICE);
         // Near a light is warm, as bright as the config says.
         Warmth.install(new LightWarmth(() -> BarnyardConfig.current().seasons().warmLight()));
-        registrar.hook(AnimalPhase.SERVER_AI_STEP, "seasons.condition", (animal, level) -> {
+        registrar.hook(AnimalPhase.SERVER_AI_STEP, "seasons.condition", SeasonCondition::tick);
+        registrar.listen(AnimalEvent.Born.class, event -> {
+            if (event.mother().level() instanceof ServerLevel level) {
+                event.young().forEach(young -> SeasonBirths.born(young, level));
+            }
         });
+        registrar.listen(AnimalEvent.Hatched.class, event -> SeasonBirths.born(event.chick(), event.level()));
         registrar.hook(AnimalPhase.AGE_BOUNDARY, "seasons.grow_up", (animal, level) -> {
         });
     }

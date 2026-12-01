@@ -52,6 +52,7 @@ import net.modcrafters.minecraft.barnyardromance.gametest.TrackingGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.BodySizeGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.UntitledDuckModGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.UpkeepGameTests;
+import net.modcrafters.minecraft.barnyardromance.gametest.SeasonGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.SeasonModsGameTests;
 import net.modcrafters.minecraft.barnyardromance.gametest.VigourGameTests;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyFeature;
@@ -115,6 +116,7 @@ public final class ForgeSharedGameTests {
         cases.addAll(ConversionGameTests.CASES);
         cases.addAll(VigourGameTests.CASES);
         cases.addAll(SeasonModsGameTests.CASES);
+        cases.addAll(SeasonGameTests.CASES);
         cases.addAll(UpkeepGameTests.CASES);
         cases.addAll(FeederGameTests.CASES);
         cases.addAll(StatGameTests.CASES);

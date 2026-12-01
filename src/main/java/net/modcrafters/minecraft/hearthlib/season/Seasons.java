@@ -56,6 +56,13 @@ public final class Seasons {
         testSeason = season;
     }
 
+    // The test season set now, or null for none; a test that sets its own puts this back when it's done, as tests run
+    // side by side.
+    @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
+    public static @Nullable Optional<SubSeason> testSeason() {
+        return testSeason;
+    }
+
     public static void clearTestSeason() {
         testSeason = null;
     }

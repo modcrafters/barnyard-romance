@@ -1,0 +1,175 @@
+package net.modcrafters.minecraft.barnyardromance.gametest;
+
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.Animal;
+import net.modcrafters.minecraft.barnyardromance.api.Sex;
+import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
+import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
+import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
+import net.modcrafters.minecraft.barnyardromance.core.event.AnimalEvent;
+import net.modcrafters.minecraft.barnyardromance.core.event.Events;
+import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonSlices;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonState;
+import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
+import net.modcrafters.minecraft.hearthlib.season.Seasons;
+import net.modcrafters.minecraft.hearthlib.season.SubSeason;
+import net.modcrafters.minecraft.hearthlib.warmth.Warmth;
+
+import java.util.List;
+import java.util.Optional;
+
+import static net.modcrafters.minecraft.barnyardromance.gametest.BreedingGameTests.female;
+import static net.modcrafters.minecraft.barnyardromance.gametest.BreedingGameTests.forceBirth;
+import static net.modcrafters.minecraft.barnyardromance.gametest.BreedingGameTests.male;
+import static net.modcrafters.minecraft.barnyardromance.gametest.BreedingGameTests.traits;
+
+// In-game checks for what the seasons do to animals. Each test sets Hearth Lib's test season and warmth for the moment
+// it needs them and puts back what was there before (tests run side by side), so tests beside it never see a season. A
+// test that ticks for a while holds only an empty test season (seasons on, but no season anywhere), which changes no
+// other test's animals.
+public final class SeasonGameTests {
+    public static final List<BreedingGameTests.Case> CASES = List.of(
+            new BreedingGameTests.Case("winter_calf_in_the_cold_is_chilled", 20, SeasonGameTests::winterCalfInTheColdIsChilled),
+            new BreedingGameTests.Case("winter_calf_in_a_warm_barn_is_not_chilled", 20, SeasonGameTests::winterCalfInAWarmBarnIsNotChilled),
+            new BreedingGameTests.Case("winter_chick_hatched_cold_is_chilled", 20, SeasonGameTests::winterChickHatchedColdIsChilled),
+            new BreedingGameTests.Case("early_summer_calf_is_summer_born", 20, SeasonGameTests::earlySummerCalfIsSummerBorn),
+            new BreedingGameTests.Case("no_seasons_mod_no_marks", 20, SeasonGameTests::noSeasonsModNoMarks),
+            new BreedingGameTests.Case("switched_off_species_is_never_chilled", 20, SeasonGameTests::switchedOffSpeciesIsNeverChilled),
+            new BreedingGameTests.Case("chilled_calf_grows_slower", 400, SeasonGameTests::chilledCalfGrowsSlower)
+    );
+
+    private SeasonGameTests() {
+    }
+
+    public static void winterCalfInTheColdIsChilled(GameTestHelper helper) {
+        Animal calf = bornIn(helper, Optional.of(SubSeason.MID_WINTER), false);
+        SeasonState state = state(helper, calf);
+        helper.assertTrue(state.chill().cause() == SeasonState.Cause.BIRTH, "a winter calf in the cold isn't chilled: " + state);
+        helper.assertTrue(state.bornIn().equals(Optional.of(SubSeason.MID_WINTER)), "born in " + state.bornIn());
+        helper.succeed();
+    }
+
+    public static void winterCalfInAWarmBarnIsNotChilled(GameTestHelper helper) {
+        Animal calf = bornIn(helper, Optional.of(SubSeason.MID_WINTER), true);
+        SeasonState state = state(helper, calf);
+        helper.assertTrue(!state.chilled(), "a winter calf in a warm barn is chilled: " + state);
+        helper.assertTrue(state.bornIn().equals(Optional.of(SubSeason.MID_WINTER)), "born in " + state.bornIn());
+        helper.succeed();
+    }
+
+    public static void winterChickHatchedColdIsChilled(GameTestHelper helper) {
+        Animal chick = GameTestCompat.spawn(helper, EntityTypes.CHICKEN, 3, 1, 3);
+        chick.setBaby(true);
+        Services.DATA.set(chick, AnimalTraits.of(Sex.FEMALE, 1.0));
+        withSeason(Optional.of(SubSeason.EARLY_WINTER), false, () -> Events.post(
+                new AnimalEvent.Hatched(helper.getLevel(), chick, null, AnimalEvent.Hatch.NEST)));
+        helper.assertTrue(state(helper, chick).chill().cause() == SeasonState.Cause.BIRTH, "a winter chick in the cold isn't chilled: " + state(helper, chick));
+        helper.succeed();
+    }
+
+    public static void earlySummerCalfIsSummerBorn(GameTestHelper helper) {
+        Animal calf = bornIn(helper, Optional.of(SubSeason.EARLY_SUMMER), false);
+        SeasonState state = state(helper, calf);
+        helper.assertTrue(state.bornIn().equals(Optional.of(SubSeason.EARLY_SUMMER)) && !state.chilled(), "an early summer calf: " + state);
+        withSeason(Optional.empty(), false, () -> {
+            double factor = FeaturesRepository.get(SeasonsApi.class).growthFactor(calf);
+            helper.assertTrue(Math.abs(factor - 0.75) < 1.0e-9, "a summer-born calf grows at " + factor);
+        });
+        helper.succeed();
+    }
+
+    public static void noSeasonsModNoMarks(GameTestHelper helper) {
+        Animal calf = birth(helper);
+        helper.assertTrue(state(helper, calf).equals(SeasonState.NONE), "with no seasons a calf has " + state(helper, calf));
+        helper.succeed();
+    }
+
+    public static void switchedOffSpeciesIsNeverChilled(GameTestHelper helper) {
+        BarnyardConfig config = BarnyardConfig.current();
+        BarnyardConfig.set(BarnyardConfig.parse("{\"species\": {\"minecraft:cow\": {\"seasons\": false}}}"));
+        try {
+            Animal calf = bornIn(helper, Optional.of(SubSeason.MID_WINTER), false);
+            helper.assertTrue(state(helper, calf).equals(SeasonState.NONE), "a cow with seasons off has " + state(helper, calf));
+        } finally {
+            BarnyardConfig.set(config);
+        }
+        helper.succeed();
+    }
+
+    // Seasons on but no season anywhere, so only the chill this test gives one calf slows it: it grows two ticks in three.
+    public static void chilledCalfGrowsSlower(GameTestHelper helper) {
+        Animal chilled = calf(helper, 2);
+        Animal plain = calf(helper, 6);
+        Services.DATA.set(chilled, traits(helper, chilled).with(SeasonSlices.SEASONS, SeasonState.NONE.withChill(
+                new SeasonState.Chill(SeasonState.Cause.BIRTH, helper.getLevel().getGameTime(), 0, -1L))));
+        int chilledStart = chilled.getAge();
+        int plainStart = plain.getAge();
+        Optional<SubSeason> before = Seasons.testSeason();
+        Seasons.setTestSeason(Optional.empty());
+        helper.runAfterDelay(300, () -> {
+            restore(before);
+            int chilledGrew = chilled.getAge() - chilledStart;
+            int plainGrew = plain.getAge() - plainStart;
+            helper.assertTrue(Math.abs(plainGrew - 300) <= 5, "the plain calf grew " + plainGrew);
+            helper.assertTrue(Math.abs(chilledGrew - 200) <= 5, "the chilled calf grew " + chilledGrew + " while the plain one grew " + plainGrew);
+            helper.succeed();
+        });
+    }
+
+    private static Animal calf(GameTestHelper helper, int x) {
+        Animal calf = GameTestCompat.spawn(helper, EntityTypes.COW, x, 1, 3);
+        calf.setAge(-20_000);
+        Services.DATA.set(calf, AnimalTraits.of(Sex.FEMALE, 1.0));
+        return calf;
+    }
+
+    // A calf born now, with the season and the warmth given.
+    private static Animal bornIn(GameTestHelper helper, Optional<SubSeason> season, boolean warm) {
+        Animal mother = female(helper, EntityTypes.COW);
+        Animal father = male(helper, EntityTypes.COW);
+        mother.setInLove(null);
+        father.setInLove(null);
+        mother.spawnChildFromBreeding(helper.getLevel(), father);
+        Animal[] calf = new Animal[1];
+        withSeason(season, warm, () -> calf[0] = forceBirth(helper, mother).get(0));
+        return calf[0];
+    }
+
+    private static Animal birth(GameTestHelper helper) {
+        Animal mother = female(helper, EntityTypes.COW);
+        Animal father = male(helper, EntityTypes.COW);
+        mother.setInLove(null);
+        father.setInLove(null);
+        mother.spawnChildFromBreeding(helper.getLevel(), father);
+        return forceBirth(helper, mother).get(0);
+    }
+
+    // The season and warmth for the body only; what was set before is put back after.
+    static void withSeason(Optional<SubSeason> season, boolean warm, Runnable body) {
+        Optional<SubSeason> seasonBefore = Seasons.testSeason();
+        Boolean warmBefore = Warmth.testWarm();
+        Seasons.setTestSeason(season);
+        Warmth.setTestWarm(warm);
+        try {
+            body.run();
+        } finally {
+            restore(seasonBefore);
+            Warmth.setTestWarm(warmBefore);
+        }
+    }
+
+    @SuppressWarnings("OptionalAssignedToNull")
+    static void restore(Optional<SubSeason> before) {
+        if (before == null) {
+            Seasons.clearTestSeason();
+        } else {
+            Seasons.setTestSeason(before);
+        }
+    }
+
+    static SeasonState state(GameTestHelper helper, Animal animal) {
+        return traits(helper, animal).get(SeasonSlices.SEASONS);
+    }
+}
