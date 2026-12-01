@@ -5,6 +5,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.animal.Animal;
@@ -195,16 +196,23 @@ public final class SeasonGameTests {
         BarnyardConfig.set(BarnyardConfig.parse("{\"seasons\": {\"springWoolFactor\": 0}}"));
         try {
             Sheep sheep = (Sheep) female(helper, EntityTypes.SHEEP);
+            // Only what this shearing drops: a test beside this one may have dropped wool nearby.
+            int before = woolNear(helper, sheep);
             withSeason(Optional.of(SubSeason.MID_SPRING), true, () -> GameTestCompat.useOn(sheep, FoodGameTests.holding(helper, Items.SHEARS)));
             helper.assertTrue(sheep.isSheared(), "the sheep wasn't sheared");
-            int wool = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(sheep.blockPosition()).inflate(4.0)).stream()
-                    .mapToInt(entity -> entity.getItem().getCount()).sum();
+            int wool = woolNear(helper, sheep) - before;
             helper.assertTrue(wool == 0, "spring's first shearing at a factor of 0 dropped " + wool + " wool");
             helper.assertTrue(state(helper, sheep).shornThisSpring(), "the first spring shearing wasn't remembered");
         } finally {
             BarnyardConfig.set(config);
         }
         helper.succeed();
+    }
+
+    private static int woolNear(GameTestHelper helper, Animal animal) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(animal.blockPosition()).inflate(4.0)).stream()
+                .filter(entity -> entity.getItem().is(ItemTags.WOOL))
+                .mapToInt(entity -> entity.getItem().getCount()).sum();
     }
 
     private static void chill(GameTestHelper helper, Animal animal, SeasonState.Cause cause) {
