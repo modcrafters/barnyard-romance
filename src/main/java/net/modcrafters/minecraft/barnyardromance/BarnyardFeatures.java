@@ -15,6 +15,7 @@ import net.modcrafters.minecraft.barnyardromance.food.FoodFeature;
 import net.modcrafters.minecraft.barnyardromance.milk.MilkFeature;
 import net.modcrafters.minecraft.barnyardromance.pail.PailFeature;
 import net.modcrafters.minecraft.barnyardromance.rivalry.RivalryFeature;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonsFeature;
 import net.modcrafters.minecraft.barnyardromance.shear.ShearFeature;
 import net.modcrafters.minecraft.barnyardromance.stats.StatsFeature;
 import net.modcrafters.minecraft.barnyardromance.vigour.VigourFeature;
@@ -29,7 +30,7 @@ public final class BarnyardFeatures {
     }
 
     // Familiarity, breeding, pregnancy, eggs, feed, food, milk, pail, shear, vigour, rivalry, drops, herd, stats,
-    // advancement, then every supported animal mod (AnimalMods).
+    // seasons, advancement, then every supported animal mod (AnimalMods).
     public static List<Feature> all() {
         List<Feature> all = new ArrayList<>(List.of(
                 new FamiliarityFeature(),
@@ -47,6 +48,7 @@ public final class BarnyardFeatures {
                 // Before advancement, so a birth reaches the herd book before advancements grant on it.
                 new HerdFeature(),
                 new StatsFeature(),
+                new SeasonsFeature(),
                 new AdvancementFeature()
         ));
         all.addAll(AnimalMods.all());

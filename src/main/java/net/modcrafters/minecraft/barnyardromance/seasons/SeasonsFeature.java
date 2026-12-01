@@ -1,0 +1,32 @@
+package net.modcrafters.minecraft.barnyardromance.seasons;
+
+import net.modcrafters.minecraft.barnyardromance.core.AnimalPhase;
+import net.modcrafters.minecraft.barnyardromance.core.Feature;
+import net.modcrafters.minecraft.barnyardromance.core.FeatureRegistrar;
+import net.modcrafters.minecraft.barnyardromance.core.animal.Constitution;
+import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
+import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
+import net.modcrafters.minecraft.hearthlib.warmth.LightWarmth;
+import net.modcrafters.minecraft.hearthlib.warmth.Warmth;
+
+// What the year does to animals when a seasons mod is installed (see SeasonSettings); without one it does nothing.
+public final class SeasonsFeature implements Feature {
+    @Override
+    public String name() {
+        return "seasons";
+    }
+
+    @Override
+    public void register(FeatureRegistrar registrar) {
+        registrar.provide(SeasonsApi.class, new SeasonsApiImpl());
+        registrar.slice(SeasonSlices.SEASONS);
+        // The only writer of an animal's constitution for now (Frail, Hardy); pregnancy, Vigour and health read it.
+        registrar.slice(Constitution.SLICE);
+        // Near a light is warm, as bright as the config says.
+        Warmth.install(new LightWarmth(() -> BarnyardConfig.current().seasons().warmLight()));
+        registrar.hook(AnimalPhase.SERVER_AI_STEP, "seasons.condition", (animal, level) -> {
+        });
+        registrar.hook(AnimalPhase.AGE_BOUNDARY, "seasons.grow_up", (animal, level) -> {
+        });
+    }
+}

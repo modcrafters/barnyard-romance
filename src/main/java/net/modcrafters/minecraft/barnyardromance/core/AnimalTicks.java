@@ -14,11 +14,12 @@ import java.util.Map;
 // each phase runs them in the order written here, whatever order the features registered in.
 public final class AnimalTicks {
     private static final Map<AnimalPhase, List<String>> ORDER = Map.of(
-            AnimalPhase.SERVER_AI_STEP, List.of("pregnancy.catch_up", "pregnancy.hearts", "core.age", "familiarity.care", "eggs.laying"),
+            AnimalPhase.SERVER_AI_STEP, List.of("pregnancy.catch_up", "pregnancy.hearts", "core.age", "seasons.condition", "familiarity.care", "eggs.laying"),
             AnimalPhase.AI_STEP_SERVER, List.of("rivalry.courtship", "rivalry.fights", "rivalry.rival_rolls", "familiarity.escapes"),
             // Traits first: milk's first join reads the sex they give.
             AnimalPhase.JOINED, List.of("breeding.traits", "pregnancy.joined", "milk.joined"),
-            AnimalPhase.AGE_BOUNDARY, List.of("breeding.scale")
+            // Seasons first: the smaller scale of a Frail adult is what breeding.scale then applies.
+            AnimalPhase.AGE_BOUNDARY, List.of("seasons.grow_up", "breeding.scale")
     );
     // Steps core runs itself: every animal ages, whatever features there are.
     private static final Map<String, AnimalHook> CORE_HOOKS = Map.of("core.age", AgeController::serverTick);
