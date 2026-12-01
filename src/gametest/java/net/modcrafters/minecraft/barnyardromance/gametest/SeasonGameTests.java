@@ -1,6 +1,12 @@
 package net.modcrafters.minecraft.barnyardromance.gametest;
 
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityActions;
+import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityState;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonItems;
+import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.sheep.Sheep;
@@ -26,6 +32,7 @@ import net.modcrafters.minecraft.hearthlib.warmth.Warmth;
 import java.util.List;
 import java.util.Optional;
 
+import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices.CARE;
 import static net.modcrafters.minecraft.barnyardromance.gametest.BreedingGameTests.female;
 import static net.modcrafters.minecraft.barnyardromance.gametest.BreedingGameTests.forceBirth;
 import static net.modcrafters.minecraft.barnyardromance.gametest.BreedingGameTests.male;
@@ -48,7 +55,10 @@ public final class SeasonGameTests {
             new BreedingGameTests.Case("winter_shearing_in_a_warm_barn_does_not_chill", 20, SeasonGameTests::winterShearingInAWarmBarnDoesNotChill),
             new BreedingGameTests.Case("shearing_chill_wears_off_when_wool_grows_back", 40, SeasonGameTests::shearingChillWearsOffWhenWoolGrowsBack),
             new BreedingGameTests.Case("chill_lifts_when_seasons_switch_off", 40, SeasonGameTests::chillLiftsWhenSeasonsSwitchOff),
-            new BreedingGameTests.Case("spring_wool_factor_reaches_the_drops", 20, SeasonGameTests::springWoolFactorReachesTheDrops)
+            new BreedingGameTests.Case("spring_wool_factor_reaches_the_drops", 20, SeasonGameTests::springWoolFactorReachesTheDrops),
+            new BreedingGameTests.Case("three_tonic_days_cure_a_chilled_calf", 20, SeasonGameTests::threeTonicDaysCureAChilledCalf),
+            new BreedingGameTests.Case("tonic_refused_when_not_chilled", 20, SeasonGameTests::tonicRefusedWhenNotChilled),
+            new BreedingGameTests.Case("second_tonic_same_day_refused", 20, SeasonGameTests::secondTonicSameDayRefused)
     );
 
     private SeasonGameTests() {
@@ -206,6 +216,48 @@ public final class SeasonGameTests {
         } finally {
             BarnyardConfig.set(config);
         }
+        helper.succeed();
+    }
+
+    // The first dose of a course, then the last: two days already given, the third (on any later day) cures.
+    public static void threeTonicDaysCureAChilledCalf(GameTestHelper helper) {
+        Animal calf = GameTestCompat.spawn(helper, EntityTypes.COW, 3, 1, 3);
+        calf.setAge(-20_000);
+        Services.DATA.set(calf, AnimalTraits.of(Sex.FEMALE, 1.0).with(CARE, FamiliarityState.NONE.fed(1.0, -1L)));
+        long today = GameDay.of(helper.getLevel().getOverworldClockTime());
+        chill(helper, calf, SeasonState.Cause.BIRTH);
+
+        Player player = FoodGameTests.holding(helper, SeasonItems.WARMING_TONIC);
+        FamiliarityActions.interact(calf, player, InteractionHand.MAIN_HAND);
+        SeasonState.Chill first = state(helper, calf).chill();
+        helper.assertTrue(first.chilled() && first.doses() == 1 && first.lastDoseDay() == today, "after the first dose: " + first);
+        helper.assertTrue(!player.getMainHandItem().is(SeasonItems.WARMING_TONIC), "the tonic wasn't drunk");
+        helper.assertTrue(BreedingGameTests.traits(helper, calf).get(CARE).hunger().lastAteDay() == today, "the tonic didn't count as a meal");
+
+        Services.DATA.set(calf, BreedingGameTests.traits(helper, calf).with(SeasonSlices.SEASONS,
+                state(helper, calf).withChill(new SeasonState.Chill(SeasonState.Cause.BIRTH, first.since(), 2, today - 2L))));
+        FamiliarityActions.interact(calf, FoodGameTests.holding(helper, SeasonItems.WARMING_TONIC), InteractionHand.MAIN_HAND);
+        helper.assertTrue(!state(helper, calf).chilled(), "three days of tonic didn't cure the calf: " + state(helper, calf));
+        helper.succeed();
+    }
+
+    public static void tonicRefusedWhenNotChilled(GameTestHelper helper) {
+        Animal cow = female(helper, EntityTypes.COW);
+        Player player = FoodGameTests.holding(helper, SeasonItems.WARMING_TONIC);
+        FamiliarityActions.interact(cow, player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getMainHandItem().getCount() == 1, "a cow that isn't chilled drank the tonic");
+        helper.succeed();
+    }
+
+    public static void secondTonicSameDayRefused(GameTestHelper helper) {
+        Animal cow = female(helper, EntityTypes.COW);
+        long today = GameDay.of(helper.getLevel().getOverworldClockTime());
+        Services.DATA.set(cow, BreedingGameTests.traits(helper, cow).with(SeasonSlices.SEASONS, SeasonState.NONE.withChill(
+                new SeasonState.Chill(SeasonState.Cause.BIRTH, 0L, 1, today))));
+        Player player = FoodGameTests.holding(helper, SeasonItems.WARMING_TONIC);
+        FamiliarityActions.interact(cow, player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getMainHandItem().getCount() == 1, "a second tonic on the same day was drunk");
+        helper.assertTrue(state(helper, cow).chill().doses() == 1, "a second tonic on the same day counted: " + state(helper, cow).chill());
         helper.succeed();
     }
 

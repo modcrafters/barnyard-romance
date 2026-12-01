@@ -1,7 +1,10 @@
 package net.modcrafters.minecraft.barnyardromance.seasons;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSex;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Constitution;
 import net.modcrafters.minecraft.barnyardromance.core.config.SeasonSettings;
@@ -91,5 +94,10 @@ final class SeasonsApiImpl implements SeasonsApi {
     @Override
     public double dailyRoll(Animal animal, long day) {
         return SeasonRules.dailyRoll(animal.getUUID(), day);
+    }
+
+    @Override
+    public InteractionResult feedTonic(Animal animal, Player player, ItemStack stack) {
+        return SeasonTonic.feed(animal, player, stack);
     }
 }

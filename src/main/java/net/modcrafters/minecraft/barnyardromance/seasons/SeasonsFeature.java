@@ -24,6 +24,8 @@ public final class SeasonsFeature implements Feature {
         registrar.slice(SeasonSlices.SEASONS);
         // The only writer of an animal's constitution for now (Frail, Hardy); pregnancy, Vigour and health read it.
         registrar.slice(Constitution.SLICE);
+        // A lambda, so SeasonItems (and its item) load only once the registries are open.
+        registrar.content(sink -> SeasonItems.register(sink));
         // Near a light is warm, as bright as the config says.
         Warmth.install(new LightWarmth(() -> BarnyardConfig.current().seasons().warmLight()));
         registrar.hook(AnimalPhase.SERVER_AI_STEP, "seasons.condition", SeasonCondition::tick);

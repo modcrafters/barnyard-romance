@@ -1,6 +1,9 @@
 package net.modcrafters.minecraft.barnyardromance.seasons.api;
 
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.hearthlib.season.SubSeason;
 
@@ -36,4 +39,7 @@ public interface SeasonsApi {
 
     // A roll from 0 to 1 that stays the same for this animal all day (a GameDay), for counts decided once a day.
     double dailyRoll(Animal animal, long day);
+
+    // A Warming Tonic held out to the animal: a day's dose against its chill (SeasonTonic).
+    InteractionResult feedTonic(Animal animal, Player player, ItemStack stack);
 }

@@ -71,7 +71,8 @@ public final class FoodJson {
                 Jdk.clamp(number(object, "pregnancyProgress", 0.0), -1.0, 1.0),
                 Jdk.clamp(number(object, "babyImprove", 0.0), 0.0, 1.0),
                 object.has("startsMilk") && bool(object.get("startsMilk"), "startsMilk"),
-                Jdk.clamp(number(object, "vigour", 0.0), 0.0, 1.0)
+                Jdk.clamp(number(object, "vigour", 0.0), 0.0, 1.0),
+                object.has("warms") && bool(object.get("warms"), "warms")
         );
     }
 
