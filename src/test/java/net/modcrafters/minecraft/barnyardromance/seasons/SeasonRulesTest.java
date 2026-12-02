@@ -100,4 +100,31 @@ class SeasonRulesTest {
         }
         return sum;
     }
+
+    @Test
+    void rutInAutumnOnly() {
+        assertEquals(1.5, SeasonRules.fightFactor(Optional.of(SubSeason.MID_AUTUMN), C), EPSILON);
+        assertEquals(1.0, SeasonRules.fightFactor(Optional.of(SubSeason.MID_SPRING), C), EPSILON);
+        assertEquals(1.0, SeasonRules.fightFactor(Optional.empty(), C), EPSILON);
+        assertEquals(0.75, SeasonRules.matingCostFactor(Optional.of(SubSeason.EARLY_AUTUMN), C), EPSILON);
+        assertEquals(1.0, SeasonRules.matingCostFactor(Optional.of(SubSeason.EARLY_WINTER), C), EPSILON);
+    }
+
+    @Test
+    void springHatching() {
+        assertEquals(0.75, SeasonRules.hatchFactor(Optional.of(SubSeason.LATE_SPRING), C), EPSILON);
+        assertEquals(1.0, SeasonRules.hatchFactor(Optional.of(SubSeason.EARLY_SUMMER), C), EPSILON);
+        assertEquals(1.5, SeasonRules.thrownHatchFactor(Optional.of(SubSeason.EARLY_SPRING), C), EPSILON);
+        assertEquals(1.0, SeasonRules.thrownHatchFactor(Optional.of(SubSeason.MID_WINTER), C), EPSILON);
+    }
+
+    @Test
+    void switchesTurnTheirRuleOff() {
+        SeasonSettings off = new SeasonSettings(true, true, true, true, true, false, true, true, false,
+                0.25, 0.5, 0.6, 1.5, 0.75, 3, 0.8, 1.15, 0.75, 1.5, 0.75, 1.5, 0.75, 1.15, 0.85, 0.75, 1.5, 9);
+        assertEquals(1.0, SeasonRules.fightFactor(Optional.of(SubSeason.MID_AUTUMN), off), EPSILON);
+        assertEquals(1.0, SeasonRules.matingCostFactor(Optional.of(SubSeason.MID_AUTUMN), off), EPSILON);
+        assertEquals(1.0, SeasonRules.hatchFactor(Optional.of(SubSeason.MID_SPRING), off), EPSILON);
+        assertEquals(1.0, SeasonRules.thrownHatchFactor(Optional.of(SubSeason.MID_SPRING), off), EPSILON);
+    }
 }

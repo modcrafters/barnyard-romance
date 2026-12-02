@@ -250,7 +250,8 @@ public final class EggLaying {
         }
         fathered.merge(father.getUUID(), 1, Integer::sum);
         AnimalTraits motherTraits = mother.get();
-        long hatchTicks = FeaturesRepository.get(PregnancyApi.class).pickDuration(settings.hatchTicks(), motherTraits.weight(), hen.getRandom().nextDouble());
+        long hatchTicks = Math.max(1L, Math.round(FeaturesRepository.get(PregnancyApi.class).pickDuration(settings.hatchTicks(), motherTraits.weight(), hen.getRandom().nextDouble())
+                * FeaturesRepository.get(SeasonsApi.class).hatchFactor(hen)));
         return Optional.of(FertilizedEggItem.create(new EggData(
                 AnimalSex.speciesId(hen),
                 hen.getUUID(),

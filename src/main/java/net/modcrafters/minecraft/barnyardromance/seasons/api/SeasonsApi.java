@@ -5,6 +5,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.hearthlib.season.SubSeason;
 
@@ -49,6 +50,17 @@ public interface SeasonsApi {
     // Whether a hen lays nothing on this day: in winter, when neither she nor a nesting box in reach (boxes) is warm, a
     // chance each day (winterNoEggChance), the same all day.
     boolean skipsLayingDay(Animal hen, long day, List<BlockPos> boxes);
+
+    // The autumn rut: how many times as often this male fights, and the share of the usual Vigour a mating costs him.
+    double fightFactor(Animal male);
+
+    double matingCostFactor(Animal male);
+
+    // Spring hatching: the share of its usual time a fertilized egg the hen lays now takes, and how many times as likely
+    // an egg of this species thrown here is to hatch.
+    double hatchFactor(Animal hen);
+
+    double thrownHatchFactor(Level level, BlockPos pos, String speciesId);
 
     // A Warming Tonic held out to the animal: a day's dose against its chill (SeasonTonic).
     InteractionResult feedTonic(Animal animal, Player player, ItemStack stack);

@@ -136,4 +136,14 @@ public class FabricSeasonGameTests {
     public void litCoopKeepsWinterEggs(GameTestHelper helper) {
         SeasonGameTests.litCoopKeepsWinterEggs(helper);
     }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void autumnRutMakesMalesFightMoreAndMateCheaper(GameTestHelper helper) {
+        SeasonGameTests.autumnRutMakesMalesFightMoreAndMateCheaper(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void springEggsHatchSoonerAndMoreOften(GameTestHelper helper) {
+        SeasonGameTests.springEggsHatchSoonerAndMoreOften(helper);
+    }
 }

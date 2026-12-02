@@ -50,6 +50,30 @@ public final class SeasonRules {
         return chilled && c.chill() ? factor * c.chilledYield() : factor;
     }
 
+    // The autumn rut: males fight more often.
+    public static double fightFactor(Optional<SubSeason> season, SeasonSettings c) {
+        return c.rut() && is(season, Season.AUTUMN) ? c.rutFightFactor() : 1.0;
+    }
+
+    // The autumn rut: a mating costs a male less of his Vigour.
+    public static double matingCostFactor(Optional<SubSeason> season, SeasonSettings c) {
+        return c.rut() && is(season, Season.AUTUMN) ? c.rutMatingCost() : 1.0;
+    }
+
+    // Spring: a fertilized egg in a box hatches sooner (a share of its usual time).
+    public static double hatchFactor(Optional<SubSeason> season, SeasonSettings c) {
+        return c.hatching() && is(season, Season.SPRING) ? c.springHatchFactor() : 1.0;
+    }
+
+    // Spring: a thrown egg hatches more often (its chance times this, at most 1).
+    public static double thrownHatchFactor(Optional<SubSeason> season, SeasonSettings c) {
+        return c.hatching() && is(season, Season.SPRING) ? c.springThrownHatchFactor() : 1.0;
+    }
+
+    private static boolean is(Optional<SubSeason> season, Season which) {
+        return season.isPresent() && season.get().season() == which;
+    }
+
     // How much longer (over 1) or shorter (under 1) a baby takes to grow up.
     public static double growthFactor(boolean chilled, boolean summerBorn, boolean baby, SeasonSettings c) {
         if (!baby) {

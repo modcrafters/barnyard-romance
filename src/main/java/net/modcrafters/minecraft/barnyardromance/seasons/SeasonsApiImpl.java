@@ -9,6 +9,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSex;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Constitution;
 import net.modcrafters.minecraft.barnyardromance.core.config.SeasonSettings;
@@ -134,6 +135,29 @@ final class SeasonsApiImpl implements SeasonsApi {
             return false;
         }
         return SeasonRules.rolls(settings.winterNoEggChance(), dailyRoll(hen, day));
+    }
+
+    @Override
+    public double fightFactor(Animal male) {
+        return SeasonRules.fightFactor(seasonAt(male), BarnyardConfig.current().seasons());
+    }
+
+    @Override
+    public double matingCostFactor(Animal male) {
+        return SeasonRules.matingCostFactor(seasonAt(male), BarnyardConfig.current().seasons());
+    }
+
+    @Override
+    public double hatchFactor(Animal hen) {
+        return SeasonRules.hatchFactor(seasonAt(hen), BarnyardConfig.current().seasons());
+    }
+
+    @Override
+    public double thrownHatchFactor(Level level, BlockPos pos, String speciesId) {
+        if (!Seasons.active() || !BarnyardConfig.current().seasonsFor(speciesId)) {
+            return 1.0;
+        }
+        return SeasonRules.thrownHatchFactor(Seasons.at(level, pos), BarnyardConfig.current().seasons());
     }
 
     @Override

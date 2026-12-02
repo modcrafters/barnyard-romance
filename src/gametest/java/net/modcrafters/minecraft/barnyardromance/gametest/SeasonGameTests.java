@@ -78,7 +78,9 @@ public final class SeasonGameTests {
             new BreedingGameTests.Case("a_refusal_from_yesterday_is_forgotten", 20, SeasonGameTests::aRefusalFromYesterdayIsForgotten),
             new BreedingGameTests.Case("no_refusal_outside_winter", 20, SeasonGameTests::noRefusalOutsideWinter),
             new BreedingGameTests.Case("cold_hen_skips_winter_day", 20, SeasonGameTests::coldHenSkipsWinterDay),
-            new BreedingGameTests.Case("lit_coop_keeps_winter_eggs", 20, SeasonGameTests::litCoopKeepsWinterEggs)
+            new BreedingGameTests.Case("lit_coop_keeps_winter_eggs", 20, SeasonGameTests::litCoopKeepsWinterEggs),
+            new BreedingGameTests.Case("autumn_rut_makes_males_fight_more_and_mate_cheaper", 20, SeasonGameTests::autumnRutMakesMalesFightMoreAndMateCheaper),
+            new BreedingGameTests.Case("spring_eggs_hatch_sooner_and_more_often", 20, SeasonGameTests::springEggsHatchSoonerAndMoreOften)
     );
 
     private SeasonGameTests() {
@@ -437,6 +439,39 @@ public final class SeasonGameTests {
         } finally {
             BarnyardConfig.set(config);
         }
+    }
+
+    // Checked through the factors the fights, matings and eggs read: a season held across ticks would change the fights
+    // of the tests running beside this one.
+    public static void autumnRutMakesMalesFightMoreAndMateCheaper(GameTestHelper helper) {
+        Animal bull = male(helper, EntityTypes.COW);
+        double[] f = new double[4];
+        SeasonsApi seasons = FeaturesRepository.get(SeasonsApi.class);
+        withSeason(Optional.of(SubSeason.MID_AUTUMN), false, () -> {
+            f[0] = seasons.fightFactor(bull);
+            f[1] = seasons.matingCostFactor(bull);
+        });
+        withSeason(Optional.of(SubSeason.MID_SPRING), false, () -> {
+            f[2] = seasons.fightFactor(bull);
+            f[3] = seasons.matingCostFactor(bull);
+        });
+        helper.assertTrue(f[0] == 1.5 && f[1] == 0.75, "in the autumn rut a bull fights at " + f[0] + " and mates at " + f[1]);
+        helper.assertTrue(f[2] == 1.0 && f[3] == 1.0, "in spring a bull fights at " + f[2] + " and mates at " + f[3]);
+        helper.succeed();
+    }
+
+    public static void springEggsHatchSoonerAndMoreOften(GameTestHelper helper) {
+        Animal hen = EggGameTests.hen(helper, EggGameTests.mediumHen(), 1.0);
+        double[] f = new double[3];
+        SeasonsApi seasons = FeaturesRepository.get(SeasonsApi.class);
+        withSeason(Optional.of(SubSeason.MID_SPRING), false, () -> {
+            f[0] = seasons.hatchFactor(hen);
+            f[1] = seasons.thrownHatchFactor(helper.getLevel(), hen.blockPosition(), "minecraft:chicken");
+        });
+        withSeason(Optional.of(SubSeason.MID_AUTUMN), false, () -> f[2] = seasons.hatchFactor(hen));
+        helper.assertTrue(f[0] == 0.75 && f[1] == 1.5, "in spring a box egg takes " + f[0] + " and a thrown one hatches at " + f[1]);
+        helper.assertTrue(f[2] == 1.0, "in autumn a box egg takes " + f[2]);
+        helper.succeed();
     }
 
     private static int woolNear(GameTestHelper helper, Animal animal) {
