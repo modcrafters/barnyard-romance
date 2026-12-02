@@ -14,6 +14,7 @@ import net.modcrafters.minecraft.barnyardromance.core.config.SeasonSettings;
 import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
 import net.modcrafters.minecraft.barnyardromance.shear.api.ShearApi;
+import net.modcrafters.minecraft.hearthlib.season.Season;
 import net.modcrafters.minecraft.hearthlib.season.SubSeason;
 import net.modcrafters.minecraft.hearthlib.warmth.Warmth;
 
@@ -32,7 +33,8 @@ final class SeasonChill {
 
     static void afterShearing(Animal animal, ServerLevel level, Optional<SubSeason> season) {
         Optional<AnimalTraits> traits = Tracked.traits(animal);
-        if (traits.isEmpty() || season.isEmpty()) {
+        // A shearing recorded on what a shorn animal became (a mooshroom's cow) has no wool to grow back: no chill.
+        if (traits.isEmpty() || season.isEmpty() || !FeaturesRepository.get(ShearApi.class).tracksShearing(animal)) {
             return;
         }
         SeasonSettings settings = BarnyardConfig.current().seasons();
@@ -44,14 +46,24 @@ final class SeasonChill {
     }
 
     static void tick(Animal animal) {
-        boolean applies = FeaturesRepository.get(SeasonsApi.class).appliesTo(animal) && BarnyardConfig.current().seasons().chill();
+        SeasonsApi seasons = FeaturesRepository.get(SeasonsApi.class);
+        boolean seasonsApply = seasons.appliesTo(animal);
+        boolean applies = seasonsApply && BarnyardConfig.current().seasons().chill();
+        Optional<AnimalTraits> traits = seasonsApply ? Tracked.traits(animal) : Optional.empty();
+        // Once it stands outside spring, last spring's shearing is forgotten, so next spring's first gets the bonus again.
+        if (traits.isPresent() && traits.get().get(SeasonSlices.SEASONS).springShearTick() >= 0L) {
+            Optional<SubSeason> season = seasons.seasonAt(animal);
+            if (season.isPresent() && season.get().season() != Season.SPRING) {
+                traits = Optional.of(traits.get().with(SeasonSlices.SEASONS, traits.get().get(SeasonSlices.SEASONS).withSpringShearTick(-1L)));
+                Services.DATA.set(animal, traits.get());
+            }
+        }
         if (!applies) {
             if (slowedAny) {
                 Modifiers.remove(animal, Attributes.MOVEMENT_SPEED, SLOWNESS);
             }
             return;
         }
-        Optional<AnimalTraits> traits = Tracked.traits(animal);
         SeasonState state = traits.map(t -> t.get(SeasonSlices.SEASONS)).orElse(SeasonState.NONE);
         if (state.chill().cause() == SeasonState.Cause.SHEARING && FeaturesRepository.get(ShearApi.class).readyForShearing(animal)) {
             state = state.withChill(SeasonState.Chill.NONE);

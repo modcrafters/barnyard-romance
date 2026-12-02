@@ -23,7 +23,7 @@ final class SeasonGrowUp {
     }
 
     static void ageBoundary(Animal animal) {
-        if (animal.isBaby() || !FeaturesRepository.get(SeasonsApi.class).appliesTo(animal)) {
+        if (animal.isBaby()) {
             return;
         }
         Optional<AnimalTraits> traits = Tracked.traits(animal);
@@ -31,12 +31,20 @@ final class SeasonGrowUp {
             return;
         }
         SeasonState state = traits.get().get(SeasonSlices.SEASONS);
+        SeasonSettings settings = BarnyardConfig.current().seasons();
+        boolean birthChill = state.chill().cause() == SeasonState.Cause.BIRTH;
+        // Growing up ends a birth chill either way; only while seasons and the chill apply does it leave a mark.
+        if (!FeaturesRepository.get(SeasonsApi.class).appliesTo(animal) || birthChill && !settings.chill()) {
+            if (birthChill) {
+                Services.DATA.set(animal, traits.get().with(SeasonSlices.SEASONS, state.withChill(SeasonState.Chill.NONE)));
+            }
+            return;
+        }
         if (state.mark() != SeasonState.Mark.NONE) {
             return;
         }
-        SeasonSettings settings = BarnyardConfig.current().seasons();
         AnimalTraits next;
-        if (settings.chill() && state.chill().cause() == SeasonState.Cause.BIRTH) {
+        if (birthChill) {
             SizeSettings size = traits.get().sizeRange().orElseGet(() -> BarnyardConfig.current().sizeFor(AnimalSex.speciesId(animal)));
             double base = traits.get().sex() == Sex.FEMALE ? size.femaleScale() : size.maleScale();
             next = traits.get()

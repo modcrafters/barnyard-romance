@@ -127,4 +127,18 @@ class SeasonRulesTest {
         assertEquals(1.0, SeasonRules.hatchFactor(Optional.of(SubSeason.MID_SPRING), off), EPSILON);
         assertEquals(1.0, SeasonRules.thrownHatchFactor(Optional.of(SubSeason.MID_SPRING), off), EPSILON);
     }
+
+    @Test
+    void heartsFollowTheConfig() {
+        SeasonState chilled = SeasonState.NONE.withChill(new SeasonState.Chill(SeasonState.Cause.BIRTH, 0L, 0, -1L));
+        SeasonState summerBorn = SeasonState.NONE.withBornIn(Optional.of(SubSeason.EARLY_SUMMER));
+        SeasonSettings off = new SeasonSettings(true, true, false, true, false, true, true, true, true,
+                0.25, 0.5, 0.6, 1.5, 0.75, 3, 0.8, 1.15, 0.75, 1.5, 0.75, 1.5, 0.75, 1.15, 0.85, 0.75, 1.5, 9);
+        assertEquals(SeasonRules.Heart.FROZEN, SeasonRules.heart(chilled, false, true, C));
+        assertEquals(SeasonRules.Heart.GOLDEN, SeasonRules.heart(summerBorn, true, true, C));
+        assertEquals(SeasonRules.Heart.NONE, SeasonRules.heart(summerBorn, false, true, C));
+        assertEquals(SeasonRules.Heart.NONE, SeasonRules.heart(chilled, false, false, C));
+        assertEquals(SeasonRules.Heart.NONE, SeasonRules.heart(chilled, false, true, off));
+        assertEquals(SeasonRules.Heart.NONE, SeasonRules.heart(summerBorn, true, true, off));
+    }
 }

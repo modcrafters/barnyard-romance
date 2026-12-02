@@ -151,4 +151,24 @@ public class FabricSeasonGameTests {
     public void herdBookShowsFrail(GameTestHelper helper) {
         SeasonGameTests.herdBookShowsFrail(helper);
     }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void springBonusComesBackNextSpring(GameTestHelper helper) {
+        SeasonGameTests.springBonusComesBackNextSpring(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void aShearedMooshroomsCowIsNotChilled(GameTestHelper helper) {
+        SeasonGameTests.aShearedMooshroomsCowIsNotChilled(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void aKidGrownUpWithoutSeasonsLosesItsChill(GameTestHelper helper) {
+        SeasonGameTests.aKidGrownUpWithoutSeasonsLosesItsChill(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 40)
+    public void aLockedSummerBornCalfStaysABaby(GameTestHelper helper) {
+        SeasonGameTests.aLockedSummerBornCalfStaysABaby(helper);
+    }
 }

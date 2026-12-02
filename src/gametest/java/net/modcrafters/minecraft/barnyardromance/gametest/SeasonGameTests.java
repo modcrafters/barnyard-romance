@@ -27,6 +27,8 @@ import net.modcrafters.minecraft.barnyardromance.core.animal.Constitution;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeClasses;
 import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
+import net.modcrafters.minecraft.barnyardromance.core.AnimalPhase;
+import net.modcrafters.minecraft.barnyardromance.core.AnimalTicks;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
 import net.modcrafters.minecraft.barnyardromance.core.event.AnimalEvent;
 import net.modcrafters.minecraft.barnyardromance.core.event.Events;
@@ -85,7 +87,11 @@ public final class SeasonGameTests {
             new BreedingGameTests.Case("lit_coop_keeps_winter_eggs", 20, SeasonGameTests::litCoopKeepsWinterEggs),
             new BreedingGameTests.Case("autumn_rut_makes_males_fight_more_and_mate_cheaper", 20, SeasonGameTests::autumnRutMakesMalesFightMoreAndMateCheaper),
             new BreedingGameTests.Case("spring_eggs_hatch_sooner_and_more_often", 20, SeasonGameTests::springEggsHatchSoonerAndMoreOften),
-            new BreedingGameTests.Case("herd_book_shows_frail", 20, SeasonGameTests::herdBookShowsFrail)
+            new BreedingGameTests.Case("herd_book_shows_frail", 20, SeasonGameTests::herdBookShowsFrail),
+            new BreedingGameTests.Case("spring_bonus_comes_back_next_spring", 20, SeasonGameTests::springBonusComesBackNextSpring),
+            new BreedingGameTests.Case("a_sheared_mooshrooms_cow_is_not_chilled", 20, SeasonGameTests::aShearedMooshroomsCowIsNotChilled),
+            new BreedingGameTests.Case("a_kid_grown_up_without_seasons_loses_its_chill", 20, SeasonGameTests::aKidGrownUpWithoutSeasonsLosesItsChill),
+            new BreedingGameTests.Case("a_locked_summer_born_calf_stays_a_baby", 40, SeasonGameTests::aLockedSummerBornCalfStaysABaby)
     );
 
     private SeasonGameTests() {
@@ -490,6 +496,55 @@ public final class SeasonGameTests {
                 .anyMatch(line -> line.text().equals(Text.of("gui.barnyard_romance.season.frail")));
         helper.assertTrue(shown, "a frail cow's stat lines don't say Frail");
         helper.succeed();
+    }
+
+    // Once she has stood outside spring, last spring's shearing is forgotten, so next spring's first gets the bonus again.
+    public static void springBonusComesBackNextSpring(GameTestHelper helper) {
+        Sheep sheep = (Sheep) female(helper, EntityTypes.SHEEP);
+        sheep.setSheared(true);
+        Services.DATA.set(sheep, traits(helper, sheep).with(SeasonSlices.SEASONS, SeasonState.NONE.withSpringShearTick(5L)));
+        withSeason(Optional.of(SubSeason.MID_SUMMER), true, () -> AnimalTicks.run(AnimalPhase.SERVER_AI_STEP, sheep, helper.getLevel()));
+        helper.assertTrue(state(helper, sheep).springShearTick() == -1L, "last spring's shearing is still remembered in summer: " + state(helper, sheep));
+        helper.succeed();
+    }
+
+    // A shorn mooshroom becomes a cow, which has no wool to grow back: the shearing chills nothing.
+    public static void aShearedMooshroomsCowIsNotChilled(GameTestHelper helper) {
+        Animal cow = female(helper, EntityTypes.COW);
+        withSeason(Optional.of(SubSeason.MID_WINTER), false, () -> FeaturesRepository.get(SeasonsApi.class).afterShearing(cow));
+        helper.assertTrue(!state(helper, cow).chilled(), "a cow was chilled by a shearing: " + state(helper, cow));
+        helper.succeed();
+    }
+
+    // A kid that grows up while seasons don't apply to it (here: switched off for pigs) loses its birth chill, unmarked.
+    public static void aKidGrownUpWithoutSeasonsLosesItsChill(GameTestHelper helper) {
+        Animal piglet = GameTestCompat.spawn(helper, EntityTypes.PIG, 2, 1, 3);
+        piglet.setAge(-20_000);
+        Services.DATA.set(piglet, AnimalTraits.of(Sex.FEMALE, 1.0).with(SeasonSlices.SEASONS, SeasonState.NONE.withChill(
+                new SeasonState.Chill(SeasonState.Cause.BIRTH, 0L, 0, -1L))));
+        withConfig("{\"species\": {\"minecraft:pig\": {\"seasons\": false}}}", () -> grownUp(helper, piglet));
+        SeasonState state = state(helper, piglet);
+        helper.assertTrue(!state.chilled() && state.mark() == SeasonState.Mark.NONE, "a pig grown up without seasons: " + state);
+        helper.succeed();
+    }
+
+    // A baby a player locked with a golden dandelion stays a baby, Summer-born or not.
+    public static void aLockedSummerBornCalfStaysABaby(GameTestHelper helper) {
+        //? if >=26.1 {
+        Animal calf = GameTestCompat.spawn(helper, EntityTypes.COW, 2, 1, 3);
+        calf.setAge(-20_000);
+        Services.DATA.set(calf, AnimalTraits.of(Sex.FEMALE, 1.0).with(SeasonSlices.SEASONS, SeasonState.NONE.withBornIn(Optional.of(SubSeason.EARLY_SUMMER))));
+        GameTestCompat.interact(calf, FoodGameTests.holding(helper, Items.GOLDEN_DANDELION));
+        helper.assertTrue(calf.isAgeLocked(), "the golden dandelion didn't lock the calf");
+        int start = calf.getAge();
+        Runnable release = holdSeasonsOn();
+        helper.runAfterDelay(30, () -> {
+            release.run();
+            helper.assertTrue(calf.getAge() == start, "a locked summer-born calf aged from " + start + " to " + calf.getAge());
+            helper.succeed();
+        });
+        //?} else
+        //helper.succeed();
     }
 
     private static int woolNear(GameTestHelper helper, Animal animal) {

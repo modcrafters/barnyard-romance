@@ -136,4 +136,11 @@ class MilkRulesTest {
         assertEquals(1, MilkRules.perDay(SizeClass.L, TUNING, 0.75, 0.9));
         assertEquals(2, MilkRules.perDay(SizeClass.L, TUNING, 1.0, 0.0));
     }
+
+    // A winter day can scale a small cow's one milking down to none: that's enough for today, not milking turned off.
+    @Test
+    void aSeasonDayWithNoMilkingsIsEnoughNotDisabled() {
+        assertEquals(MilkRules.Check.ENOUGH_TODAY, MilkRules.check(Sex.FEMALE, MOTHER, 100L, 100L, TUNING, false, 1, 0));
+        assertEquals(MilkRules.Check.DISABLED, MilkRules.check(Sex.FEMALE, MOTHER, 100L, 100L, TUNING, false, 0, 0));
+    }
 }

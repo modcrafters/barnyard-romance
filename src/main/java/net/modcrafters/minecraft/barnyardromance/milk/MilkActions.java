@@ -210,7 +210,8 @@ public final class MilkActions {
             return InteractionResult.CONSUME;
         }
         MilkRules.Check check = MilkRules.check(traits.sex(), traits.get(LACTATION), now, clock, tuning,
-                familiarityApi.wasHungryYesterday(traits, GameDay.of(clock)), perDay(animal, sizeClass(animal, traits), clock));
+                familiarityApi.wasHungryYesterday(traits, GameDay.of(clock)), MilkRules.perDay(sizeClass(animal, traits), tuning),
+                perDay(animal, sizeClass(animal, traits), clock));
         if (check != MilkRules.Check.OK) {
             if (!animal.level().isClientSide()) {
                 VersionCompat.sendOverlay(player, TextComponents.of(MilkRules.text(check)));

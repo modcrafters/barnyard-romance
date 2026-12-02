@@ -77,15 +77,17 @@ public final class MilkRules {
 
     // A female that went hungry yesterday has no milk today (see Hunger).
     public static Check check(Sex sex, SizeClass size, Lactation lactation, long now, long clock, Tuning tuning, boolean hungryYesterday) {
-        return check(sex, lactation, now, clock, tuning, hungryYesterday, perDay(size, tuning));
+        int perDay = perDay(size, tuning);
+        return check(sex, lactation, now, clock, tuning, hungryYesterday, perDay, perDay);
     }
 
-    // The same with her milkings a day already worked out (the seasons change them, see perDay).
-    public static Check check(Sex sex, Lactation lactation, long now, long clock, Tuning tuning, boolean hungryYesterday, int perDay) {
+    // The same with her milkings a day already worked out: basePerDay by her size alone, which says whether milking is on
+    // at all, and perDay as the season scales it (see perDay), which a winter day may bring down to none.
+    public static Check check(Sex sex, Lactation lactation, long now, long clock, Tuning tuning, boolean hungryYesterday, int basePerDay, int perDay) {
         if (sex == Sex.MALE) {
             return Check.MALE;
         }
-        if (perDay <= 0) {
+        if (basePerDay <= 0) {
             return Check.DISABLED;
         }
         if (!lactation.hasMilk(now, tuning.milkKeepsFlowingTicks())) {

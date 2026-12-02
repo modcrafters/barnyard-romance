@@ -21,11 +21,14 @@ public final class SeasonModsGameTests {
     private SeasonModsGameTests() {
     }
 
-    // Every game test run starts with no season anywhere, even with a seasons mod loaded: the real mod would put the world
-    // in whatever season its clock says, and the other tests (milk, wool, births) expect none. Season tests set their own
-    // (SeasonGameTests); the seasons mod test below steps out of it to ask the real mod. Called by each loader's test mod.
+    // A run with a seasons mod loaded starts with no season anywhere: the real mod would put the world in whatever season
+    // its clock says, and the other tests (milk, wool, births) expect none. Season tests set their own (SeasonGameTests);
+    // the seasons mod test below steps out of it to ask the real mod. Runs without one keep no provider at all, so they
+    // check the mod with no seasons mod. Called by each loader's test mod.
     public static void noSeasonByDefault() {
-        Seasons.setTestSeason(Optional.empty());
+        if (HearthServices.PLATFORM.isModLoaded("sereneseasons")) {
+            Seasons.setTestSeason(Optional.empty());
+        }
     }
 
     // Every sub-season Serene's /season set takes comes back from Hearth Lib's Seasons on plains; a jungle, which Serene

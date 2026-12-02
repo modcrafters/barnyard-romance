@@ -1,9 +1,11 @@
 package net.modcrafters.minecraft.barnyardromance.client;
 
 import net.minecraft.core.particles.SimpleParticleType;
+import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
+import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
+import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
 import net.modcrafters.minecraft.barnyardromance.seasons.SeasonRules;
 import net.modcrafters.minecraft.barnyardromance.seasons.SeasonSlices;
-import net.modcrafters.minecraft.barnyardromance.seasons.SeasonState;
 import net.modcrafters.minecraft.hearthlib.season.Seasons;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardParticles;
 import net.modcrafters.minecraft.barnyardromance.core.age.AgeController;
@@ -63,13 +65,13 @@ public final class AnimalHearts {
         if (!Seasons.active() || animal.getRandom().nextInt(OLD_CHANCE) != 0) {
             return;
         }
-        SeasonState state = traits.get(SeasonSlices.SEASONS);
-        SimpleParticleType heart;
-        if (state.chilled()) {
-            heart = BarnyardParticles.FROZEN_HEART;
-        } else if (animal.isBaby() && state.bornIn().map(SeasonRules::earlySummer).orElse(false)) {
-            heart = BarnyardParticles.GOLDEN_HEART;
-        } else {
+        boolean applies = FeaturesRepository.get(SeasonsApi.class).appliesTo(animal);
+        SimpleParticleType heart = switch (SeasonRules.heart(traits.get(SeasonSlices.SEASONS), animal.isBaby(), applies, BarnyardConfig.current().seasons())) {
+            case FROZEN -> BarnyardParticles.FROZEN_HEART;
+            case GOLDEN -> BarnyardParticles.GOLDEN_HEART;
+            case NONE -> null;
+        };
+        if (heart == null) {
             return;
         }
         animal.level().addParticle(heart, animal.getRandomX(0.6), animal.getRandomY() + 0.5, animal.getRandomZ(0.6), 0.0, 0.0, 0.0);

@@ -14,6 +14,24 @@ public final class SeasonRules {
     private SeasonRules() {
     }
 
+    public enum Heart {
+        NONE,
+        FROZEN,
+        GOLDEN
+    }
+
+    // The heart over an animal: frozen while Chilled, golden over a Summer-born baby; none while seasons don't apply to it
+    // (no seasons mod, the feature or its species switched off) or the rule behind the heart is off.
+    public static Heart heart(SeasonState state, boolean baby, boolean applies, SeasonSettings c) {
+        if (!applies) {
+            return Heart.NONE;
+        }
+        if (state.chilled() && c.chill()) {
+            return Heart.FROZEN;
+        }
+        return baby && c.summerBorn() && state.bornIn().map(SeasonRules::earlySummer).orElse(false) ? Heart.GOLDEN : Heart.NONE;
+    }
+
     public static boolean winter(SubSeason season) {
         return season.season() == Season.WINTER;
     }

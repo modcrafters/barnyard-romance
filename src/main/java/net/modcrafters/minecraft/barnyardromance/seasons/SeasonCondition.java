@@ -12,10 +12,18 @@ final class SeasonCondition {
     private SeasonCondition() {
     }
 
+    // Whether vanilla is ageing the baby: on 26.3 a golden dandelion locks a baby at its age.
+    private static boolean growing(Animal animal) {
+        //? if >=26.1 {
+        return animal.canAgeUp();
+        //?} else
+        //return animal.isBaby();
+    }
+
     static void tick(Animal animal, ServerLevel level) {
         // Also when seasons are off: that's when a chill's slowness comes off.
         SeasonChill.tick(animal);
-        if (!Seasons.active() || !animal.isBaby()) {
+        if (!Seasons.active() || !growing(animal)) {
             return;
         }
         double factor = FeaturesRepository.get(SeasonsApi.class).growthFactor(animal);
