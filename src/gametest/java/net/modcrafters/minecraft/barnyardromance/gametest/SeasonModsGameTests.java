@@ -21,6 +21,13 @@ public final class SeasonModsGameTests {
     private SeasonModsGameTests() {
     }
 
+    // Every game test run starts with no season anywhere, even with a seasons mod loaded: the real mod would put the world
+    // in whatever season its clock says, and the other tests (milk, wool, births) expect none. Season tests set their own
+    // (SeasonGameTests); the seasons mod test below steps out of it to ask the real mod. Called by each loader's test mod.
+    public static void noSeasonByDefault() {
+        Seasons.setTestSeason(Optional.empty());
+    }
+
     // Every sub-season Serene's /season set takes comes back from Hearth Lib's Seasons on plains; a jungle, which Serene
     // gives wet and dry seasons instead, has none. The test sets its own biome: worlds differ between runs.
     public static void sereneSeasonsReportsItsSeason(GameTestHelper helper) {
@@ -32,6 +39,17 @@ public final class SeasonModsGameTests {
             return;
         }
         BlockPos pos = helper.absolutePos(BlockPos.ZERO);
+        Optional<SubSeason> before = Seasons.testSeason();
+        Seasons.clearTestSeason();
+        try {
+            checkSereneSeasons(helper, pos);
+        } finally {
+            SeasonGameTests.restore(before);
+        }
+        helper.succeed();
+    }
+
+    private static void checkSereneSeasons(GameTestHelper helper, BlockPos pos) {
         command(helper, "fillbiome " + area(pos) + " minecraft:plains");
         for (SubSeason season : SubSeason.values()) {
             command(helper, "season set " + season.name().toLowerCase(Locale.ROOT));
@@ -40,7 +58,6 @@ public final class SeasonModsGameTests {
         }
         command(helper, "fillbiome " + area(pos) + " minecraft:jungle");
         helper.assertTrue(Seasons.at(helper.getLevel(), pos).isEmpty(), "a jungle has a season: " + Seasons.at(helper.getLevel(), pos));
-        helper.succeed();
     }
 
     private static String area(BlockPos pos) {
