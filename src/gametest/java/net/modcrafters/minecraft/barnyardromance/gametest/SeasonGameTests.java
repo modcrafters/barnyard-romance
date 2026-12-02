@@ -3,7 +3,11 @@ package net.modcrafters.minecraft.barnyardromance.gametest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggLaying;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggsFeature;
+import net.modcrafters.minecraft.barnyardromance.eggs.api.Laying;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityActions;
+import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityCare;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityState;
 import net.modcrafters.minecraft.barnyardromance.seasons.SeasonItems;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
@@ -69,7 +73,12 @@ public final class SeasonGameTests {
             new BreedingGameTests.Case("cured_kid_grows_up_plain", 20, SeasonGameTests::curedKidGrowsUpPlain),
             new BreedingGameTests.Case("summer_born_kid_grows_up_hardy", 20, SeasonGameTests::summerBornKidGrowsUpHardy),
             new BreedingGameTests.Case("frail_parents_have_unmarked_young", 20, SeasonGameTests::frailParentsHaveUnmarkedYoung),
-            new BreedingGameTests.Case("frail_size_step_reaches_applied_size", 20, SeasonGameTests::frailSizeStepReachesAppliedSize)
+            new BreedingGameTests.Case("frail_size_step_reaches_applied_size", 20, SeasonGameTests::frailSizeStepReachesAppliedSize),
+            new BreedingGameTests.Case("winter_refusal_skips_love_until_midnight", 20, SeasonGameTests::winterRefusalSkipsLoveUntilMidnight),
+            new BreedingGameTests.Case("a_refusal_from_yesterday_is_forgotten", 20, SeasonGameTests::aRefusalFromYesterdayIsForgotten),
+            new BreedingGameTests.Case("no_refusal_outside_winter", 20, SeasonGameTests::noRefusalOutsideWinter),
+            new BreedingGameTests.Case("cold_hen_skips_winter_day", 20, SeasonGameTests::coldHenSkipsWinterDay),
+            new BreedingGameTests.Case("lit_coop_keeps_winter_eggs", 20, SeasonGameTests::litCoopKeepsWinterEggs)
     );
 
     private SeasonGameTests() {
@@ -356,6 +365,78 @@ public final class SeasonGameTests {
     private static Animal grownUp(GameTestHelper helper, Animal calf) {
         withSeason(Optional.empty(), false, () -> calf.setAge(0));
         return calf;
+    }
+
+    // With every winter female refusing, a fed cow eats but isn't in love, and stays refused for the rest of the day even
+    // when the chance is 0.
+    public static void winterRefusalSkipsLoveUntilMidnight(GameTestHelper helper) {
+        Animal cow = female(helper, EntityTypes.COW);
+        long today = GameDay.of(helper.getLevel().getOverworldClockTime());
+        withConfig("{\"seasons\": {\"winterRefusalChance\": 1}}", () -> withSeason(Optional.of(SubSeason.MID_WINTER), false,
+                () -> FamiliarityActions.interact(cow, FoodGameTests.holding(helper, Items.WHEAT), InteractionHand.MAIN_HAND)));
+        helper.assertTrue(!cow.isInLove(), "a cow that refused is in love");
+        helper.assertTrue(traits(helper, cow).get(CARE).hunger().lastAteDay() == today, "the refused meal didn't count");
+        boolean[] refused = new boolean[1];
+        withConfig("{\"seasons\": {\"winterRefusalChance\": 0}}", () -> withSeason(Optional.of(SubSeason.MID_WINTER), false,
+                () -> refused[0] = FeaturesRepository.get(SeasonsApi.class).refusesLove(cow)));
+        helper.assertTrue(refused[0], "a cow that refused today would fall in love before midnight");
+        helper.succeed();
+    }
+
+    public static void aRefusalFromYesterdayIsForgotten(GameTestHelper helper) {
+        Animal cow = female(helper, EntityTypes.COW);
+        long today = GameDay.of(helper.getLevel().getOverworldClockTime());
+        Services.DATA.set(cow, traits(helper, cow).with(SeasonSlices.SEASONS, SeasonState.NONE.withLoveRefusedDay(today - 1L)));
+        withConfig("{\"seasons\": {\"winterRefusalChance\": 0}}", () -> withSeason(Optional.of(SubSeason.MID_WINTER), false,
+                () -> FamiliarityActions.interact(cow, FoodGameTests.holding(helper, Items.WHEAT), InteractionHand.MAIN_HAND)));
+        helper.assertTrue(cow.isInLove(), "yesterday's refusal kept a cow out of love today");
+        helper.succeed();
+    }
+
+    public static void noRefusalOutsideWinter(GameTestHelper helper) {
+        Animal cow = female(helper, EntityTypes.COW);
+        withConfig("{\"seasons\": {\"winterRefusalChance\": 1}}", () -> withSeason(Optional.of(SubSeason.MID_SPRING), false,
+                () -> FamiliarityActions.interact(cow, FoodGameTests.holding(helper, Items.WHEAT), InteractionHand.MAIN_HAND)));
+        helper.assertTrue(cow.isInLove(), "a cow refused love in spring");
+        helper.succeed();
+    }
+
+    public static void coldHenSkipsWinterDay(GameTestHelper helper) {
+        Laying laying = henDay(helper, false);
+        helper.assertTrue(laying.planned() == 0, "a hen in the cold planned " + laying.planned() + " winter eggs");
+        helper.succeed();
+    }
+
+    public static void litCoopKeepsWinterEggs(GameTestHelper helper) {
+        Laying laying = henDay(helper, true);
+        helper.assertTrue(laying.planned() > 0, "a hen in a lit coop planned no winter eggs");
+        helper.succeed();
+    }
+
+    // A familiar hen's day 10 planned in mid winter, with every cold hen skipping it; no boxes or roosters in reach.
+    private static Laying henDay(GameTestHelper helper, boolean warm) {
+        Animal hen = EggGameTests.hen(helper, EggGameTests.mediumHen(), 1.0);
+        long clock = EggGameTests.afterMidnight(10L);
+        long before = helper.getLevel().getOverworldClockTime();
+        try {
+            GameTestCompat.setOverworldClock(helper, clock);
+            FamiliarityCare.settle(hen, clock);
+            withConfig("{\"species\": {\"minecraft:chicken\": {\"eggs\": {\"boxRange\": 0, \"roosterRange\": 0}}}, \"seasons\": {\"winterNoEggChance\": 1}}",
+                    () -> withSeason(Optional.of(SubSeason.MID_WINTER), warm, () -> EggLaying.serverTick(hen, helper.getLevel())));
+        } finally {
+            GameTestCompat.setOverworldClock(helper, before);
+        }
+        return Services.DATA.get(hen, EggsFeature.LAYING).orElse(Laying.NONE);
+    }
+
+    private static void withConfig(String json, Runnable body) {
+        BarnyardConfig config = BarnyardConfig.current();
+        BarnyardConfig.set(BarnyardConfig.parse(json));
+        try {
+            body.run();
+        } finally {
+            BarnyardConfig.set(config);
+        }
     }
 
     private static int woolNear(GameTestHelper helper, Animal animal) {

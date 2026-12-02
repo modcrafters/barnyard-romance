@@ -24,7 +24,8 @@ public final class SeasonSlices {
             SUB_SEASON.optionalFieldOf("bornIn").forGetter(SeasonState::bornIn),
             CHILL_CODEC.optionalFieldOf("chill", SeasonState.Chill.NONE).forGetter(SeasonState::chill),
             enumCodec(SeasonState.Mark.class).optionalFieldOf("mark", SeasonState.Mark.NONE).forGetter(SeasonState::mark),
-            Codec.LONG.optionalFieldOf("springShearTick", -1L).forGetter(SeasonState::springShearTick)
+            Codec.LONG.optionalFieldOf("springShearTick", -1L).forGetter(SeasonState::springShearTick),
+            Codec.LONG.optionalFieldOf("loveRefusedDay", -1L).forGetter(SeasonState::loveRefusedDay)
     ).apply(instance, SeasonState::new));
     private static final StreamCodec<ByteBuf, SeasonState.Chill> CHILL_STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT.map(i -> SeasonState.Cause.values()[i], Enum::ordinal),
@@ -46,6 +47,8 @@ public final class SeasonSlices {
             SeasonState::mark,
             ByteBufCodecs.VAR_LONG,
             SeasonState::springShearTick,
+            ByteBufCodecs.VAR_LONG,
+            SeasonState::loveRefusedDay,
             SeasonState::new
     );
     public static final AnimalSlice<SeasonState> SEASONS = new AnimalSlice<>("seasons", SeasonState.NONE,

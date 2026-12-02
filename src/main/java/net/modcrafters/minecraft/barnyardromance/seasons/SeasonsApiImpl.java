@@ -1,6 +1,10 @@
 package net.modcrafters.minecraft.barnyardromance.seasons;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.modcrafters.minecraft.barnyardromance.api.Sex;
+import net.modcrafters.minecraft.hearthlib.util.GameDay;
+import net.modcrafters.minecraft.hearthlib.warmth.Warmth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
@@ -17,6 +21,7 @@ import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
 import net.modcrafters.minecraft.hearthlib.season.Seasons;
 import net.modcrafters.minecraft.hearthlib.season.SubSeason;
 
+import java.util.List;
 import java.util.Optional;
 
 final class SeasonsApiImpl implements SeasonsApi {
@@ -96,6 +101,39 @@ final class SeasonsApiImpl implements SeasonsApi {
     @Override
     public double dailyRoll(Animal animal, long day) {
         return SeasonRules.dailyRoll(animal.getUUID(), day);
+    }
+
+    @Override
+    public boolean refusesLove(Animal female) {
+        Optional<AnimalTraits> traits = Tracked.traits(female);
+        SeasonSettings settings = BarnyardConfig.current().seasons();
+        Optional<SubSeason> season = seasonAt(female);
+        if (traits.isEmpty() || traits.get().sex() != Sex.FEMALE || !settings.refusal() || season.isEmpty() || !SeasonRules.winter(season.get())) {
+            return false;
+        }
+        long today = GameDay.of(female.level().getOverworldClockTime());
+        SeasonState state = traits.get().get(SeasonSlices.SEASONS);
+        if (state.loveRefusedDay() == today) {
+            return true;
+        }
+        if (!SeasonRules.rolls(settings.winterRefusalChance(), female.getRandom().nextDouble())) {
+            return false;
+        }
+        Services.DATA.set(female, traits.get().with(SeasonSlices.SEASONS, state.withLoveRefusedDay(today)));
+        return true;
+    }
+
+    @Override
+    public boolean skipsLayingDay(Animal hen, long day, List<BlockPos> boxes) {
+        SeasonSettings settings = BarnyardConfig.current().seasons();
+        Optional<SubSeason> season = seasonAt(hen);
+        if (!settings.eggs() || season.isEmpty() || !SeasonRules.winter(season.get())) {
+            return false;
+        }
+        if (Warmth.isWarm(hen.level(), hen.blockPosition()) || boxes.stream().anyMatch(box -> Warmth.isWarm(hen.level(), box))) {
+            return false;
+        }
+        return SeasonRules.rolls(settings.winterNoEggChance(), dailyRoll(hen, day));
     }
 
     @Override

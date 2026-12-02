@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.seasons.api;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
@@ -7,6 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.hearthlib.season.SubSeason;
 
+import java.util.List;
 import java.util.Optional;
 
 // What other features ask of the seasons. With no seasons mod every answer is the plain one: no season, factors of 1.
@@ -39,6 +41,14 @@ public interface SeasonsApi {
 
     // A roll from 0 to 1 that stays the same for this animal all day (a GameDay), for counts decided once a day.
     double dailyRoll(Animal animal, long day);
+
+    // Whether a female fed into love today refuses it: in winter, a chance each day (winterRefusalChance). A refusal is
+    // kept until midnight, so feeding her again today changes nothing.
+    boolean refusesLove(Animal female);
+
+    // Whether a hen lays nothing on this day: in winter, when neither she nor a nesting box in reach (boxes) is warm, a
+    // chance each day (winterNoEggChance), the same all day.
+    boolean skipsLayingDay(Animal hen, long day, List<BlockPos> boxes);
 
     // A Warming Tonic held out to the animal: a day's dose against its chill (SeasonTonic).
     InteractionResult feedTonic(Animal animal, Player player, ItemStack stack);

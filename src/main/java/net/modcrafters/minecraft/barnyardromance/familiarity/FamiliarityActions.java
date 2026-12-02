@@ -155,7 +155,12 @@ public final class FamiliarityActions {
         }
         tameIfFamiliar(animal, player, gained);
         if (!animal.isBaby() && Familiarity.allowsLove(gained, FeaturesRepository.get(PregnancyApi.class).isPregnant(animal))) {
-            animal.setInLove(player);
+            // In winter she may refuse for the day; the meal still counts.
+            if (FeaturesRepository.get(SeasonsApi.class).refusesLove(animal)) {
+                refusalCue(animal);
+            } else {
+                animal.setInLove(player);
+            }
         }
         return VersionCompat.SUCCESS_SERVER;
     }

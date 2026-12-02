@@ -111,4 +111,29 @@ public class FabricSeasonGameTests {
     public void frailSizeStepReachesAppliedSize(GameTestHelper helper) {
         SeasonGameTests.frailSizeStepReachesAppliedSize(helper);
     }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void winterRefusalSkipsLoveUntilMidnight(GameTestHelper helper) {
+        SeasonGameTests.winterRefusalSkipsLoveUntilMidnight(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void aRefusalFromYesterdayIsForgotten(GameTestHelper helper) {
+        SeasonGameTests.aRefusalFromYesterdayIsForgotten(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void noRefusalOutsideWinter(GameTestHelper helper) {
+        SeasonGameTests.noRefusalOutsideWinter(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void coldHenSkipsWinterDay(GameTestHelper helper) {
+        SeasonGameTests.coldHenSkipsWinterDay(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void litCoopKeepsWinterEggs(GameTestHelper helper) {
+        SeasonGameTests.litCoopKeepsWinterEggs(helper);
+    }
 }

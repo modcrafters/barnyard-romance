@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SeasonStateTest {
     private static final SeasonState FULL = new SeasonState(Optional.of(SubSeason.MID_WINTER),
-            new SeasonState.Chill(SeasonState.Cause.BIRTH, 1234L, 2, 17L), SeasonState.Mark.FRAIL, 5_000L);
+            new SeasonState.Chill(SeasonState.Cause.BIRTH, 1234L, 2, 17L), SeasonState.Mark.FRAIL, 5_000L, 12L);
 
     @Test
     void roundTrip() {
