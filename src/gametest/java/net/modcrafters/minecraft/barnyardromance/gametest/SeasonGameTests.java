@@ -34,6 +34,10 @@ import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.barnyardromance.seasons.SeasonSlices;
 import net.modcrafters.minecraft.barnyardromance.seasons.SeasonState;
 import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
+import net.modcrafters.minecraft.barnyardromance.stats.LiveFacts;
+import net.modcrafters.minecraft.barnyardromance.stats.api.AnimalFacts;
+import net.modcrafters.minecraft.barnyardromance.stats.api.StatsApi;
+import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.season.Seasons;
 import net.modcrafters.minecraft.hearthlib.season.SubSeason;
 import net.modcrafters.minecraft.hearthlib.warmth.Warmth;
@@ -80,7 +84,8 @@ public final class SeasonGameTests {
             new BreedingGameTests.Case("cold_hen_skips_winter_day", 20, SeasonGameTests::coldHenSkipsWinterDay),
             new BreedingGameTests.Case("lit_coop_keeps_winter_eggs", 20, SeasonGameTests::litCoopKeepsWinterEggs),
             new BreedingGameTests.Case("autumn_rut_makes_males_fight_more_and_mate_cheaper", 20, SeasonGameTests::autumnRutMakesMalesFightMoreAndMateCheaper),
-            new BreedingGameTests.Case("spring_eggs_hatch_sooner_and_more_often", 20, SeasonGameTests::springEggsHatchSoonerAndMoreOften)
+            new BreedingGameTests.Case("spring_eggs_hatch_sooner_and_more_often", 20, SeasonGameTests::springEggsHatchSoonerAndMoreOften),
+            new BreedingGameTests.Case("herd_book_shows_frail", 20, SeasonGameTests::herdBookShowsFrail)
     );
 
     private SeasonGameTests() {
@@ -471,6 +476,19 @@ public final class SeasonGameTests {
         withSeason(Optional.of(SubSeason.MID_AUTUMN), false, () -> f[2] = seasons.hatchFactor(hen));
         helper.assertTrue(f[0] == 0.75 && f[1] == 1.5, "in spring a box egg takes " + f[0] + " and a thrown one hatches at " + f[1]);
         helper.assertTrue(f[2] == 1.0, "in autumn a box egg takes " + f[2]);
+        helper.succeed();
+    }
+
+    // A Frail cow's stat sheet (the herd book, the card and Jade read the same lines) says so.
+    public static void herdBookShowsFrail(GameTestHelper helper) {
+        Animal cow = female(helper, EntityTypes.COW);
+        Services.DATA.set(cow, traits(helper, cow).with(SeasonSlices.SEASONS, SeasonState.NONE.withMark(SeasonState.Mark.FRAIL)));
+        List<Text> notes = FeaturesRepository.get(SeasonsApi.class).notes(traits(helper, cow));
+        helper.assertTrue(notes.equals(List.of(Text.of("gui.barnyard_romance.season.frail"))), "a frail cow's season notes are " + notes);
+        AnimalFacts facts = LiveFacts.of(cow, helper.getLevel().getGameTime(), helper.getLevel().getOverworldClockTime()).orElseThrow();
+        boolean shown = FeaturesRepository.get(StatsApi.class).lines(facts).stream()
+                .anyMatch(line -> line.text().equals(Text.of("gui.barnyard_romance.season.frail")));
+        helper.assertTrue(shown, "a frail cow's stat lines don't say Frail");
         helper.succeed();
     }
 

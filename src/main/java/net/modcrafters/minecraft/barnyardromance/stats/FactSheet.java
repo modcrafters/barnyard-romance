@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.stats;
 
+import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeClasses;
 import net.minecraft.resources.Identifier;
@@ -93,6 +94,7 @@ final class FactSheet {
                         SizeClasses.of(Sex.MALE, pregnancy.fatherScale(), SizeRanges.orCurrent(pregnancy.fatherSizeRange(), pregnancy.fatherSpecies())).name(),
                         pregnancy.fatherSpecies()))
                 .lastBirth(StatText.lastBirth(offspring(traits), pregnancies.lastBirthTick(traits), now))
+                .seasonNotes(FeaturesRepository.get(SeasonsApi.class).notes(traits))
                 .build();
     }
 

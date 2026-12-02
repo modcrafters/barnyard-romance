@@ -22,6 +22,9 @@ import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
 import net.modcrafters.minecraft.hearthlib.season.Seasons;
 import net.modcrafters.minecraft.hearthlib.season.SubSeason;
 
+import net.modcrafters.minecraft.hearthlib.text.Text;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -158,6 +161,29 @@ final class SeasonsApiImpl implements SeasonsApi {
             return 1.0;
         }
         return SeasonRules.thrownHatchFactor(Seasons.at(level, pos), BarnyardConfig.current().seasons());
+    }
+
+    @Override
+    public List<Text> notes(AnimalTraits traits) {
+        SeasonState state = traits.get(SeasonSlices.SEASONS);
+        List<Text> notes = new ArrayList<>();
+        state.bornIn().ifPresent(season -> {
+            if (SeasonRules.earlySummer(season)) {
+                notes.add(Text.of("gui.barnyard_romance.season.born_early_summer"));
+            } else if (SeasonRules.winter(season)) {
+                notes.add(Text.of("gui.barnyard_romance.season.born_winter"));
+            }
+        });
+        if (state.chilled()) {
+            notes.add(Text.of("gui.barnyard_romance.season.chilled", state.chill().doses(), BarnyardConfig.current().seasons().tonicDoses()));
+        }
+        switch (state.mark()) {
+            case FRAIL -> notes.add(Text.of("gui.barnyard_romance.season.frail"));
+            case HARDY -> notes.add(Text.of("gui.barnyard_romance.season.hardy"));
+            case NONE -> {
+            }
+        }
+        return notes;
     }
 
     @Override

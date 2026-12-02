@@ -9,6 +9,8 @@ import net.minecraft.world.level.Level;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.hearthlib.season.SubSeason;
 
+import net.modcrafters.minecraft.hearthlib.text.Text;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -61,6 +63,10 @@ public interface SeasonsApi {
     double hatchFactor(Animal hen);
 
     double thrownHatchFactor(Level level, BlockPos pos, String speciesId);
+
+    // What the seasons did to the animal, for its stat sheet: one note each for its birth season (early summer or winter
+    // only), its chill with the tonic days given, and its lifelong mark. Empty for an animal the seasons never touched.
+    List<Text> notes(AnimalTraits traits);
 
     // A Warming Tonic held out to the animal: a day's dose against its chill (SeasonTonic).
     InteractionResult feedTonic(Animal animal, Player player, ItemStack stack);

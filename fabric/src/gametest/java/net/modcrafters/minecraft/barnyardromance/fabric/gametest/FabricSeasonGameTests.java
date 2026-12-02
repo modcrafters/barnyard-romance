@@ -146,4 +146,9 @@ public class FabricSeasonGameTests {
     public void springEggsHatchSoonerAndMoreOften(GameTestHelper helper) {
         SeasonGameTests.springEggsHatchSoonerAndMoreOften(helper);
     }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void herdBookShowsFrail(GameTestHelper helper) {
+        SeasonGameTests.herdBookShowsFrail(helper);
+    }
 }
