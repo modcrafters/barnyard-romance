@@ -1,5 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.eggs;
 
+import net.minecraft.core.BlockPos;
+import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeRanges;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeClasses;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
@@ -54,7 +56,9 @@ public final class ThrownEggs {
             return;
         }
         try {
-            if (random.nextDouble() < BarnyardConfig.current().eggsFor(species).thrownHatchChance()) {
+            double chance = Math.min(1.0, BarnyardConfig.current().eggsFor(species).thrownHatchChance()
+                    * FeaturesRepository.get(SeasonsApi.class).thrownHatchFactor(level, BlockPos.containing(position), species));
+            if (random.nextDouble() < chance) {
                 if (data != null) {
                     hatchTainted(level, position, data, random);
                 } else {

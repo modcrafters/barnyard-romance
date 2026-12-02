@@ -61,6 +61,9 @@ public final class StatSheet {
                     Text.of("gui.barnyard_romance.sheet.health", hp(facts.health()) + "/" + hp(facts.maxHealth())),
                     Jdk.clamp(facts.health() / (double) facts.maxHealth(), 0.0, 1.0)));
         }
+        for (Text note : facts.seasonNotes()) {
+            lines.add(StatLine.of(StatKind.NOTE, note));
+        }
         fertility(lines, facts);
         if (facts.vigour() >= 0.0) {
             lines.add(new StatLine(StatKind.VIGOUR, Text.of("gui.barnyard_romance.sheet.vigour", Names.percent(facts.vigour())), facts.vigour()));

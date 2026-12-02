@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 // move, not an allowance here.
 class FeatureBoundaryScanTest {
     private static final Set<String> FEATURES = Set.of("familiarity", "breeding", "pregnancy", "eggs", "feed", "food",
-            "milk", "pail", "shear", "vigour", "rivalry", "drops", "herd", "stats", "advancement");
+            "milk", "pail", "shear", "vigour", "rivalry", "drops", "herd", "stats", "seasons", "advancement");
     private static final Set<String> HOOK_PACKAGES = Set.of("mixin", "mixin/client", "client", "look", "command", "compat/jade",
             "compat/naturalist", "compat/untitledduckmod", "compat/friendsandfoes", "compat/meadow", "compat/autumnity",
             "compat/environmental", "compat/geckolib", "compat/naturalist/mixin", "compat/untitledduckmod/mixin",

@@ -8,6 +8,8 @@ After publishing, the action prepares the next development version and archives 
 
 ## Unreleased
 
+- Seasons, with Serene Seasons installed. In winter a female may refuse love for the day, a kid born or an animal sheared in the cold is Chilled (slower, smaller yields), and a hen in the cold may lay nothing. A light nearby keeps the cold away, and a Warming Tonic fed three days cures a chill. A kid that grows up Chilled is Frail for life, and one born in early summer grows up Hardy. Autumn brings the rut, spring more wool, milk and quicker hatching. Every rule has a switch in the config's new `seasons` block.
+
 ## 0.0.7
 
 - On 1.20.1, animals look bigger or smaller by their size, as on the newer versions, with hitboxes, shadows and riders' seats to match. If another mod that resizes entities clashes, `visibleSize` in the 1.20.1 server config turns it off for everyone on the server.

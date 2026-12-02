@@ -1,5 +1,12 @@
 package net.modcrafters.minecraft.barnyardromance.client;
 
+import net.minecraft.core.particles.SimpleParticleType;
+import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
+import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
+import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonRules;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonSlices;
+import net.modcrafters.minecraft.hearthlib.season.Seasons;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardParticles;
 import net.modcrafters.minecraft.barnyardromance.core.age.AgeController;
 import net.modcrafters.minecraft.barnyardromance.api.AgeStage;
@@ -30,6 +37,7 @@ public final class AnimalHearts {
         if (traits.isEmpty()) {
             return;
         }
+        seasonHeart(animal, traits.get());
         if (Services.DATA.get(animal, PregnancyFeature.PREGNANCY).isEmpty()) {
             oldHeart(animal, traits.get());
             return;
@@ -49,6 +57,24 @@ public final class AnimalHearts {
                     0.0
             );
         }
+    }
+
+    // A frozen heart over a Chilled animal, a golden one over a Summer-born baby, as rarely as an old animal's. Only while
+    // this game has seasons (the seasons mod is on both sides).
+    private static void seasonHeart(Animal animal, AnimalTraits traits) {
+        if (!Seasons.active() || animal.getRandom().nextInt(OLD_CHANCE) != 0) {
+            return;
+        }
+        boolean applies = FeaturesRepository.get(SeasonsApi.class).appliesTo(animal);
+        SimpleParticleType heart = switch (SeasonRules.heart(traits.get(SeasonSlices.SEASONS), animal.isBaby(), applies, BarnyardConfig.current().seasons())) {
+            case FROZEN -> BarnyardParticles.FROZEN_HEART;
+            case GOLDEN -> BarnyardParticles.GOLDEN_HEART;
+            case NONE -> null;
+        };
+        if (heart == null) {
+            return;
+        }
+        animal.level().addParticle(heart, animal.getRandomX(0.6), animal.getRandomY() + 0.5, animal.getRandomZ(0.6), 0.0, 0.0, 0.0);
     }
 
     private static void oldHeart(Animal animal, AnimalTraits traits) {

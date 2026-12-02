@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance;
 
+import net.modcrafters.minecraft.hearthlib.compat.SeasonMods;
 import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
@@ -48,6 +49,7 @@ public final class BarnyardRomance {
         BarnyardConfig.load(HearthServices.PLATFORM.configDirectory().resolve("barnyard_romance.json"));
         ExcludedTag.install();
         IncludedTag.install();
+        SeasonMods.install(HearthServices.PLATFORM);
         Constants.LOG.info(
                 "Barnyard Romance common init on {} ({})",
                 HearthServices.PLATFORM.getPlatformName(),

@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.forge.gametest;
 
+import net.modcrafters.minecraft.barnyardromance.gametest.SeasonModsGameTests;
 import net.minecraft.world.level.GameRules;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterGameTestsEvent;
@@ -20,6 +21,7 @@ public class BarnyardRomanceGameTestsForge {
         MinecraftForge.EVENT_BUS.addListener(BarnyardRomanceGameTestsForge::testRules);
         ForgeApiGameTests.listen();
         ForgeSharedGameTests.listen();
+        SeasonModsGameTests.noSeasonByDefault();
     }
 
     private static void registerTests(RegisterGameTestsEvent event) {

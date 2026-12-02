@@ -7,6 +7,12 @@ public final class BarnyardParticles {
     };
     public static final SimpleParticleType OLD_HEART = new SimpleParticleType(false) {
     };
+    // Over a Chilled animal (seasons).
+    public static final SimpleParticleType FROZEN_HEART = new SimpleParticleType(false) {
+    };
+    // Over a Summer-born baby (seasons).
+    public static final SimpleParticleType GOLDEN_HEART = new SimpleParticleType(false) {
+    };
 
     private BarnyardParticles() {
     }

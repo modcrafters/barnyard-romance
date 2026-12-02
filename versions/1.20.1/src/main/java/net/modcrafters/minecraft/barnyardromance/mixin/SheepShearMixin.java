@@ -82,7 +82,8 @@ public class SheepShearMixin {
         Sheep sheep = (Sheep) (Object) this;
         int sized = count;
         try {
-            sized = ProductDrops.resize(sheep, new ItemStack(Items.WHITE_WOOL, count), sheep.getRandom()).getCount();
+            sized = ProductDrops.seasonalWool(sheep, ProductDrops.resize(sheep, new ItemStack(Items.WHITE_WOOL, count), sheep.getRandom()),
+                    sheep.getRandom()).getCount();
         } catch (RuntimeException exception) {
             Constants.LOG.error("Failed to size a sheep's wool, leaving it to vanilla", exception);
             return count;

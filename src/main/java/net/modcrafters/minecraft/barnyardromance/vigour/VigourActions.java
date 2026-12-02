@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.vigour;
 
+import net.modcrafters.minecraft.barnyardromance.core.animal.Constitution;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
 import net.modcrafters.minecraft.barnyardromance.core.age.AgeController;
@@ -85,7 +86,8 @@ public final class VigourActions {
             return false;
         }
         boolean hungry = VigourRules.hungry(familiarityApi.lastAteDay(traits.get()), GameDay.of(clock));
-        return VigourRules.canPay(traits.get().get(VIGOUR).value(), cost, hungry, male.getHealth(), healthCost);
+        double constitution = traits.get().get(Constitution.SLICE).factor();
+        return VigourRules.canPay(traits.get().get(VIGOUR).value(), VigourRules.cost(cost, constitution), hungry, male.getHealth(), healthCost);
     }
 
     public static void pay(Animal male, double cost, double healthCost) {
@@ -96,7 +98,7 @@ public final class VigourActions {
     // him from mating if it would leave him under 1; the floor here only covers a male hurt since he was checked.
     public static void pay(Animal male, double cost, double healthCost, long clock) {
         current(male, clock).ifPresent(traits -> {
-            Services.DATA.set(male, traits.with(VIGOUR, VigourRules.pay(traits.get(VIGOUR), cost)));
+            Services.DATA.set(male, traits.with(VIGOUR, VigourRules.pay(traits.get(VIGOUR), cost, traits.get(Constitution.SLICE).factor())));
             if (VigourRules.hungry(FeaturesRepository.get(FamiliarityApi.class).lastAteDay(traits), GameDay.of(clock)) && healthCost > 0.0) {
                 male.setHealth(Math.max(1.0F, male.getHealth() - (float) healthCost));
             }

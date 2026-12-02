@@ -6,11 +6,15 @@ plugins {
 apply from: rootProject.file('gradle/naturalist-runs.gradle')
 apply from: rootProject.file('gradle/farm-mods-runs.gradle')
 apply from: rootProject.file('gradle/jade-runs.gradle')
+apply from: rootProject.file('gradle/serene-seasons-runs.gradle')
 apply from: rootProject.file('gradle/fresh-animations-runs.gradle')
 
 dependencies {
     // The common sources are compiled again here, compat/jade with them. Optional: nothing ships with Jade or needs it.
     compileOnly "maven.modrinth:jade:${jade_loader_version}"
+    // Serene Seasons, for hearthlib.compat.sereneseasons, compiled again here with the common sources.
+    compileOnly "maven.modrinth:serene-seasons:${serene_seasons_loader_version}"
+    compileOnly "maven.modrinth:glitchcore:${glitchcore_loader_version}"
 }
 
 neoForge {
@@ -91,6 +95,14 @@ neoForge {
             gameDirectory = this.mkdir(this.file('runs/farm-mods-gametest'))
             systemProperty('barnyard_romance.expect_mods', farmModIds)
         }
+        // Seasons from Serene Seasons, see gradle/serene-seasons-runs.gradle.
+        gameTestServerSereneSeasons {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            loadedMods = [neoForge.mods.named(mod_id).get(), neoForge.mods.named("${mod_id}_gametest").get()]
+            gameDirectory = this.mkdir(this.file('runs/serene-seasons-gametest'))
+            systemProperty('barnyard_romance.expect_serene_seasons', 'true')
+        }
         // Our stats in Jade's tooltip, see gradle/jade-runs.gradle.
         clientJade {
             client()
@@ -114,13 +126,14 @@ neoForge.runs.gameTestServerNaturalist.taskBefore(naturalistInRun('gameTestServe
 neoForge.runs.clientFarmMods.taskBefore(farmModsInRun('clientFarmMods', 'runs/farm-mods-client'))
 neoForge.runs.gameTestServerFarmMods.taskBefore(farmModsInRun('gameTestServerFarmMods', 'runs/farm-mods-gametest'))
 neoForge.runs.clientJade.taskBefore(jadeInRun('clientJade', 'runs/jade-client'))
+neoForge.runs.gameTestServerSereneSeasons.taskBefore(sereneSeasonsInRun('gameTestServerSereneSeasons', 'runs/serene-seasons-gametest'))
 freshAnimationsInRun('clientFreshAnimations', 'runs/fresh-animations-client').each { neoForge.runs.clientFreshAnimations.taskBefore(it) }
 
 // Game tests start from a fresh world, as on CI. A saved world keeps its clock, so a later run could cross
 // midnight partway through and hunger or Vigour refills would hit unrelated tests. 1.21.1 saves the world
 // in world, 26.3 in gametestserver.
 ['gameTestServer': 'runs/gametest', 'gameTestServerNaturalist': 'runs/naturalist-gametest',
- 'gameTestServerFarmMods': 'runs/farm-mods-gametest'].each { runName, runDir ->
+ 'gameTestServerFarmMods': 'runs/farm-mods-gametest', 'gameTestServerSereneSeasons': 'runs/serene-seasons-gametest'].each { runName, runDir ->
     def clean = tasks.register("clean${runName.capitalize()}World", Delete) {
         description = "Deletes the ${runDir} world so the run starts fresh."
         delete file("${runDir}/world"), file("${runDir}/gametestserver")

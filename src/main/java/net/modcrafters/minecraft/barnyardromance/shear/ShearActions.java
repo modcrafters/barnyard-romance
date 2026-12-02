@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.shear;
 
+import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Refusable;
 import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
 import net.modcrafters.minecraft.barnyardromance.core.event.AnimalEvent;
@@ -156,6 +157,8 @@ public final class ShearActions {
         UUID player = shearer != null && shearer.tick() == animal.level().getGameTime() ? shearer.player() : null;
         Tracked.traits(animal).ifPresent(traits -> {
             Services.DATA.set(animal, traits.with(ShearSlices.LAST_SHEARED, animal.level().getOverworldClockTime()));
+            // Shorn in the cold in winter, it's Chilled.
+            FeaturesRepository.get(SeasonsApi.class).afterShearing(animal);
             FamiliarityApi familiarityApi = FeaturesRepository.get(FamiliarityApi.class);
             familiarityApi.spendFamiliarity(animal, BarnyardConfig.current().tuning().familiarityShearingCost());
             if (familiarityApi.isFamiliar(traits)) {
