@@ -72,7 +72,8 @@ class ServerScopedScanTest {
     }
 
     private static List<Path> mainSources(Path root) {
-        List<Path> dirs = new ArrayList<>(List.of(root.resolve("src/main/java"), root.resolve("fabric/src/main/java"), root.resolve("neoforge/src/main/java")));
+        List<Path> dirs = new ArrayList<>(List.of(root.resolve("src/main/java"), root.resolve(SourceScan.CORE),
+                root.resolve("fabric/src/main/java"), root.resolve("neoforge/src/main/java")));
         dirs.addAll(SourceScan.versionSources(root));
         return dirs;
     }

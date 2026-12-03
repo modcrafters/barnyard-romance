@@ -1,0 +1,49 @@
+// Core on its own: the plain Java the mod shares with every Minecraft version, built for Java 8 against the libraries
+// Minecraft 1.12.2 ships (the oldest it runs on), with its unit tests. Each version project also compiles these same
+// sources into its mod jar (multiloader-common.gradle), with the same dependencies.
+plugins {
+    id 'java-library'
+}
+
+group = "${rootProject.group}.core"
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+    compileOnly 'com.google.code.gson:gson:2.8.0'
+    compileOnly 'com.google.guava:guava:21.0'
+    // Log writes through whichever of these the game has; the tests have neither, so it uses java.util.logging.
+    compileOnly 'org.slf4j:slf4j-api:1.7.30'
+    compileOnly 'org.apache.logging.log4j:log4j-api:2.8.1'
+
+    testCompileOnly 'org.jspecify:jspecify:1.0.0'
+    testImplementation 'com.google.code.gson:gson:2.8.0'
+    testImplementation 'com.google.guava:guava:21.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('compileJava', JavaCompile) {
+    options.release = 8
+    // Java 8 is an obsolete target on newer JDKs; core keeps it on purpose.
+    options.compilerArgs << '-Xlint:-options'
+}
+
+// Test helpers the version projects' unit tests share (English, which reads the mod's lang file), and that lang file.
+sourceSets {
+    test {
+        java.srcDir 'src/testFixtures/java'
+        resources {
+            srcDir rootProject.file('src/main/resources')
+            include 'assets/barnyard_romance/lang/en_us.json'
+        }
+    }
+}
+
+// The tests don't ship, so they may use newer Java; they run on the JDK that runs Gradle.
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}

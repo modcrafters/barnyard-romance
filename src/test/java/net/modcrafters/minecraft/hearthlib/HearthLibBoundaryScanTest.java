@@ -87,10 +87,11 @@ class HearthLibBoundaryScanTest {
         return sources;
     }
 
-    // Common, each loader module and each version's overrides.
+    // Common, core, each loader module and each version's overrides.
     private static List<Path> sourceDirs(Path root) {
-        List<Path> dirs = new ArrayList<>(List.of(root.resolve("src/main/java"), root.resolve("fabric/src/main/java"),
-                root.resolve("neoforge/src/main/java"), root.resolve("forge/src/main/java")));
+        List<Path> dirs = new ArrayList<>(List.of(root.resolve("src/main/java"), root.resolve("core/src/main/java"),
+                root.resolve("fabric/src/main/java"), root.resolve("neoforge/src/main/java"),
+                root.resolve("forge/src/main/java")));
         try (Stream<Path> versions = Files.list(root.resolve("versions"))) {
             versions.map(version -> version.resolve("src/main/java")).filter(Files::isDirectory).forEach(dirs::add);
         } catch (IOException e) {

@@ -2,6 +2,7 @@ package net.modcrafters.minecraft.barnyardromance.pregnancy.api;
 
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
 import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
+import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettingsCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -35,7 +36,7 @@ public final class PregnancyCodecs {
             PregnancyCare::nutritionBonus,
             PregnancyCare::new
     );
-    private static final StreamCodec<ByteBuf, Optional<SizeSettings>> FATHER_SIZE_RANGE_STREAM_CODEC = ByteBufCodecs.optional(SizeSettings.STREAM_CODEC);
+    private static final StreamCodec<ByteBuf, Optional<SizeSettings>> FATHER_SIZE_RANGE_STREAM_CODEC = ByteBufCodecs.optional(SizeSettingsCodecs.STREAM_CODEC);
     public static final MapCodec<Pregnancy> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.LONG.fieldOf("conceivedAt").forGetter(Pregnancy::conceivedAt),
             Codec.LONG.fieldOf("durationTicks").forGetter(Pregnancy::durationTicks),
@@ -51,7 +52,7 @@ public final class PregnancyCodecs {
             Codec.LONG.optionalFieldOf("seenAt", Long.MIN_VALUE).forGetter(pregnancy -> pregnancy.seen().game()),
             Codec.LONG.optionalFieldOf("seenClock", Long.MIN_VALUE).forGetter(pregnancy -> pregnancy.seen().clock()),
             UUIDUtil.CODEC.optionalFieldOf("breederId").forGetter(pregnancy -> Optional.ofNullable(pregnancy.breederId())),
-            SizeSettings.CODEC.optionalFieldOf("fatherSizeRange").forGetter(pregnancy -> Optional.ofNullable(pregnancy.fatherSizeRange()))
+            SizeSettingsCodecs.CODEC.optionalFieldOf("fatherSizeRange").forGetter(pregnancy -> Optional.ofNullable(pregnancy.fatherSizeRange()))
     ).apply(instance, (conceivedAt, durationTicks, fatherSpecies, fatherScale, litterSize, motherFamiliarity, fatherGrowthTicks, fatherWeight, litter, care, fatherId, seenAt, seenClock, breederId,
                        fatherSizeRange) ->
             new Pregnancy(conceivedAt, durationTicks, fatherSpecies, fatherScale, litterSize, motherFamiliarity, fatherGrowthTicks, fatherWeight, litter, care, fatherId.orElse(null),

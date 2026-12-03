@@ -14,29 +14,59 @@ repositories {
     mavenCentral()
 }
 
-dependencies {
-    // Null annotations: newer Minecraft ships JSpecify, 1.21.1 doesn't.
-    compileOnly 'org.jspecify:jspecify:1.0.0'
-}
-
 // Game tests are their own small mod, built from src/gametest beside the real one. The game test runs load both;
 // the jars only ever hold main, so no test ships and main code can't call test code.
 // The public API is its own source set too, src/api beside main: other mods compile against its jar, main and every
 // test see it, and it can't see main. In a loader project it holds that loader's native events.
+// Core is the plain Java the mod shares with every Minecraft version down to 1.12.2: core/src/main/java, outside src/
+// so Stonecutter never touches it. Every version project compiles it as a source set of its own, for Java 8 and against
+// 1.12.2's libraries (core/build.gradle has the same list), and its classes ship in the mod jar beside main's, in the
+// same packages. It sees nothing else; the API and main see it.
 sourceSets {
-    api
+    core {
+        java.srcDirs = [rootProject.file('core/src/main/java')]
+        resources.srcDirs = []
+    }
+    api {
+        compileClasspath += core.output
+        runtimeClasspath += core.output
+    }
     main {
-        compileClasspath += api.output
-        runtimeClasspath += api.output
+        compileClasspath += api.output + core.output
+        runtimeClasspath += api.output + core.output
     }
     test {
-        compileClasspath += api.output
-        runtimeClasspath += api.output
+        // Core's test helpers (core/src/testFixtures), which core's own tests use too.
+        java.srcDir rootProject.file('core/src/testFixtures/java')
+        compileClasspath += api.output + core.output
+        runtimeClasspath += api.output + core.output
     }
     gametest {
-        compileClasspath += main.output + api.output
-        runtimeClasspath += main.output + api.output
+        compileClasspath += main.output + api.output + core.output
+        runtimeClasspath += main.output + api.output + core.output
     }
+}
+
+dependencies {
+    // Null annotations: newer Minecraft ships JSpecify, 1.21.1 doesn't.
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+    coreCompileOnly 'org.jspecify:jspecify:1.0.0'
+    // The versions Minecraft 1.12.2 ships, the oldest core runs on; every newer game has these or newer.
+    coreCompileOnly 'com.google.code.gson:gson:2.8.0'
+    coreCompileOnly 'com.google.guava:guava:21.0'
+    // Log writes through whichever of these the game has.
+    coreCompileOnly 'org.slf4j:slf4j-api:1.7.30'
+    coreCompileOnly 'org.apache.logging.log4j:log4j-api:2.8.1'
+}
+
+tasks.named('compileCoreJava', JavaCompile) {
+    options.release = 8
+    // Java 8 is an obsolete target on newer JDKs; core keeps it on purpose.
+    options.compilerArgs << '-Xlint:-options'
+}
+
+tasks.named('jar', Jar) {
+    from(sourceSets.core.output)
 }
 configurations {
     // The API compiles against Minecraft; ApiSourcesTest keeps it off main's other libraries.
@@ -206,12 +236,18 @@ publishing {
 def apiArtifactId = loaderName == 'common' ? "${minecraft_version}-api" : "${loaderName}-${minecraft_version}-api"
 def apiArchiveName = loaderName == 'common' ? "${mod_id}-api-${minecraft_version}" : "${mod_id}-api-${loaderName}-${minecraft_version}"
 def generateApi = tasks.matching { it.name == 'stonecutterGenerateApi' }
+// The public API's package, in core's output as in the API's own.
+def apiClasses = 'net/modcrafters/minecraft/barnyardromance/api/**'
 def apiJar = tasks.register('apiJar', Jar) {
     group = 'build'
     description = 'The public API jar other mods compile against.'
     archiveBaseName = apiArchiveName
     from(sourceSets.api.output) {
-        include 'net/modcrafters/minecraft/barnyardromance/api/**'
+        include apiClasses
+    }
+    // The API's plain types (Sex, SizeClass and the like) live in core, so 1.12.2 can share them.
+    from(sourceSets.core.output) {
+        include apiClasses
     }
 }
 def apiSourcesJar = tasks.register('apiSourcesJar', Jar) {
@@ -219,11 +255,14 @@ def apiSourcesJar = tasks.register('apiSourcesJar', Jar) {
     archiveBaseName = apiArchiveName
     archiveClassifier = 'sources'
     from(sourceSets.api.allSource)
+    from(sourceSets.core.allSource) {
+        include apiClasses
+    }
 }
 def apiJavadoc = tasks.register('apiJavadoc', Javadoc) {
     dependsOn(generateApi)
-    source = sourceSets.api.allJava
-    classpath = sourceSets.api.compileClasspath + sourceSets.api.output
+    source = sourceSets.api.allJava + sourceSets.core.allJava.matching { include apiClasses }
+    classpath = sourceSets.api.compileClasspath + sourceSets.api.output + sourceSets.core.compileClasspath
     destinationDir = layout.buildDirectory.dir('docs/apiJavadoc').get().asFile
     options.addStringOption('Xdoclint:none', '-quiet')
 }

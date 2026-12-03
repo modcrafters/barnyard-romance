@@ -38,3 +38,5 @@ stonecutter {
 // This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
 rootProject.name = "barnyard-romance"
 includeBuild("build-logic")
+// The plain Java core on its own, for its unit tests and for builds of Minecraft versions Stonecutter doesn't cover.
+include("core")

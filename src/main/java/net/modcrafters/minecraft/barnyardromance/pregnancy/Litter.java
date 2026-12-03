@@ -1,6 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.pregnancy;
 
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
+import net.modcrafters.minecraft.barnyardromance.core.GameLogger;
 import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSex;
 import net.minecraft.nbt.CompoundTag;
@@ -64,7 +65,7 @@ public final class Litter {
                 }
                 baby.setBaby(true);
                 //? if >=1.21.6 {
-                try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(baby.problemPath(), Constants.LOG)) {
+                try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(baby.problemPath(), GameLogger.LOG)) {
                     TagValueOutput output = TagValueOutput.createWithContext(reporter, level.registryAccess());
                     if (baby.save(output)) {
                         CompoundTag tag = output.buildResult();
@@ -99,7 +100,7 @@ public final class Litter {
 
     private static Optional<AgeableMob> load(ServerLevel level, CompoundTag tag) {
         //? if >=1.21.6 {
-        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(Constants.LOG)) {
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(GameLogger.LOG)) {
             return EntityType.create(
                             TagValueInput.create(reporter, level.registryAccess(), tag),
                             level,

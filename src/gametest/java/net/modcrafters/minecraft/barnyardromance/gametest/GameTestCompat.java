@@ -1,7 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.gametest;
 
 import com.mojang.authlib.GameProfile;
-import net.modcrafters.minecraft.barnyardromance.core.Constants;
+import net.modcrafters.minecraft.barnyardromance.core.GameLogger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -130,7 +130,7 @@ public final class GameTestCompat {
     @SuppressWarnings("unchecked")
     public static <T extends Entity> T reloaded(GameTestHelper helper, T entity) {
         ServerLevel level = helper.getLevel();
-        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(Constants.LOG)) {
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(GameLogger.LOG)) {
             TagValueOutput output = TagValueOutput.createWithContext(reporter, level.registryAccess());
             entity.saveWithoutId(output);
             T copy = (T) entity.getType().create(level, EntitySpawnReason.LOAD);
