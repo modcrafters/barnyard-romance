@@ -11,7 +11,8 @@ You need Java 25 for Minecraft 26.3, Java 21 for 1.21.1 and Java 17 for 1.20.1. 
 One codebase builds four jars: Fabric and NeoForge for 26.3, NeoForge for 1.21.1, and Forge for 1.20.1. The build uses [Stonecutter](https://stonecutter.kikugie.dev).
 
 - Common code is in `src/`, Fabric code in `fabric/src`, NeoForge code in `neoforge/src` and Forge code in `forge/src`. Shared code keeps to Java 17, for 1.20.1: no pattern matching in `switch`, and Java 21 library methods such as `Math.clamp` and `List.getFirst` go through `hearthlib.util.Jdk`.
-- The public API other mods compile against is its own source set, `src/api`. Each loader's `src/api` holds that loader's native events (`api/neoforge`, `api/fabric`). The mod jars include all of it; `apiJar` builds the separate API jars.
+- The plain-Java core, `core/src/main/java`, is the code with no Minecraft in it at all: rules, config, layout maths, text keys. It's shared with every Minecraft version down to 1.12.2, so it builds for Java 8 (`--release 8`, against 1.12.2's Gson 2.8.0 and Guava 21): no records, switch expressions, pattern matching or `var`, and newer library methods such as `List.of` go through `hearthlib.util.Jdk`. Its classes keep their packages and land in each mod jar beside the rest; Stonecutter never touches it, so it has no version comments. Logging goes through `Constants.LOG`, a `hearthlib.util.Log`; a game API that wants an SLF4J logger gets `GameLogger.LOG`. Its unit tests are in `core/src/test`, and test helpers the version tests share are in `core/src/testFixtures`.
+- The public API other mods compile against is its own source set, `src/api`, plus its plain types (`Sex`, `SizeClass`, `AgeStage` and the like) in core. Each loader's `src/api` holds that loader's native events (`api/neoforge`, `api/fabric`). The mod jars include all of it; `apiJar` builds the separate API jars.
 - Code that differs between versions is marked with comments such as `//? if >=1.21.6 {`. The optional **Stonecutter Dev** plugin highlights them.
 - Some files exist as a copy per version under `versions/<mc>/src`, and the 1.20.1 copies are mostly the same as the 1.21.1 ones. A fix to a `versions/1.21.1` copy usually needs the same fix in its `versions/1.20.1` copy.
 - To work on another version, run the Gradle task `Set active project to <mc>`. Run `Reset active project` before you commit: git must always hold the 26.3 state. The one exception is `forge/src`: Forge only has 1.20.1, so its code is written for 1.20.1 and stays that way.
@@ -20,13 +21,15 @@ One codebase builds four jars: Fabric and NeoForge for 26.3, NeoForge for 1.21.1
 
 The common code is split into Hearth Lib, core, features and hooks.
 
-- **Hearth Lib** (`net.modcrafters.minecraft.hearthlib`, in common and in each loader module) is the generic code the mod family shares: the loader basics (`HearthServices`), text, data keys, the game day, server-scoped state, paths, the probe-gated mixin plugin, and 1.20.1's stand-ins for newer vanilla classes. It ships inside the mod's jar for now and may become its own mod. It imports nothing from Barnyard Romance, and `HearthLibBoundaryScanTest` fails if it does, comments included, since Stonecutter keeps the other versions' code in them.
+- **Hearth Lib** (`net.modcrafters.minecraft.hearthlib`, in common, the core folder and each loader module) is the generic code the mod family shares: the loader basics (`HearthServices`), text, data keys, the game day, server-scoped state, paths, the probe-gated mixin plugin, and 1.20.1's stand-ins for newer vanilla classes. It ships inside the mod's jar for now and may become its own mod. It imports nothing from Barnyard Romance, and `HearthLibBoundaryScanTest` fails if it does, comments included, since Stonecutter keeps the other versions' code in them.
+
+The plain-Java core folder (`core/`) is a different thing from the core package: it holds classes from every part below, each in its usual package, and the same rules apply to them.
 
 - **Core** (`core` and the packages under it) is what the whole mod shares: the config, text, age, the animal record, events, tick order and registration. Core imports only core.
 - A **feature** is a top-level package such as `eggs`, `milk` or `herd`. Other features talk to it only through its `api` package, which holds a `<Name>Api` interface and the values it passes (some are interfaces callers implement, such as stats' `AnimalSubject`). A feature imports core, its own classes and other features' `api` packages. An `api` package imports only core and other `api` packages.
 - A **hook** plugs the mod into the game: mixins, `client`, `look`, `command`, `compat`, the `fabric` and `neoforge` modules, `BarnyardRomance` and `BarnyardFeatures`. Hooks and tests may import anything, except that outside `compat` only its top level (`AnimalModCompat`, `AnimalMods`, `JadeBridge`) may be imported.
 - **Compat** code for another mod lives in `compat.<modname>`, with that mod's mixins in `compat.<modname>.mixin`. The interfaces and lists the rest of the mod reaches it through are in `compat` itself. No Java outside `compat` names a supported mod's id (`CompatIdsScanTest`).
-- Core, features and hooks may all import the public API (the top-level `api` package in `src/api`). The API imports nothing from the mod: Gradle keeps `src/api` from seeing `main`, and `ApiSourcesTest` keeps it to Minecraft, the JDK and itself.
+- Core, features and hooks may all import the public API (the top-level `api` package in `src/api` and the core folder). The API imports nothing from the mod: Gradle keeps `src/api` from seeing `main`, and `ApiSourcesTest` keeps it to Minecraft, the JDK and itself.
 - `FeatureBoundaryScanTest` checks every import against these rules, with no exceptions. When an import breaks them, add a method to an `api`, post an event, or move the class.
 - To add a feature, write a `<Name>Feature` class in its package and add it to the list in `BarnyardFeatures`. It registers everything the feature brings: items and blocks, its fields in the animal record, attachments, event listeners and tick hooks. List its items by id in `BarnyardTab`; a stack that needs more than an id is registered with `registrar.tabEntry`, named in `BarnyardTab` and listed in `TabEntries`, which start-up checks.
 - Give a feature an `api` package only when core or another feature calls into it. Callers get it with `FeaturesRepository.get(<Name>Api.class)`.
@@ -37,7 +40,8 @@ The common code is split into Hearth Lib, core, features and hooks.
 
 | Command | What it runs |
 | --- | --- |
-| `gradlew :26.3:test`, `gradlew :1.21.1:test`, `gradlew :1.20.1:test` | Unit tests for the pure rules |
+| `gradlew :core:test` | Unit tests for the plain-Java core, built for Java 8 |
+| `gradlew :26.3:test`, `gradlew :1.21.1:test`, `gradlew :1.20.1:test` | Unit tests that need Minecraft, and the source scans |
 | `gradlew :fabric:26.3:runGametest` | Game tests on Fabric |
 | `gradlew :neoforge:26.3:runGameTestServer`, `gradlew :neoforge:1.21.1:runGameTestServer` | Game tests on NeoForge |
 | `gradlew :forge:1.20.1:runGameTestServer` | Game tests on Forge |
