@@ -26,16 +26,20 @@ class ApiSourcesTest {
             "net.modcrafters.minecraft.barnyardromance.api."
     );
 
+    // The API's Minecraft-free types (Sex and the like) are in core, which every version, 1.12.2 too, shares.
     @Test
-    void apiFolderExists() {
-        Path sex = SourceScan.repoRoot().resolve("src/api/java/net/modcrafters/minecraft/barnyardromance/api/Sex.java");
-        assertTrue(Files.exists(sex), () -> "no public API at " + sex);
+    void apiFoldersExist() {
+        Path api = SourceScan.repoRoot()
+                .resolve("src/api/java/net/modcrafters/minecraft/barnyardromance/api/BarnyardApi.java");
+        assertTrue(Files.exists(api), () -> "no public API at " + api);
+        Path sex = SourceScan.coreApi(SourceScan.repoRoot()).resolve("Sex.java");
+        assertTrue(Files.exists(sex), () -> "no public API in core at " + sex);
     }
 
     @Test
     void apiImportsOnlyMinecraftAndItself() {
         Path root = SourceScan.repoRoot();
-        List<Path> dirs = new ArrayList<>(List.of(root.resolve("src/api/java")));
+        List<Path> dirs = new ArrayList<>(List.of(root.resolve("src/api/java"), SourceScan.coreApi(root)));
         dirs.addAll(versionApiSources(root));
         List<String> broken = brokenImports(dirs, ALLOWED);
         assertTrue(broken.isEmpty(), () -> "the public API may only import Minecraft, the JDK and itself:\n" + String.join("\n", broken));
@@ -77,7 +81,8 @@ class ApiSourcesTest {
     @Test
     void everyPublicApiTypeHasJavadoc() {
         Path root = SourceScan.repoRoot();
-        List<Path> dirs = new ArrayList<>(List.of(root.resolve("src/api/java"), root.resolve("neoforge/src/api/java"), root.resolve("fabric/src/api/java")));
+        List<Path> dirs = new ArrayList<>(List.of(root.resolve("src/api/java"), SourceScan.coreApi(root),
+                root.resolve("neoforge/src/api/java"), root.resolve("fabric/src/api/java")));
         dirs.addAll(versionApiSources(root));
         List<String> bare = new ArrayList<>();
         for (Path dir : dirs) {

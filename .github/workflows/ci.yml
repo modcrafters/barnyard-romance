@@ -46,6 +46,10 @@ jobs:
           ./gradlew "Reset active project"
           git diff --exit-code
 
+      # Core (core/) is the same for every version, so its Java 8 build and its unit tests run once, here.
+      - name: Core, built for Java 8, and its unit tests
+        run: ./gradlew :core:build
+
       - name: Unit tests, jars and server game tests
         run: ./gradlew :26.3:test :fabric:26.3:build :neoforge:26.3:build :neoforge:26.3:runGameTestServer :fabric:26.3:runGametest
 

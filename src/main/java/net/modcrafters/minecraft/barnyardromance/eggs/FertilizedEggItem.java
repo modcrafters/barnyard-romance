@@ -6,7 +6,7 @@ import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
 import net.modcrafters.minecraft.hearthlib.data.ItemData;
-import net.modcrafters.minecraft.barnyardromance.core.text.Names;
+import net.modcrafters.minecraft.barnyardromance.core.text.EntityNames;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
 import net.minecraft.ChatFormatting;
@@ -63,9 +63,9 @@ public class FertilizedEggItem extends EggItem {
         }
         List<Text> lines = new ArrayList<>();
         String speciesId = data != null ? data.species() : wild.species();
-        Text species = Names.entity(speciesId);
+        Text species = EntityNames.entity(speciesId);
         if (!species.isEmpty()) {
-            lines.add(Names.sharedNameMod(speciesId)
+            lines.add(EntityNames.sharedNameMod(speciesId)
                     .map(mod -> Text.of("item.barnyard_romance.fertilized_egg.species_from", species, mod))
                     .orElse(Text.of("item.barnyard_romance.fertilized_egg.species", species)));
         }

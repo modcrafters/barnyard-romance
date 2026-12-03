@@ -1,6 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.core;
 
 import net.minecraft.world.item.ItemStack;
+import net.modcrafters.minecraft.barnyardromance.core.config.FeatureSpecies;
 import net.modcrafters.minecraft.barnyardromance.core.config.MilkEntry;
 import net.modcrafters.minecraft.barnyardromance.core.config.MilkResult;
 import net.modcrafters.minecraft.barnyardromance.core.config.SpeciesDefaults;
@@ -23,7 +24,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 // What a list of features registered, kept in their order. FeaturesRepository builds the game's one; tests build their own.
-public final class FeatureSet {
+public final class FeatureSet implements FeatureSpecies.Source {
     private final Map<Class<?>, Object> apis = new LinkedHashMap<>();
     private final Map<Class<?>, String> providers = new LinkedHashMap<>();
     private final Map<String, AnimalSlice<?>> slices = new LinkedHashMap<>();
@@ -97,6 +98,7 @@ public final class FeatureSet {
         return orderedHooks.get(phase);
     }
 
+    @Override
     public boolean trackedByDefault(String speciesId) {
         return trackedByDefault.contains(speciesId);
     }
@@ -105,18 +107,22 @@ public final class FeatureSet {
         return Optional.ofNullable(milkResults.get(speciesId));
     }
 
+    @Override
     public Optional<SpeciesDefaults> speciesDefaults(String speciesId) {
         return Optional.ofNullable(speciesDefaults.get(speciesId));
     }
 
+    @Override
     public List<SpeciesDefaults> allSpeciesDefaults() {
         return List.copyOf(speciesDefaults.values());
     }
 
+    @Override
     public List<MilkEntry> extraMilk(String speciesId) {
         return extraMilk.getOrDefault(speciesId, List.of());
     }
 
+    @Override
     public Map<String, List<MilkEntry>> allExtraMilk() {
         return Collections.unmodifiableMap(extraMilk);
     }

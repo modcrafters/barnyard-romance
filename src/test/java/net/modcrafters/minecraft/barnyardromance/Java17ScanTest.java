@@ -16,7 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 // The sources every version shares must build on Java 17, for Minecraft 1.20.1: the Java 21 list, clamp and
 // StringBuilder methods go through Jdk, mod components through ItemData, and a switch matches a type with if and
 // instanceof. The per-version copies under versions/ compile on their own Java and aren't scanned, and neither are
-// comments, which hold the other side of a version comment.
+// comments, which hold the other side of a version comment. Core (core/src) isn't scanned either: it compiles for
+// Java 8, so javac itself turns away anything newer.
 class Java17ScanTest {
     private static final List<String> SHARED = List.of("src/main/java", "src/api/java", "src/gametest/java",
             "fabric/src", "neoforge/src", "forge/src");
@@ -36,8 +37,6 @@ class Java17ScanTest {
     // Lines that look like a banned call but build on Java 17, as "<file under the mod's package>: <the line>". An
     // entry that no longer matches a line fails, so this only shrinks.
     private static final Map<String, String> ALLOWED = Map.of(
-            "api/SizeClass: t = Math.clamp(t, 0.0, 1.0);",
-            "the API jar can't use Jdk; this line sits beside a version comment holding the Java 17 form",
             "compat/friendsandfoes/MoobloomSwap: for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {",
             "ASM's InsnList, not a java.util.List"
     );

@@ -12,6 +12,7 @@ import net.modcrafters.minecraft.barnyardromance.core.compat.VersionCompat;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.config.MilkEntry;
+import net.modcrafters.minecraft.barnyardromance.core.config.MilkItems;
 import net.modcrafters.minecraft.barnyardromance.core.config.MilkResult;
 import net.modcrafters.minecraft.barnyardromance.core.config.MilkSettings;
 import net.modcrafters.minecraft.barnyardromance.core.config.Tuning;
@@ -94,7 +95,7 @@ public final class MilkActions {
         String heldId = itemId(held);
         List<Predicate<MilkEntry>> names = new ArrayList<>(3);
         names.add(entry -> entry.bucket().equals(heldId));
-        names.add(entry -> entry.namesTagOf(held));
+        names.add(entry -> MilkItems.namesTagOf(entry, held));
         if (FeaturesRepository.get(PailApi.class).isPail(held)) {
             names.add(entry -> entry.bucket().equals(BUCKET));
         }
@@ -140,7 +141,7 @@ public final class MilkActions {
 
     // A pail milks wherever the empty bucket does, so it is a milking item whenever the bucket is.
     private static boolean isMilkingItem(BarnyardConfig config, ItemStack held) {
-        return config.isMilkingItem(held) || FeaturesRepository.get(PailApi.class).isPail(held) && config.milkingItems().contains(BUCKET);
+        return MilkItems.isMilkingItem(config, held) || FeaturesRepository.get(PailApi.class).isPail(held) && config.milkingItems().contains(BUCKET);
     }
 
     // Whether a bowl held out to this animal gives stew: the species' stew setting (built in: the mooshroom).

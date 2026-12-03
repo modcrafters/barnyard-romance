@@ -13,6 +13,7 @@ import io.netty.buffer.ByteBuf;
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
 import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
+import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettingsCodecs;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -51,7 +52,7 @@ public final class AnimalTraitCodecs {
             Codec.LONG.optionalFieldOf("bornTick", -1L).forGetter(AnimalTraits::bornTick),
             LINEAGE_MAP_CODEC.forGetter(AnimalTraits::lineage),
             // Left out when the record has no range, as one saved before ranges were kept.
-            SizeSettings.CODEC.optionalFieldOf("sizeRange").forGetter(AnimalTraits::sizeRange)
+            SizeSettingsCodecs.CODEC.optionalFieldOf("sizeRange").forGetter(AnimalTraits::sizeRange)
     ).apply(instance, (sex, scale, growthTicks, weight, bornTick, lineage, sizeRange) ->
             new AnimalTraits(sex, scale, growthTicks, weight, bornTick, lineage, sizeRange.orElse(null), Map.of())));
     private static final StreamCodec<ByteBuf, Sex> SEX_STREAM_CODEC = ByteBufCodecs.STRING_UTF8.map(Sex::valueOf, Sex::name);
@@ -71,7 +72,7 @@ public final class AnimalTraitCodecs {
             (sex, scale, growthTicks, weight, bornTick, lineage) -> new AnimalTraits(sex, scale, growthTicks, weight, bornTick, lineage, null, Map.of())
     );
     // Written by hand after CORE_STREAM_CODEC: a composite takes six fields at most on 1.21.1.
-    private static final StreamCodec<ByteBuf, Optional<SizeSettings>> SIZE_RANGE_STREAM_CODEC = ByteBufCodecs.optional(SizeSettings.STREAM_CODEC);
+    private static final StreamCodec<ByteBuf, Optional<SizeSettings>> SIZE_RANGE_STREAM_CODEC = ByteBufCodecs.optional(SizeSettingsCodecs.STREAM_CODEC);
     // Built once, on first use: every feature must have registered its slice by then.
     private static final Supplier<MapCodec<AnimalTraits>> BUILT_MAP_CODEC = Suppliers.memoize(
             () -> mapCodecOf(FeaturesRepository.features().slices()));
