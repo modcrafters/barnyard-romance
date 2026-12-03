@@ -36,8 +36,6 @@ sourceSets {
         runtimeClasspath += api.output + core.output
     }
     test {
-        // Core's test helpers (core/src/testFixtures), which core's own tests use too.
-        java.srcDir rootProject.file('core/src/testFixtures/java')
         compileClasspath += api.output + core.output
         runtimeClasspath += api.output + core.output
     }
@@ -45,6 +43,12 @@ sourceSets {
         compileClasspath += main.output + api.output + core.output
         runtimeClasspath += main.output + api.output + core.output
     }
+}
+
+// Core's test helpers (core/src/testFixtures), which core's own tests use too, for the unit tests. Only the common
+// projects have unit tests: a loader's test task given these would find sources and no tests, and fail.
+if (loaderName == 'common') {
+    sourceSets.test.java.srcDir rootProject.file('core/src/testFixtures/java')
 }
 
 dependencies {
