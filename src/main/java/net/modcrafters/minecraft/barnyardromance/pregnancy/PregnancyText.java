@@ -1,9 +1,9 @@
 package net.modcrafters.minecraft.barnyardromance.pregnancy;
 
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.Pregnancy;
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
-import net.modcrafters.minecraft.barnyardromance.core.text.Text;
+import net.modcrafters.minecraft.hearthlib.text.Text;
 
 public final class PregnancyText {
     private PregnancyText() {

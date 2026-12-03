@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.forge.client;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.core.RegistryAccess;
@@ -21,9 +22,8 @@ import net.modcrafters.minecraft.barnyardromance.client.NestingBoxScreen;
 import net.modcrafters.minecraft.barnyardromance.client.OldHeartParticle;
 import net.modcrafters.minecraft.barnyardromance.client.PailScreen;
 import net.modcrafters.minecraft.barnyardromance.client.PregnancyHeartParticle;
-import net.modcrafters.minecraft.barnyardromance.compat.legacy.LegacyGui;
+import net.modcrafters.minecraft.hearthlib.legacy.LegacyGui;
 import net.modcrafters.minecraft.barnyardromance.core.config.ClientConfig;
-import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardParticles;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggsBlocks;
 import net.modcrafters.minecraft.barnyardromance.feed.FeedBlocks;
@@ -44,7 +44,7 @@ public final class BarnyardRomanceForgeClient {
     }
 
     public static void register(IEventBus modBus) {
-        ClientConfig.load(Services.PLATFORM.configDirectory().resolve("barnyard_romance-client.json"));
+        ClientConfig.load(HearthServices.PLATFORM.configDirectory().resolve("barnyard_romance-client.json"));
         modBus.addListener(BarnyardRomanceForgeClient::registerReloadListeners);
         modBus.addListener(BarnyardRomanceForgeClient::registerOverlays);
         modBus.addListener(BarnyardRomanceForgeClient::registerParticles);

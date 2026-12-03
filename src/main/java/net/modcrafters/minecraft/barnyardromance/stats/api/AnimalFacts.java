@@ -4,7 +4,7 @@ import net.modcrafters.minecraft.barnyardromance.api.AgeStage;
 import net.modcrafters.minecraft.barnyardromance.eggs.api.EggOutlook;
 import net.modcrafters.minecraft.barnyardromance.herd.api.Familiar;
 import net.modcrafters.minecraft.barnyardromance.shear.api.ShearState;
-import net.modcrafters.minecraft.barnyardromance.core.text.Text;
+import net.modcrafters.minecraft.hearthlib.text.Text;
 import org.jspecify.annotations.Nullable;
 
 // Everything the stat sheet can say about one animal. Start from builder(), which leaves every value "not shown".

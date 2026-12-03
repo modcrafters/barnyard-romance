@@ -1,8 +1,10 @@
 package net.modcrafters.minecraft.barnyardromance.core;
 
 import net.minecraft.world.item.ItemStack;
+import net.modcrafters.minecraft.barnyardromance.core.config.MilkEntry;
 import net.modcrafters.minecraft.barnyardromance.core.config.MilkResult;
-import net.modcrafters.minecraft.barnyardromance.core.data.AttachmentKey;
+import net.modcrafters.minecraft.barnyardromance.core.config.SpeciesDefaults;
+import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.event.AnimalEvent;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardRegistrations;
 import net.modcrafters.minecraft.barnyardromance.core.registry.TabEntries;
@@ -36,6 +38,9 @@ public final class FeatureSet {
     private final Map<String, Supplier<List<ItemStack>>> tabEntries = new LinkedHashMap<>();
     private final Set<String> trackedByDefault = new HashSet<>();
     private final Map<String, MilkResult> milkResults = new LinkedHashMap<>();
+    private final Map<String, SpeciesDefaults> speciesDefaults = new LinkedHashMap<>();
+    private final Map<String, String> speciesDefaultsFrom = new LinkedHashMap<>();
+    private final Map<String, List<MilkEntry>> extraMilk = new LinkedHashMap<>();
 
     private FeatureSet() {
         AnimalTraitCodecs.coreFields().forEach(field -> sliceFields.put(field, "the core record"));
@@ -98,6 +103,22 @@ public final class FeatureSet {
 
     public Optional<MilkResult> milkResult(String speciesId) {
         return Optional.ofNullable(milkResults.get(speciesId));
+    }
+
+    public Optional<SpeciesDefaults> speciesDefaults(String speciesId) {
+        return Optional.ofNullable(speciesDefaults.get(speciesId));
+    }
+
+    public List<SpeciesDefaults> allSpeciesDefaults() {
+        return List.copyOf(speciesDefaults.values());
+    }
+
+    public List<MilkEntry> extraMilk(String speciesId) {
+        return extraMilk.getOrDefault(speciesId, List.of());
+    }
+
+    public Map<String, List<MilkEntry>> allExtraMilk() {
+        return Collections.unmodifiableMap(extraMilk);
     }
 
     private final class Registrar implements FeatureRegistrar {
@@ -184,6 +205,27 @@ public final class FeatureSet {
             if (milkResults.putIfAbsent(speciesId, result) != null) {
                 throw new IllegalStateException("Two features give " + speciesId + " a milk result; the second is from " + feature);
             }
+        }
+
+        @Override
+        public void species(SpeciesDefaults... defaults) {
+            open();
+            for (SpeciesDefaults species : defaults) {
+                String earlier = speciesDefaultsFrom.putIfAbsent(species.speciesId(), feature);
+                if (earlier != null) {
+                    throw new IllegalStateException("Two features give " + species.speciesId() + " its defaults: " + earlier
+                            + " and " + feature);
+                }
+                speciesDefaults.put(species.speciesId(), species);
+            }
+        }
+
+        @Override
+        public void extraMilk(String speciesId, MilkEntry... entries) {
+            open();
+            List<MilkEntry> all = new ArrayList<>(extraMilk.getOrDefault(speciesId, List.of()));
+            all.addAll(List.of(entries));
+            extraMilk.put(speciesId, List.copyOf(all));
         }
 
         private void open() {

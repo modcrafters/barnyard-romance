@@ -1,7 +1,8 @@
 package net.modcrafters.minecraft.barnyardromance;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
-import net.modcrafters.minecraft.barnyardromance.core.ServerScoped;
+import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.config.ExcludedTag;
 import net.modcrafters.minecraft.barnyardromance.core.config.IncludedTag;
@@ -16,7 +17,6 @@ import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 *///?}
-import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 
 public final class BarnyardRomance {
     private BarnyardRomance() {
@@ -45,13 +45,13 @@ public final class BarnyardRomance {
 
     public static void init() {
         BarnyardFeatures.ensureInstalled();
-        BarnyardConfig.load(Services.PLATFORM.configDirectory().resolve("barnyard_romance.json"));
+        BarnyardConfig.load(HearthServices.PLATFORM.configDirectory().resolve("barnyard_romance.json"));
         ExcludedTag.install();
         IncludedTag.install();
         Constants.LOG.info(
                 "Barnyard Romance common init on {} ({})",
-                Services.PLATFORM.getPlatformName(),
-                Services.PLATFORM.getEnvironmentName()
+                HearthServices.PLATFORM.getPlatformName(),
+                HearthServices.PLATFORM.getEnvironmentName()
         );
     }
 }

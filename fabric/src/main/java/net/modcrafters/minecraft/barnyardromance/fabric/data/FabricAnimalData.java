@@ -2,7 +2,7 @@ package net.modcrafters.minecraft.barnyardromance.fabric.data;
 
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
-import net.modcrafters.minecraft.barnyardromance.core.data.AttachmentKey;
+import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.data.CoreAttachments;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;

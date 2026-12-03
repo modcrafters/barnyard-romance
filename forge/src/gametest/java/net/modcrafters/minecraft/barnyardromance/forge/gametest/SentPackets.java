@@ -4,7 +4,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.BundlePacket;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerPlayer;
-import net.modcrafters.minecraft.barnyardromance.compat.legacy.CustomPacketPayload;
+import net.modcrafters.minecraft.hearthlib.legacy.CustomPacketPayload;
 import net.modcrafters.minecraft.barnyardromance.forge.platform.ForgeNetworkService;
 
 import java.util.ArrayList;

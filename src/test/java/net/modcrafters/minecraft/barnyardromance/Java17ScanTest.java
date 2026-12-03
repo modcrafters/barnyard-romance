@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class Java17ScanTest {
     private static final List<String> SHARED = List.of("src/main/java", "src/api/java", "src/gametest/java",
             "fabric/src", "neoforge/src", "forge/src");
-    private static final String JDK = "core/compat/Jdk";
+    private static final String JDK = "hearthlib:util/Jdk";
     private static final String REVERSED = "List.reversed, use Jdk.reversed";
     private static final Map<String, Pattern> BANNED = Map.of(
             "Math.clamp, use Jdk.clamp", Pattern.compile("\\bMath\\.clamp\\("),
@@ -38,7 +38,7 @@ class Java17ScanTest {
     private static final Map<String, String> ALLOWED = Map.of(
             "api/SizeClass: t = Math.clamp(t, 0.0, 1.0);",
             "the API jar can't use Jdk; this line sits beside a version comment holding the Java 17 form",
-            "core/compat/MoobloomSwap: for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {",
+            "compat/friendsandfoes/MoobloomSwap: for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {",
             "ASM's InsnList, not a java.util.List"
     );
 

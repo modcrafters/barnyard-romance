@@ -2,11 +2,7 @@ package net.modcrafters.minecraft.barnyardromance;
 
 import net.modcrafters.minecraft.barnyardromance.advancement.AdvancementFeature;
 import net.modcrafters.minecraft.barnyardromance.breeding.BreedingFeature;
-import net.modcrafters.minecraft.barnyardromance.compat.autumnity.AutumnityFeature;
-import net.modcrafters.minecraft.barnyardromance.compat.environmental.EnvironmentalFeature;
-import net.modcrafters.minecraft.barnyardromance.compat.friendsandfoes.FriendsAndFoesFeature;
-import net.modcrafters.minecraft.barnyardromance.compat.meadow.MeadowFeature;
-import net.modcrafters.minecraft.barnyardromance.compat.untitledduckmod.UntitledDuckModFeature;
+import net.modcrafters.minecraft.barnyardromance.compat.AnimalMods;
 import net.modcrafters.minecraft.barnyardromance.core.Feature;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
 import net.modcrafters.minecraft.barnyardromance.drops.DropsFeature;
@@ -18,12 +14,12 @@ import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityFeature;
 import net.modcrafters.minecraft.barnyardromance.food.FoodFeature;
 import net.modcrafters.minecraft.barnyardromance.milk.MilkFeature;
 import net.modcrafters.minecraft.barnyardromance.pail.PailFeature;
-import net.modcrafters.minecraft.barnyardromance.naturalist.NaturalistFeature;
 import net.modcrafters.minecraft.barnyardromance.rivalry.RivalryFeature;
 import net.modcrafters.minecraft.barnyardromance.shear.ShearFeature;
 import net.modcrafters.minecraft.barnyardromance.stats.StatsFeature;
 import net.modcrafters.minecraft.barnyardromance.vigour.VigourFeature;
 
+import java.util.ArrayList;
 import java.util.List;
 
 // Every feature, in the order they register: listeners, content and attachments run and register in this order.
@@ -32,10 +28,10 @@ public final class BarnyardFeatures {
     private BarnyardFeatures() {
     }
 
-    // Familiarity, breeding, pregnancy, eggs, feed, food, milk, shear, vigour, rivalry, drops, herd, stats, advancement,
-    // naturalist, Untitled Duck Mod, Friends&Foes, Meadow, Autumnity, Environmental.
+    // Familiarity, breeding, pregnancy, eggs, feed, food, milk, pail, shear, vigour, rivalry, drops, herd, stats,
+    // advancement, then every supported animal mod (AnimalMods).
     public static List<Feature> all() {
-        return List.of(
+        List<Feature> all = new ArrayList<>(List.of(
                 new FamiliarityFeature(),
                 new BreedingFeature(),
                 new PregnancyFeature(),
@@ -51,14 +47,10 @@ public final class BarnyardFeatures {
                 // Before advancement, so a birth reaches the herd book before advancements grant on it.
                 new HerdFeature(),
                 new StatsFeature(),
-                new AdvancementFeature(),
-                new NaturalistFeature(),
-                new UntitledDuckModFeature(),
-                new FriendsAndFoesFeature(),
-                new MeadowFeature(),
-                new AutumnityFeature(),
-                new EnvironmentalFeature()
-        );
+                new AdvancementFeature()
+        ));
+        all.addAll(AnimalMods.all());
+        return List.copyOf(all);
     }
 
     // BarnyardRomance.init() calls this first; unit and game tests that need features call it too.

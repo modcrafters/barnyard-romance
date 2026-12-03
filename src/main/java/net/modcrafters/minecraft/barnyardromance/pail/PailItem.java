@@ -13,8 +13,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
-import net.modcrafters.minecraft.barnyardromance.core.data.ItemData;
+import net.modcrafters.minecraft.hearthlib.util.Jdk;
+import net.modcrafters.minecraft.hearthlib.data.ItemData;
 //? if >=1.21.5 {
 import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;

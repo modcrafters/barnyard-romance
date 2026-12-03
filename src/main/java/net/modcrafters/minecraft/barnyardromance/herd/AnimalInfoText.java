@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.herd;
 
+import net.modcrafters.minecraft.barnyardromance.core.text.Names;
 import net.modcrafters.minecraft.barnyardromance.api.AgeStage;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeClasses;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
@@ -9,7 +10,7 @@ import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
-import net.modcrafters.minecraft.barnyardromance.core.text.Text;
+import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
 
 import java.util.ArrayList;
@@ -70,12 +71,12 @@ public final class AnimalInfoText {
             parts.add(label(value, size));
             parts.add(Text.of("gui.barnyard_romance.info.scale", formatScale(value.scale()), attribute));
             parts.add(life(stage));
-            parts.add(Text.of("gui.barnyard_romance.info.familiar", Text.percent(FeaturesRepository.get(FamiliarityApi.class).familiarity(value))));
+            parts.add(Text.of("gui.barnyard_romance.info.familiar", Names.percent(FeaturesRepository.get(FamiliarityApi.class).familiarity(value))));
             parts.add(Text.of("gui.barnyard_romance.info.growth", Growth.clock(value.growthTicks())));
-            parts.add(Text.of("gui.barnyard_romance.info.weight", Text.percent(value.weight())));
+            parts.add(Text.of("gui.barnyard_romance.info.weight", Names.percent(value.weight())));
             if (value.sex() == Sex.FEMALE) {
                 double fertility = FeaturesRepository.get(PregnancyApi.class).fertility(value, BarnyardConfig.current().ageFor(speciesId), now);
-                parts.add(Text.of("gui.barnyard_romance.info.fertility", Text.percent(fertility)));
+                parts.add(Text.of("gui.barnyard_romance.info.fertility", Names.percent(fertility)));
             }
             if (!milkText.isEmpty()) {
                 parts.add(Text.of("gui.barnyard_romance.info.milk", milkText));

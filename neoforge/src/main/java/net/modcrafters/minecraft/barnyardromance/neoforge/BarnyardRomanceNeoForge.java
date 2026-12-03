@@ -17,7 +17,7 @@ import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardTab;
 import net.modcrafters.minecraft.barnyardromance.feed.FeedBlocks;
 import net.modcrafters.minecraft.barnyardromance.neoforge.client.BarnyardRomanceNeoForgeClient;
 import net.modcrafters.minecraft.barnyardromance.neoforge.data.NeoForgeAnimalData;
-import net.modcrafters.minecraft.barnyardromance.neoforge.platform.NeoForgePlatformHelper;
+import net.modcrafters.minecraft.barnyardromance.neoforge.platform.NeoForgeBarnyardPlatform;
 import net.minecraft.resources.Identifier;
 import java.util.function.Supplier;
 import net.minecraft.resources.ResourceKey;
@@ -75,7 +75,7 @@ public class BarnyardRomanceNeoForge {
         ConfigEnabledCondition.register(modBus);
         // Cow milk in pails is NeoForge's own milk fluid, which is off unless a mod asks for it.
         NeoForgeMod.enableMilkFluid();
-        NeoForgePlatformHelper.FLUID_TYPES.register(modBus);
+        NeoForgeBarnyardPlatform.FLUID_TYPES.register(modBus);
         modBus.addListener(BarnyardRomanceNeoForge::registerContent);
         modBus.addListener(BarnyardRomanceNeoForge::addToCreativeTabs);
         modBus.addListener(BarnyardRomanceNeoForge::registerPayloads);

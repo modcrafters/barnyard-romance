@@ -1,9 +1,9 @@
 package net.modcrafters.minecraft.barnyardromance.gametest;
 
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
-import net.modcrafters.minecraft.barnyardromance.core.data.ItemData;
+import net.modcrafters.minecraft.hearthlib.util.Jdk;
+import net.modcrafters.minecraft.hearthlib.data.ItemData;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Refusable;
-import net.modcrafters.minecraft.barnyardromance.core.age.GameDay;
+import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityActions;
 import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;

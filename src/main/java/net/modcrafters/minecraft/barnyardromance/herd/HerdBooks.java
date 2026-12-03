@@ -1,7 +1,8 @@
 package net.modcrafters.minecraft.barnyardromance.herd;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
-import net.modcrafters.minecraft.barnyardromance.core.data.ItemData;
+import net.modcrafters.minecraft.hearthlib.data.ItemData;
 import net.modcrafters.minecraft.barnyardromance.rivalry.api.RivalryApi;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
@@ -211,7 +212,7 @@ public final class HerdBooks {
         UUID id = ItemData.get(book, HerdComponents.HERD_BOOK);
         MinecraftServer server = player.level().getServer();
         List<HerdEntry> entries = id == null ? List.of() : entries(server, id, player.level().getGameTime());
-        Services.NETWORK.sendToPlayer(player, new HerdBookPayloads.ShowBook(Optional.ofNullable(id), entries, open, focus, menus(server, entries)));
+        HearthServices.NETWORK.sendToPlayer(player, new HerdBookPayloads.ShowBook(Optional.ofNullable(id), entries, open, focus, menus(server, entries)));
     }
 
     // What each living species in the book eats, for its "not fed" tooltips.

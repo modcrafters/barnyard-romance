@@ -23,28 +23,32 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 // move, not an allowance here.
 class FeatureBoundaryScanTest {
     private static final Set<String> FEATURES = Set.of("familiarity", "breeding", "pregnancy", "eggs", "feed", "food",
-            "milk", "pail", "shear", "vigour", "rivalry", "drops", "herd", "stats", "advancement", "naturalist");
+            "milk", "pail", "shear", "vigour", "rivalry", "drops", "herd", "stats", "advancement");
     private static final Set<String> HOOK_PACKAGES = Set.of("mixin", "mixin/client", "client", "look", "command", "compat/jade",
-            "compat/untitledduckmod", "compat/friendsandfoes", "compat/meadow", "compat/autumnity", "compat/environmental");
-    // The composition root, in the mod's root package, and the flag the Jade plugin sets, which loads without Jade.
-    private static final Set<String> HOOK_CLASSES = Set.of("BarnyardRomance", "BarnyardFeatures", "compat/JadeBridge");
+            "compat/naturalist", "compat/untitledduckmod", "compat/friendsandfoes", "compat/meadow", "compat/autumnity",
+            "compat/environmental", "compat/geckolib", "compat/naturalist/mixin", "compat/untitledduckmod/mixin",
+            "compat/friendsandfoes/mixin", "compat/autumnity/mixin", "compat/environmental/mixin", "compat/geckolib/mixin");
+    // The composition root, in the mod's root package, the flag the Jade plugin sets, which loads without Jade, and the
+    // animal-mod providers' interface and list.
+    private static final Set<String> HOOK_CLASSES = Set.of("BarnyardRomance", "BarnyardFeatures", "compat/JadeBridge",
+            "compat/AnimalModCompat", "compat/AnimalMods");
     // Mixin accessors stay where Mixin needs them but count as core.
     private static final Set<String> CORE_CLASSES_IN_HOOK_PACKAGES = Set.of("mixin/AnimalEating",
             "mixin/AnimalLoveCauseAccessor", "mixin/OcelotAccessor", "mixin/MobGoalsAccessor", "mixin/LlamaAccessor",
             "mixin/EntityRandomAccessor");
-    // 1.20.1's stand-ins for vanilla classes it doesn't have yet (versions/1.20.1/.../compat/legacy) count as core.
-    private static final String LEGACY_PACKAGE = "compat/legacy";
+    // 1.20.1's own helper for calls it makes differently (versions/1.20.1/.../core/legacy) is a file only that version has.
+    private static final String LEGACY_PACKAGE = "core/legacy";
     // Files one version adds rather than overrides, as <version>/<path>; anything else under versions/ needs a main file.
     private static final Set<String> VERSION_ONLY = Set.of(
+            "1.20.1/compat/geckolib/mixin/LeashMixin",
+            "1.20.1/compat/geckolib/mixin/UpsideDownMixin",
+            "1.20.1/compat/naturalist/mixin/OstrichSeatMixin",
             "1.20.1/mixin/AnimalHurtLoveMixin",
             "1.20.1/mixin/CamelSeatMixin",
             "1.20.1/mixin/EntityRandomAccessor",
-            "1.20.1/mixin/NaturalistOstrichSeatMixin",
             "1.20.1/mixin/client/ChickenModelAccessor",
             "1.20.1/mixin/client/EntityRenderDispatcherMixin",
             "1.20.1/mixin/client/EntityRendererNameTagMixin",
-            "1.20.1/mixin/client/GeckoLibLeashMixin",
-            "1.20.1/mixin/client/GeckoLibUpsideDownMixin",
             "1.20.1/mixin/client/InventoryScreenMixin",
             "1.20.1/mixin/client/MobRendererLeashMixin",
             "1.20.1/mixin/client/QuadrupedModelAccessor",
@@ -100,6 +104,9 @@ class FeatureBoundaryScanTest {
                     continue;
                 }
                 String name = version + "/" + SourceScan.modPath(sources, file);
+                if (SourceScan.inLib(SourceScan.modPath(sources, file))) {
+                    continue;
+                }
                 if (name.startsWith("1.20.1/" + LEGACY_PACKAGE + "/")) {
                     continue;
                 }
@@ -154,6 +161,10 @@ class FeatureBoundaryScanTest {
         for (Path sources : dirs) {
             for (Path file : SourceScan.javaFiles(sources)) {
                 String name = SourceScan.modPath(sources, file);
+                // Hearth Lib has its own rule: it imports nothing from the mod (HearthLibBoundaryScanTest).
+                if (SourceScan.inLib(name)) {
+                    continue;
+                }
                 Zone from = zoneOf(name);
                 if (from == null) {
                     unclassified.add(unclassifiedMessage(name));
@@ -170,11 +181,20 @@ class FeatureBoundaryScanTest {
                         unclassified.add(unclassifiedMessage(imported));
                     } else if (!from.mayImport(to)) {
                         violations.put(name + " -> " + imported, from + " may not import " + to);
+                    } else if (reachesIntoAModsCompat(name, imported)) {
+                        violations.put(name + " -> " + imported, "only compat's top level is reachable from outside compat");
                     }
                 }
             }
         }
         return new Scan(violations, unclassified);
+    }
+
+    // Outside compat, a mod's own compat package (compat/<modname>/...) is out of reach: the rest of the mod goes through
+    // compat's top level (AnimalMods, JadeBridge).
+    private static boolean reachesIntoAModsCompat(String from, String imported) {
+        boolean inAModsCompat = imported.startsWith("compat/") && imported.indexOf('/', "compat/".length()) >= 0;
+        return inAModsCompat && !from.startsWith("compat/");
     }
 
     // The imported top-level class as a path, e.g. core/animal/AnimalTraits for core.animal.AnimalTraits.Inner or a

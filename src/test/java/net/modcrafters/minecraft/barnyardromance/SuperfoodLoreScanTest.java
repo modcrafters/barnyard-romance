@@ -22,7 +22,7 @@ class SuperfoodLoreScanTest {
     private static final String PROPERTIES = "core/registry/ItemProperties";
     private static final Pattern CALL = Pattern.compile("ItemProperties\\.superfood\\(");
     private static final Pattern MADE_BY = Pattern.compile("new (\\w+)\\($");
-    private static final String LORE_ITEM = "extends net.modcrafters.minecraft.barnyardromance.compat.legacy.LoreItem";
+    private static final String LORE_ITEM = "extends net.modcrafters.minecraft.hearthlib.legacy.LoreItem";
 
     @Test
     void everySuperfoodShowsItsLoreOn1201() {

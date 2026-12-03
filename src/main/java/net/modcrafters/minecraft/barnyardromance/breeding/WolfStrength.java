@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.breeding;
 
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
 
 // How hard a wolf bites and how much health it has, as multipliers of vanilla's, from where its size sits between

@@ -6,7 +6,7 @@ import net.modcrafters.minecraft.barnyardromance.pregnancy.api.PregnancyCodecs;
 import net.modcrafters.minecraft.barnyardromance.core.AnimalPhase;
 import net.modcrafters.minecraft.barnyardromance.core.Feature;
 import net.modcrafters.minecraft.barnyardromance.core.FeatureRegistrar;
-import net.modcrafters.minecraft.barnyardromance.core.data.AttachmentKey;
+import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 
 public final class PregnancyFeature implements Feature {
     // A mother's pregnancy, from conception to birth.

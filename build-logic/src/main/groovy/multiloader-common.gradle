@@ -120,6 +120,11 @@ jar {
     }
 }
 
+// The mods with compat mixins (compat_mixin_mods in gradle.properties), each with its own config,
+// <mod_id>.compat.<mod>.mixins.json, which the loaders' metadata lists through the two properties below.
+var compatMixinConfigs = (rootProject.findProperty('compat_mixin_mods') ?: '').toString().split(',')
+        .collect { it.trim() }.findAll { !it.isEmpty() }.collect { "${mod_id}.compat.${it}.mixins.json".toString() }
+
 // The game test mod's resources (src/gametest) are expanded the same way.
 tasks.withType(ProcessResources).configureEach {
     var expandProps = [
@@ -145,7 +150,10 @@ tasks.withType(ProcessResources).configureEach {
             // Mixins only some versions have, as quoted names with a trailing comma, from versions/<mc>/gradle.properties.
             'extra_mixins'                 : commonProject.findProperty('extra_mixins') ?: '',
             // The same for client-only mixins.
-            'extra_client_mixins'          : commonProject.findProperty('extra_client_mixins') ?: ''
+            'extra_client_mixins'          : commonProject.findProperty('extra_client_mixins') ?: '',
+            // The compat mixin configs: fabric.mod.json's "mixins" entries after a comma, and neoforge.mods.toml's blocks.
+            'compat_mixins_json'           : compatMixinConfigs.collect { ", \"${it}\"" }.join(''),
+            'compat_mixins_toml'           : compatMixinConfigs.collect { "[[mixins]]\nconfig = \"${it}\"\n" }.join('')
     ]
 
     var jsonExpandProps = expandProps.collectEntries {

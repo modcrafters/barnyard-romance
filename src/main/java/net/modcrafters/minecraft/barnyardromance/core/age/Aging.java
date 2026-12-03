@@ -1,7 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.core.age;
 
 import net.modcrafters.minecraft.barnyardromance.api.AgeStage;
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.barnyardromance.core.config.AgeSettings;
 
 // Age is worked out from the birth tick and the clock, so nothing ticks and the client needs no extra sync.

@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.stats.api;
 
-import net.modcrafters.minecraft.barnyardromance.core.text.Text;
+import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.barnyardromance.milk.api.MilkStatus;
 
 import java.util.List;

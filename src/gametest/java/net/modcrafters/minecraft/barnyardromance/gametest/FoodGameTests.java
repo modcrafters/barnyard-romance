@@ -12,7 +12,7 @@ import net.modcrafters.minecraft.barnyardromance.food.api.Feed;
 import net.modcrafters.minecraft.barnyardromance.food.FoodFile;
 import net.modcrafters.minecraft.barnyardromance.food.FoodJson;
 import net.modcrafters.minecraft.barnyardromance.food.FoodScanRunner;
-import net.modcrafters.minecraft.barnyardromance.core.age.GameDay;
+import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.herd.HerdItems;
 import net.modcrafters.minecraft.barnyardromance.herd.HerdStick;
@@ -476,7 +476,7 @@ public final class FoodGameTests {
             ItemLore lore = new ItemStack(item).get(DataComponents.LORE);
             helper.assertTrue(lore != null && lore.lines().size() == lines, item + " has no tooltip");
             //?} else {
-            /*// No lore component before 1.20.5: the item writes its lines into the tooltip (compat.legacy.LoreItem).
+            /*// No lore component before 1.20.5: the item writes its lines into the tooltip (hearthlib.legacy.LoreItem).
             List<Component> tooltip = new ArrayList<>();
             item.appendHoverText(new ItemStack(item), helper.getLevel(), tooltip, TooltipFlag.NORMAL);
             helper.assertTrue(tooltip.size() >= lines, item + " has no tooltip");

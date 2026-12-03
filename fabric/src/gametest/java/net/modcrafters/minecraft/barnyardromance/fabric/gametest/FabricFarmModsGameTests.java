@@ -16,4 +16,9 @@ public class FabricFarmModsGameTests {
     public void farmModLaddersLoad(GameTestHelper helper) {
         FarmModsGameTests.farmModLaddersLoad(helper);
     }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void compatMixinsApply(GameTestHelper helper) {
+        FarmModsGameTests.compatMixinsApply(helper);
+    }
 }

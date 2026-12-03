@@ -45,7 +45,7 @@ public final class ItemProperties {
                 .component(DataComponents.LORE, new ItemLore(lore));
         //?} else {
         /*// 1.20.1 has no lore component: the properties carry the lines for the item to show (LoreItem).
-        return new net.modcrafters.minecraft.barnyardromance.compat.legacy.LoreProperties(lore)
+        return new net.modcrafters.minecraft.hearthlib.legacy.LoreProperties(lore)
                 .rarity(Rarity.UNCOMMON);
         *///?}
     }

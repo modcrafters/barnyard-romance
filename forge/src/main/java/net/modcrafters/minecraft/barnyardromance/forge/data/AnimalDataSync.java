@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.forge.data;
 
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -7,13 +8,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.modcrafters.minecraft.barnyardromance.compat.legacy.CustomPacketPayload;
-import net.modcrafters.minecraft.barnyardromance.compat.legacy.RegistryFriendlyByteBuf;
-import net.modcrafters.minecraft.barnyardromance.compat.legacy.StreamCodec;
+import net.modcrafters.minecraft.hearthlib.legacy.CustomPacketPayload;
+import net.modcrafters.minecraft.hearthlib.legacy.RegistryFriendlyByteBuf;
+import net.modcrafters.minecraft.hearthlib.legacy.StreamCodec;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.animal.BodyScale;
-import net.modcrafters.minecraft.barnyardromance.core.data.AttachmentKey;
-import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
+import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.forge.platform.ForgeNetworkService;
 import org.jspecify.annotations.Nullable;
 
@@ -59,7 +59,7 @@ public final class AnimalDataSync {
             for (AttachmentKey<?> key : values.keys()) {
                 entries.add(entry(values, key));
             }
-            Services.NETWORK.sendToPlayer(player, new Payload(animal.getId(), entries));
+            HearthServices.NETWORK.sendToPlayer(player, new Payload(animal.getId(), entries));
         }
     }
 

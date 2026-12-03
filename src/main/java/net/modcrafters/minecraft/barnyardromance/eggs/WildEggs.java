@@ -3,7 +3,7 @@ package net.modcrafters.minecraft.barnyardromance.eggs;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.config.Range;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
-import net.modcrafters.minecraft.barnyardromance.core.data.ItemData;
+import net.modcrafters.minecraft.hearthlib.data.ItemData;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.PregnancyApi;
 //? if >=1.20.5 {
 import net.minecraft.core.component.DataComponents;

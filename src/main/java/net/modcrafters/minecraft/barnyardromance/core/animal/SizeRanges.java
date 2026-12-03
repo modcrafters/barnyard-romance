@@ -1,7 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.core.animal;
 
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
-import net.modcrafters.minecraft.barnyardromance.core.compat.Jdk;
+import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
 import org.jspecify.annotations.Nullable;

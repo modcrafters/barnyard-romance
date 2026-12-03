@@ -49,7 +49,7 @@ public final class Litter {
                 AgeableMob proposed = baby;
                 CONCEIVING.set(Boolean.TRUE);
                 try {
-                    baby = Services.PLATFORM.onBabySpawn(mother, father, proposed);
+                    baby = Services.BARNYARD.onBabySpawn(mother, father, proposed);
                 } finally {
                     CONCEIVING.remove();
                 }

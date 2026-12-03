@@ -9,7 +9,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.modcrafters.minecraft.barnyardromance.api.BarnyardEvents;
-import net.modcrafters.minecraft.barnyardromance.core.data.ItemData;
+import net.modcrafters.minecraft.hearthlib.data.ItemData;
 import net.modcrafters.minecraft.barnyardromance.milk.Lactation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;

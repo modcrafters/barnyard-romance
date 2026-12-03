@@ -27,16 +27,16 @@ public final class MilkFluids {
     public static final Identifier STILL_TEXTURE = id("block/milk_still");
     public static final Identifier FLOW_TEXTURE = id("block/milk_flow");
 
-    private static final Optional<Holder<Fluid>> LOADER_COW = Services.PLATFORM.loaderMilk();
+    private static final Optional<Holder<Fluid>> LOADER_COW = Services.BARNYARD.loaderMilk();
     public static final Identifier COW_ID = LOADER_COW.map(cow -> cow.unwrapKey().orElseThrow().identifier()).orElse(id("milk"));
     public static final Identifier GOAT_ID = id("goat_milk");
     public static final Identifier SHEEP_ID = id("sheep_milk");
 
     private static final @Nullable Fluid OWN_COW = LOADER_COW.isPresent()
             ? null
-            : Services.PLATFORM.milkFluid(COW_ID.getPath(), () -> Items.MILK_BUCKET, COW_COLOUR);
-    private static final Fluid OWN_GOAT = Services.PLATFORM.milkFluid(GOAT_ID.getPath(), () -> bucket("goat_milk_bucket"), GOAT_COLOUR);
-    private static final Fluid OWN_SHEEP = Services.PLATFORM.milkFluid(SHEEP_ID.getPath(), () -> bucket("sheep_milk_bucket"), SHEEP_COLOUR);
+            : Services.BARNYARD.milkFluid(COW_ID.getPath(), () -> Items.MILK_BUCKET, COW_COLOUR);
+    private static final Fluid OWN_GOAT = Services.BARNYARD.milkFluid(GOAT_ID.getPath(), () -> bucket("goat_milk_bucket"), GOAT_COLOUR);
+    private static final Fluid OWN_SHEEP = Services.BARNYARD.milkFluid(SHEEP_ID.getPath(), () -> bucket("sheep_milk_bucket"), SHEEP_COLOUR);
 
     public static final Holder<Fluid> COW = OWN_COW == null ? LOADER_COW.orElseThrow() : OWN_COW.builtInRegistryHolder();
     public static final Holder<Fluid> GOAT = OWN_GOAT.builtInRegistryHolder();

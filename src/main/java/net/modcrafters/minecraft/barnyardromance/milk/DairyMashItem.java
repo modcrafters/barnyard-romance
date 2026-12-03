@@ -1,7 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.milk;
 
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
-import net.modcrafters.minecraft.barnyardromance.core.text.TextComponents;
+import net.modcrafters.minecraft.hearthlib.text.TextComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 //? if >=1.20.5 {
 public class DairyMashItem extends Item {
 //?} else
-//public class DairyMashItem extends net.modcrafters.minecraft.barnyardromance.compat.legacy.LoreItem {
+//public class DairyMashItem extends net.modcrafters.minecraft.hearthlib.legacy.LoreItem {
     public DairyMashItem(Properties properties) {
         super(properties);
     }

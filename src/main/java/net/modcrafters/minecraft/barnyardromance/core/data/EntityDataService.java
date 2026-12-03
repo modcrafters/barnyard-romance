@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.core.data;
 
+import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.minecraft.world.entity.animal.Animal;
 

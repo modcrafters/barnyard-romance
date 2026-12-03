@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.core.text;
 
+import net.modcrafters.minecraft.hearthlib.text.Text;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;

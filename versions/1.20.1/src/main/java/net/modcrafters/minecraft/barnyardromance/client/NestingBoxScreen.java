@@ -5,7 +5,7 @@ import net.modcrafters.minecraft.barnyardromance.eggs.WildEggs;
 import net.modcrafters.minecraft.barnyardromance.eggs.NestingBoxBlockEntity;
 import net.modcrafters.minecraft.barnyardromance.eggs.NestingBoxLayout;
 import net.modcrafters.minecraft.barnyardromance.eggs.NestingBoxMenu;
-import net.modcrafters.minecraft.barnyardromance.compat.legacy.LegacyGui;
+import net.modcrafters.minecraft.hearthlib.legacy.LegacyGui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;

@@ -1,7 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.pail;
 
 import net.minecraft.world.item.ItemStack;
-import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
+import net.modcrafters.minecraft.hearthlib.platform.HearthServices;
 
 import java.util.Optional;
 
@@ -11,7 +11,7 @@ import java.util.Optional;
 // Both sides keep their own rules, through their loader adapters: a bucket moves only a whole 1000, and a pail takes
 // only the fluids in barnyard_romance:pail_fluids, one at a time, up to its room.
 public interface PailPouring {
-    PailPouring INSTANCE = Services.load(PailPouring.class);
+    PailPouring INSTANCE = HearthServices.load(PailPouring.class);
 
     // The pour between one container and the pail, worked out on copies: neither argument changes. Empty when nothing
     // would move.
