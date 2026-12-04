@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.breeding;
 
+import net.modcrafters.minecraft.barnyardromance.eggs.EggLaying;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
@@ -48,6 +49,7 @@ public final class TraitEvents {
             }
             FamiliarityCare.serverTick(animal);
             PregnancyEvents.serverTick(animal);
+            EggLaying.serverTick(animal);
             AgeController.serverTick(animal, animal.world);
         }
         BodySize.keep(animal, data.appliedScale());

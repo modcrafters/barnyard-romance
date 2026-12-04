@@ -1,5 +1,11 @@
 package net.modcrafters.minecraft.barnyardromance;
 
+import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
+import net.minecraftforge.fml.common.network.NetworkRegistry;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggEvents;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggSlices;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggsContent;
+import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
@@ -25,6 +31,8 @@ public final class BarnyardRomanceForge {
     @SidedProxy(clientSide = "net.modcrafters.minecraft.barnyardromance.client.ClientProxy",
             serverSide = "net.modcrafters.minecraft.barnyardromance.CommonProxy")
     public static CommonProxy proxy;
+    @Mod.Instance(Constants.MOD_ID)
+    public static BarnyardRomanceForge instance;
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
@@ -36,13 +44,23 @@ public final class BarnyardRomanceForge {
         Channel.register();
         FamiliaritySlices.register();
         PregnancySlices.register();
+        EggSlices.register();
         AnimalDataCapability.register();
         MinecraftForge.EVENT_BUS.register(AnimalDataCapability.class);
         MinecraftForge.EVENT_BUS.register(TraitEvents.class);
         MinecraftForge.EVENT_BUS.register(FamiliarityEvents.class);
         MinecraftForge.EVENT_BUS.register(PregnancyEvents.class);
+        MinecraftForge.EVENT_BUS.register(EggsContent.class);
+        MinecraftForge.EVENT_BUS.register(EggEvents.class);
+        NetworkRegistry.INSTANCE.registerGuiHandler(this, new GuiHandler());
         proxy.preInit(configDir);
         Constants.LOG.info("Barnyard Romance common init on {} ({})", "Forge", environmentName());
+    }
+
+    // What the mod keeps about a world's animals in memory goes with the server.
+    @Mod.EventHandler
+    public void serverStopped(FMLServerStoppedEvent event) {
+        ServerScoped.clearAll();
     }
 
     private static String environmentName() {

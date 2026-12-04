@@ -1,5 +1,16 @@
 package net.modcrafters.minecraft.barnyardromance.client;
 
+import net.minecraft.client.renderer.entity.RenderSnowball;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraftforge.fml.client.registry.RenderingRegistry;
+import net.modcrafters.minecraft.barnyardromance.GuiIds;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggsContent;
+import net.modcrafters.minecraft.barnyardromance.eggs.NestingBoxTile;
+import net.modcrafters.minecraft.barnyardromance.eggs.ThrownFertilizedEgg;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.EntityAnimal;
@@ -20,6 +31,18 @@ public final class ClientProxy extends CommonProxy {
         super.preInit(configDir);
         ClientConfig.load(configDir.resolve("barnyard_romance-client.json"));
         MinecraftForge.EVENT_BUS.register(SizeRenderer.class);
+        MinecraftForge.EVENT_BUS.register(ClientModels.class);
+        RenderingRegistry.registerEntityRenderingHandler(ThrownFertilizedEgg.class,
+                manager -> new RenderSnowball<>(manager, EggsContent.FERTILIZED_EGG, Minecraft.getMinecraft().getRenderItem()));
+    }
+
+    @Override
+    public @Nullable Object clientGui(int id, EntityPlayer player, World world, BlockPos pos) {
+        TileEntity entity = world.getTileEntity(pos);
+        if (id == GuiIds.NESTING_BOX && entity instanceof NestingBoxTile) {
+            return new NestingBoxGui(player.inventory, (NestingBoxTile) entity);
+        }
+        return null;
     }
 
     @Override

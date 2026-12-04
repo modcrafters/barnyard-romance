@@ -59,7 +59,15 @@ final class Plots {
         }
     }
 
+    // Block entities go first, quietly, so a nesting box left from the last scenario neither drops its eggs nor lets its
+    // hen out into the next one.
     void clear(BlockPos origin, int size) {
+        for (BlockPos at : BlockPos.getAllInBox(origin.add(-1, -1, -1), origin.add(size, HEADROOM, size))) {
+            if (world.getTileEntity(at) != null) {
+                world.removeTileEntity(at);
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), 2);
+            }
+        }
         AxisAlignedBB box = new AxisAlignedBB(origin.add(-2, -1, -2), origin.add(size + 2, HEADROOM, size + 2));
         for (Entity entity : world.getEntitiesWithinAABB(Entity.class, box)) {
             if (!(entity instanceof EntityPlayer)) {

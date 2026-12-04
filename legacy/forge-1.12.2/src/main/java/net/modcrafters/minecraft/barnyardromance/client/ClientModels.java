@@ -1,0 +1,24 @@
+package net.modcrafters.minecraft.barnyardromance.client;
+
+import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraft.item.Item;
+import net.minecraftforge.client.event.ModelRegistryEvent;
+import net.minecraftforge.client.model.ModelLoader;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggsContent;
+
+// The items' models: the newer versions' item model files, which 1.12.2 finds under models/item by name.
+public final class ClientModels {
+    private ClientModels() {
+    }
+
+    @SubscribeEvent
+    public static void models(ModelRegistryEvent event) {
+        inventory(EggsContent.FERTILIZED_EGG);
+        inventory(EggsContent.NESTING_BOX_ITEM);
+    }
+
+    private static void inventory(Item item) {
+        ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
+    }
+}

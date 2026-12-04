@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.rivalry;
 
+import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntityDonkey;
@@ -44,9 +45,9 @@ public final class Courtship {
     }
 
     // Only the server thread uses these.
-    private static final Map<UUID, State> STATES = new HashMap<>();
+    private static final Map<UUID, State> STATES = ServerScoped.track(new HashMap<>());
     // Each chosen male and the female he was chosen for.
-    private static final Map<UUID, UUID> CHOSEN_FOR = new HashMap<>();
+    private static final Map<UUID, UUID> CHOSEN_FOR = ServerScoped.track(new HashMap<>());
 
     private Courtship() {
     }

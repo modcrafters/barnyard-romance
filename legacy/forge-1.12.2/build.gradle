@@ -91,7 +91,12 @@ task generateLang {
         out.withWriter('UTF-8') { writer ->
             writer << '#PARSE_ESCAPES\n'
             entries.each { key, value ->
-                writer << key << '=' << value.replace('\\', '\\\\').replace('\n', '\\n') << '\n'
+                def escaped = value.replace('\\', '\\\\').replace('\n', '\\n')
+                writer << key << '=' << escaped << '\n'
+                def name = key =~ /^(block|item)\.(barnyard_romance\.[a-z_]+)$/
+                if (name.matches()) {
+                    writer << (name.group(1) == 'block' ? 'tile' : 'item') << '.' << name.group(2) << '.name=' << escaped << '\n'
+                }
             }
         }
     }
@@ -111,8 +116,17 @@ task generateFoodIndex {
     }
 }
 
+// The nesting box's and the fertilized egg's models, block state and textures, which 1.12.2 reads as they are.
+def sharedAssets = file('../../src/main/resources/assets/barnyard_romance')
+
 processResources {
     dependsOn generateLang, generateFoodIndex
+    from(sharedAssets) {
+        include 'blockstates/nesting_box.json', 'models/block/nesting_box.json', 'models/item/nesting_box.json',
+                'models/item/fertilized_egg.json', 'textures/block/nesting_box_*.png', 'textures/item/fertilized_egg.png',
+                'textures/gui/container/nesting_box.png', 'textures/gui/sprites/nesting_box/*.png'
+        into 'assets/barnyard_romance'
+    }
     from(sharedFood) {
         include 'diets/*.json', 'foods/*.json'
         into 'data/barnyard_romance'
