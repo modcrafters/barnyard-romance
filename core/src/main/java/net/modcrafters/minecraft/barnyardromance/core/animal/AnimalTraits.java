@@ -3,8 +3,10 @@ package net.modcrafters.minecraft.barnyardromance.core.animal;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
 import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
+import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -34,12 +36,12 @@ public final class AnimalTraits {
         this.bornTick = bornTick;
         this.lineage = Objects.requireNonNull(lineage);
         this.sizeRange = sizeRange;
-        this.slices = Map.copyOf(slices);
+        this.slices = Jdk.copyOfMap(slices);
     }
 
     // A record with every other fact at its default; it grows at the wild rate.
     public static AnimalTraits of(Sex sex, double scale) {
-        return new AnimalTraits(sex, scale, Growth.wild(), 0.5, -1L, Lineage.UNKNOWN, null, Map.of());
+        return new AnimalTraits(sex, scale, Growth.wild(), 0.5, -1L, Lineage.UNKNOWN, null, Collections.<AnimalSlice<?>, Object>emptyMap());
     }
 
     public Sex sex() {
@@ -119,8 +121,11 @@ public final class AnimalTraits {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof AnimalTraits traits
-                && sex == traits.sex
+        if (!(other instanceof AnimalTraits)) {
+            return false;
+        }
+        AnimalTraits traits = (AnimalTraits) other;
+        return sex == traits.sex
                 && Double.compare(scale, traits.scale) == 0
                 && growthTicks == traits.growthTicks
                 && Double.compare(weight, traits.weight) == 0

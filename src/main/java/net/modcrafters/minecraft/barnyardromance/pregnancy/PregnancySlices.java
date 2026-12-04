@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSlice;
+import net.modcrafters.minecraft.barnyardromance.core.animal.CodecSlice;
 
 // Breeding's fields in the animal record, saved inline under the names they have always had.
 public final class PregnancySlices {
@@ -33,7 +33,7 @@ public final class PregnancySlices {
             BreedingState::fertilityTick,
             BreedingState::new
     );
-    public static final AnimalSlice<BreedingState> BREEDING = new AnimalSlice<>("breeding", BreedingState.NONE, BREEDING_MAP_CODEC,
+    public static final CodecSlice<BreedingState> BREEDING = new CodecSlice<>("breeding", BreedingState.NONE, BREEDING_MAP_CODEC,
             BREEDING_STREAM_CODEC);
 
     private PregnancySlices() {

@@ -8,9 +8,10 @@ import net.minecraft.network.codec.StreamCodec;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-// A feature's own part of the animal record (see FeatureRegistrar.slice). The codec reads and writes its fields
-// inline, in the same compound as the record's core fields; an animal that never set the slice reads as defaultValue.
-public record AnimalSlice<T>(String name, T defaultValue, MapCodec<T> codec, StreamCodec<ByteBuf, T> streamCodec) {
+// A slice of the animal record (AnimalSlice, in core) with its save and sync formats on the newer versions (see
+// FeatureRegistrar.slice). The codec reads and writes its fields inline, in the same compound as the record's core
+// fields; an animal that never set the slice reads as defaultValue.
+public record CodecSlice<T>(String name, T defaultValue, MapCodec<T> codec, StreamCodec<ByteBuf, T> streamCodec) implements AnimalSlice<T> {
     // The names the slice saves at the top of the animal's compound.
     public Set<String> fields() {
         return fieldsOf(codec);

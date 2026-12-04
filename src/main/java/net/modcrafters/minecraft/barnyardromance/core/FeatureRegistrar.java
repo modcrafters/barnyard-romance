@@ -7,7 +7,7 @@ import net.modcrafters.minecraft.barnyardromance.core.config.SpeciesDefaults;
 import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.event.AnimalEvent;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardRegistrations;
-import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSlice;
+import net.modcrafters.minecraft.barnyardromance.core.animal.CodecSlice;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -20,7 +20,7 @@ public interface FeatureRegistrar {
     <T> void provide(Class<T> api, T implementation);
 
     // The feature's own fields in the animal record, saved and synced with it. Each slice has its own name and fields.
-    void slice(AnimalSlice<?> slice);
+    void slice(CodecSlice<?> slice);
 
     // Data the feature keeps on an animal, saved and synced to clients. Each id is used once.
     void attachment(AttachmentKey<?> key);

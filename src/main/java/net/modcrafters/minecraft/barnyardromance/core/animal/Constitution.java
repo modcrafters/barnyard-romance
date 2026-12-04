@@ -11,6 +11,6 @@ import net.minecraft.network.codec.StreamCodec;
 public record Constitution(double factor) {
     public static final Constitution ONE = new Constitution(1.0);
     private static final StreamCodec<ByteBuf, Constitution> STREAM_CODEC = ByteBufCodecs.DOUBLE.map(Constitution::new, Constitution::factor);
-    public static final AnimalSlice<Constitution> SLICE = new AnimalSlice<>("constitution", ONE,
+    public static final CodecSlice<Constitution> SLICE = new CodecSlice<>("constitution", ONE,
             Codec.DOUBLE.xmap(Constitution::new, Constitution::factor).optionalFieldOf("constitution", ONE), STREAM_CODEC);
 }
