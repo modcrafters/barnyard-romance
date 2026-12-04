@@ -1,0 +1,101 @@
+// Barnyard Romance for Minecraft 1.12.2 on Forge, Java 8. A Gradle build of its own: ForgeGradle 3 needs Gradle 5 on
+// Java 8, which the Stonecutter build can't be. It shares the plain-Java core (../../core, included as :core) and the
+// mod's text and textures with the other versions; everything that touches Minecraft is here, in src/main.
+// Run it from this folder with a Java 8 JDK: ./gradlew build
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:3.0.197' }
+}
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'java'
+
+def modProperties = new Properties()
+file('../../gradle.properties').withInputStream { modProperties.load(it) }
+version = modProperties.version
+group = modProperties.group
+archivesBaseName = 'barnyard_romance-forge-1.12.2'
+sourceCompatibility = targetCompatibility = '1.8'
+
+// Core builds into this build's own folder, apart from the main build's, and only its main code: its unit tests use
+// newer Java and run in the main build.
+project(':core').buildDir = file('build/core')
+evaluationDependsOn(':core')
+project(':core').tasks.matching { it.name in ['compileTestJava', 'processTestResources', 'testClasses', 'test'] }.configureEach {
+    enabled = false
+}
+
+// FML 1.12 opens the folder holding the @Mod class as the mod's resource pack in development.
+sourceSets.main.output.resourcesDir = compileJava.destinationDir
+
+minecraft {
+    mappings channel: 'snapshot', version: '20171003-1.12'
+    accessTransformer = file('src/main/resources/META-INF/barnyard_romance_at.cfg')
+    runs {
+        client {
+            workingDirectory project.file('run/client')
+            forceExit false
+        }
+        server {
+            workingDirectory project.file('run/server')
+            forceExit false
+        }
+    }
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2864'
+    implementation project(':core')
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.12.2'
+}
+
+// MCP's merged development jar has an extra Side.BUKKIT value that stock FML can't initialise. Forge's corrected pair of
+// side markers goes first on the development launch classpath only (ForgeGradle #748), as in Primal Pottery.
+configurations { devSideMarkers }
+dependencies { devSideMarkers 'net.minecraftforge:mergetool:0.2.3.3:forge@jar' }
+tasks.withType(JavaExec).matching { it.name in ['runClient', 'runServer'] }.configureEach {
+    doFirst { classpath = configurations.devSideMarkers + classpath }
+}
+
+// The shared English, as the .lang file 1.12.2 reads. #PARSE_ESCAPES makes Forge read \n and the like in values.
+def sharedLang = file('../../src/main/resources/assets/barnyard_romance/lang/en_us.json')
+def generatedResources = file("$buildDir/generated/resources")
+task generateLang {
+    inputs.file sharedLang
+    outputs.dir generatedResources
+    doLast {
+        def entries = new groovy.json.JsonSlurper().parse(sharedLang, 'UTF-8')
+        def out = new File(generatedResources, 'assets/barnyard_romance/lang/en_us.lang')
+        out.parentFile.mkdirs()
+        out.withWriter('UTF-8') { writer ->
+            writer << '#PARSE_ESCAPES\n'
+            entries.each { key, value ->
+                writer << key << '=' << value.replace('\\', '\\\\').replace('\n', '\\n') << '\n'
+            }
+        }
+    }
+}
+
+processResources {
+    dependsOn generateLang
+    inputs.property 'version', version
+    filesMatching('mcmod.info') { expand(version: project.version) }
+    from(generatedResources)
+}
+
+jar {
+    manifest.attributes('FMLAT': 'barnyard_romance_at.cfg')
+    from(project(':core').sourceSets.main.output)
+    from('../../LICENSE')
+    finalizedBy 'reobfJar'
+}
+
+test {
+    useJUnitPlatform()
+}

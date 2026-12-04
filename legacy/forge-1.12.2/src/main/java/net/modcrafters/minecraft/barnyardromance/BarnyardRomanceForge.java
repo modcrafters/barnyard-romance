@@ -1,0 +1,36 @@
+package net.modcrafters.minecraft.barnyardromance;
+
+import net.minecraft.launchwrapper.Launch;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.SidedProxy;
+import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.modcrafters.minecraft.barnyardromance.core.Constants;
+import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
+import net.modcrafters.minecraft.barnyardromance.network.Channel;
+
+import java.nio.file.Path;
+
+// Barnyard Romance on Minecraft 1.12.2. This class wires every part of the mod, in order; the client's own wiring is
+// in ClientProxy, which a dedicated server never loads.
+@Mod(modid = Constants.MOD_ID, name = Constants.MOD_NAME, useMetadata = true, acceptedMinecraftVersions = "[1.12.2]")
+public final class BarnyardRomanceForge {
+    @SidedProxy(clientSide = "net.modcrafters.minecraft.barnyardromance.client.ClientProxy",
+            serverSide = "net.modcrafters.minecraft.barnyardromance.CommonProxy")
+    public static CommonProxy proxy;
+
+    @Mod.EventHandler
+    public void preInit(FMLPreInitializationEvent event) {
+        Path configDir = event.getModConfigurationDirectory().toPath();
+        // 1.12.2 draws size through its own render hook, so, as on 1.20.1, the server can turn it off.
+        BarnyardConfig.offerVisibleSize(true);
+        BarnyardConfig.load(configDir.resolve("barnyard_romance.json"));
+        Channel.register();
+        proxy.preInit(configDir);
+        Constants.LOG.info("Barnyard Romance common init on {} ({})", "Forge", environmentName());
+    }
+
+    private static String environmentName() {
+        Object deobfuscated = Launch.blackboard.get("fml.deobfuscatedEnvironment");
+        return Boolean.TRUE.equals(deobfuscated) ? "development" : "production";
+    }
+}
