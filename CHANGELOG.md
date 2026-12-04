@@ -8,6 +8,7 @@ After publishing, the action prepares the next development version and archives 
 
 ## Unreleased
 
+- Minecraft 1.12.2 on Forge (14.23.5), with the core animal loop: sex and size, familiarity and diets, courtship, pregnancy and births, laying hens and the nesting box, the herd book and the cards above an animal. Feeding blocks, superfoods, milk and pails, Vigour and rival males, seasons, advancements and other mods' animals come to 1.12.2 later. The README's "1.12.2 differences" lists the rest.
 - Seasons, with Serene Seasons installed. In winter a female may refuse love for the day, a kid born or an animal sheared in the cold is Chilled (slower, smaller yields), and a hen in the cold may lay nothing. A light nearby keeps the cold away, and a Warming Tonic fed three days cures a chill. A kid that grows up Chilled is Frail for life, and one born in early summer grows up Hardy. Autumn brings the rut, spring more wool, milk and quicker hatching. Every rule has a switch in the config's new `seasons` block.
 
 ## 0.0.7

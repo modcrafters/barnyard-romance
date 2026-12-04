@@ -320,6 +320,7 @@ All of the mod's text is in `assets/barnyard_romance/lang/en_us.json`. To transl
 | **26.3** | Fabric (needs Fabric API) or NeoForge |
 | **1.21.1** | NeoForge |
 | **1.20.1** | Forge 47.1+ (also NeoForge 1.20.1) |
+| **1.12.2** | Forge 14.23.5 (the core animal loop; see [1.12.2 differences](#1122-differences)) |
 
 ### 1.21.1 differences
 
@@ -341,6 +342,29 @@ The 1.20.1 jar is for Forge 47.1 or newer, and it also loads on NeoForge 1.20.1.
 - Herd sticks, wild eggs and superfoods look the same, but their names and tooltip lines come from the item, not from data on the stack, since 1.20.1 items have no components. Another mod that reads the stack's data doesn't see them.
 - Wild fertilized eggs still stack to 16, through a Forge hook, since vanilla 1.20.1 can't give one stack its own size. Forge 47 and NeoForge 1.20.1 both have the hook.
 - Naturalist needs 2.0.8 or newer, and 2.0.9 for servers (see [Naturalist](#naturalist)).
+
+### 1.12.2 differences
+
+The 1.12.2 jar is for Forge 14.23.5 on Java 8, with no other mod needed. It carries the core animal loop: sex, size and age; familiarity, diets and tempting; courtship, pregnancy and births; laying hens, roosters, the nesting box and hatching; the herd book and herd sticks; and the cards above an animal. The rest of the mod comes to 1.12.2 in later releases, in this order: feeding blocks and hunger, superfoods, milk and pails, Vigour and rival males, drops by size, seasons, advancements, then other mods' animals.
+
+Until then, 1.12.2 doesn't have:
+
+- Feeding blocks, hunger damage and runaways. Every animal behaves like one that never runs away.
+- Superfoods, Stud Mash and Warming Tonic.
+- Milk by the day (dry cows, milk starting at a birth), pails and milk fluids, and once-a-day shearing.
+- Vigour, rival fights, and the health a hungry male or a rooster pays.
+- Seasons, including winter love refusals, winter laying days and the season's effect on hatching.
+- Advancements, and other mods' animals (Naturalist and the farm-animal mods). There's no Jade: The One Probe or HWYLA support comes with the compat mods.
+- The public API and its events.
+
+What 1.12.2 has works as on the newer versions, apart from these:
+
+- Minecraft 1.12.2 has one chicken, so there are no chicken variants or brown eggs.
+- A hen sitting in a nesting box isn't drawn in it. The box's window shows her in her nest.
+- The herd book has no head close-ups, as on 1.21.1, and its not-fed tooltips don't list what the animal eats.
+- The herd book doesn't follow a mooshroom sheared into a cow. It keeps the mooshroom's last page, and the cow isn't in the book.
+- The herd book and herd sticks use vanilla's knowledge book and stick textures. The sticks are only in the creative tab: there are no `/barnyard` commands.
+- A 1.12.2 world's Barnyard Romance data doesn't carry over to a newer Minecraft. 1.12.2 saves it in its own way, and nothing converts it.
 
 Game tests that work differently on 1.20.1:
 

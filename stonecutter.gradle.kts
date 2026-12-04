@@ -175,7 +175,8 @@ subprojects {
 }
 
 // Builds every loader jar and copies them to build/libs/<mod version>/ (the common jars aren't mods). Forge's is
-// reobfJar's, with SRG names: its jar task makes the dev jar, which only runs in the dev game.
+// reobfJar's, with SRG names: its jar task makes the dev jar, which only runs in the dev game. The 1.12.2 jar comes
+// from its own Gradle build (legacy/forge-1.12.2, Gradle 5.6.4 on Java 8), so it's copied when that build has made it.
 tasks.register<Copy>("collectJars") {
     group = "build"
     val jars = stonecutter.tasks.named<Jar>("jar") { branch.id.isNotEmpty() && branch.id != "forge" }
@@ -183,5 +184,8 @@ tasks.register<Copy>("collectJars") {
     dependsOn(jars.map { it.values }, reobfJars.map { it.values })
     from(jars.map { it.values.map { jar -> jar.flatMap(Jar::getArchiveFile) } })
     from(reobfJars.map { it.values.map { jar -> jar.flatMap(Jar::getArchiveFile) } })
+    from(layout.projectDirectory.dir("legacy/forge-1.12.2/build/libs")) {
+        include("barnyard_romance-forge-1.12.2-${project.version}.jar")
+    }
     into(layout.buildDirectory.dir("libs/${project.version}"))
 }

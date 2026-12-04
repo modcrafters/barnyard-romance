@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Publishes the four jars for one tag: Forge 1.20.1, NeoForge 1.21.1, Fabric 26.3, and NeoForge 26.3.
-# Each loader gets its own Modrinth version and CurseForge file, so the download button
+# Publishes the five jars for one tag: Forge 1.12.2, Forge 1.20.1, NeoForge 1.21.1, Fabric 26.3, and
+# NeoForge 26.3. Each loader gets its own Modrinth version and CurseForge file, so the download button
 # is the jar for that loader. The Forge 1.20.1 jar also loads on NeoForge 1.20.1, so its
-# version and file carry both loaders. GitHub gets one release with all four attached.
+# version and file carry both loaders. GitHub gets one release with all five attached.
 # Usage:
 #   release-publish.sh check-env
 #   release-publish.sh classify <jars-dir> <version>
@@ -29,14 +29,19 @@ check_env() {
   [[ "$CURSEFORGE_PROJECT_ID" =~ ^[0-9]+$ ]] || die "CURSEFORGE_PROJECT_ID should be the number from the CurseForge project page"
 }
 
-# Sets forge_120, neo_121, fabric_263, and neo_263. A sources jar, or a jar from another version, is ignored.
+# Sets forge_112, forge_120, neo_121, fabric_263, and neo_263. A sources jar, or a jar from another version, is
+# ignored.
 classify() {
   local dir=$1 version=$2 jar base
-  forge_120='' neo_121='' fabric_263='' neo_263=''
+  forge_112='' forge_120='' neo_121='' fabric_263='' neo_263=''
   [[ -d "$dir" ]] || die "No jar directory at ${dir}"
   while IFS= read -r jar; do
     base=$(basename "$jar")
     case "$base" in
+      "barnyard_romance-forge-1.12.2-${version}.jar")
+        [[ -z "$forge_112" ]] || die "Two Forge 1.12.2 jars named ${base}"
+        forge_112=$jar
+        ;;
       "barnyard_romance-forge-1.20.1-${version}.jar")
         [[ -z "$forge_120" ]] || die "Two Forge 1.20.1 jars named ${base}"
         forge_120=$jar
@@ -55,6 +60,7 @@ classify() {
         ;;
     esac
   done < <(find "$dir" -type f -name '*.jar' | sort)
+  [[ -n "$forge_112" ]] || die "Missing barnyard_romance-forge-1.12.2-${version}.jar"
   [[ -n "$forge_120" ]] || die "Missing barnyard_romance-forge-1.20.1-${version}.jar"
   [[ -n "$neo_121" ]] || die "Missing barnyard_romance-neoforge-1.21.1-${version}.jar"
   [[ -n "$fabric_263" ]] || die "Missing barnyard_romance-fabric-26.3-${version}.jar"
@@ -199,7 +205,7 @@ github_release() {
 upload() {
   local version=$1
   notes=$2
-  local jars=$3 code cf_forge_120 cf_neo_121 cf_fabric_263 cf_neo_263
+  local jars=$3 code cf_forge_112 cf_forge_120 cf_neo_121 cf_fabric_263 cf_neo_263
   check_env
   [[ -f "$notes" ]] || die "No changelog at ${notes}"
   [[ -n "${TAG:-}" ]] || die "TAG is missing"
@@ -232,6 +238,7 @@ upload() {
 
   # Resolve every target before the first upload, so a catalog error cannot
   # leave a release published only on Modrinth. The Forge 1.20.1 file names NeoForge too.
+  cf_forge_112=$(curseforge_game_versions 1.12.2 Forge "Java 8")
   cf_forge_120=$(curseforge_game_versions 1.20.1 Forge,NeoForge "Java 17")
   cf_neo_121=$(curseforge_game_versions 1.21.1 NeoForge "Java 21")
   cf_fabric_263=$(curseforge_game_versions 26.3 Fabric "Java 25")
@@ -247,17 +254,19 @@ upload() {
     echo "CurseForge file list returned ${code}. A repeated run may upload the same jar again." >&2
   fi
 
+  modrinth_upload "${version}+1.12.2" "Barnyard Romance ${version} for Forge 1.12.2" forge 1.12.2 "$forge_112"
   modrinth_upload "${version}+1.20.1" "Barnyard Romance ${version} for Forge 1.20.1" "forge neoforge" 1.20.1 "$forge_120"
   modrinth_upload "${version}+1.21.1" "Barnyard Romance ${version} for NeoForge 1.21.1" neoforge 1.21.1 "$neo_121"
   modrinth_upload "${version}+26.3+fabric" "Barnyard Romance ${version} for Fabric 26.3" fabric 26.3 "$fabric_263"
   modrinth_upload "${version}+26.3+neoforge" "Barnyard Romance ${version} for NeoForge 26.3" neoforge 26.3 "$neo_263"
 
+  curseforge_upload "Barnyard Romance ${version} for Forge 1.12.2" Forge "$forge_112" "$cf_forge_112"
   curseforge_upload "Barnyard Romance ${version} for Forge 1.20.1" Forge "$forge_120" "$cf_forge_120"
   curseforge_upload "Barnyard Romance ${version} for NeoForge 1.21.1" NeoForge "$neo_121" "$cf_neo_121"
   curseforge_upload "Barnyard Romance ${version} for Fabric 26.3" Fabric "$fabric_263" "$cf_fabric_263"
   curseforge_upload "Barnyard Romance ${version} for NeoForge 26.3" NeoForge "$neo_263" "$cf_neo_263"
 
-  github_release "$TAG" "$forge_120" "$neo_121" "$fabric_263" "$neo_263"
+  github_release "$TAG" "$forge_112" "$forge_120" "$neo_121" "$fabric_263" "$neo_263"
 }
 
 [[ $# -ge 1 ]] || die "Usage: release-publish.sh check-env|classify|upload ..."
@@ -268,7 +277,7 @@ case "$cmd" in
   classify)
     [[ $# -eq 2 ]] || die "Usage: release-publish.sh classify <jars-dir> <version>"
     classify "$1" "$2"
-    printf '%s\n' "$forge_120" "$neo_121" "$fabric_263" "$neo_263"
+    printf '%s\n' "$forge_112" "$forge_120" "$neo_121" "$fabric_263" "$neo_263"
     ;;
   upload)
     [[ $# -eq 3 ]] || die "Usage: release-publish.sh upload <version> <changelog> <jars-dir>"
