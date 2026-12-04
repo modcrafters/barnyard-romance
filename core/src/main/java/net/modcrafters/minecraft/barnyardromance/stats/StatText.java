@@ -1,8 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.stats;
 
 import net.modcrafters.minecraft.barnyardromance.core.text.Names;
-import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
-import net.modcrafters.minecraft.barnyardromance.familiarity.api.FamiliarityApi;
+import net.modcrafters.minecraft.barnyardromance.familiarity.api.FamiliarThreshold;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Upkeep;
 import net.modcrafters.minecraft.barnyardromance.milk.api.MilkStatus;
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
@@ -40,7 +39,7 @@ public final class StatText {
     }
 
     public static Text mate(String speciesId) {
-        if (speciesId == null || speciesId.isBlank()) {
+        if (speciesId == null || speciesId.trim().isEmpty()) {
             return Text.of("gui.barnyard_romance.mate.unknown");
         }
         String path = speciesId;
@@ -48,17 +47,28 @@ public final class StatText {
         if (colon >= 0 && colon + 1 < path.length()) {
             path = path.substring(colon + 1);
         }
-        return switch (path) {
-            case "cow", "mooshroom" -> Text.of("gui.barnyard_romance.mate.bull");
-            case "pig" -> Text.of("gui.barnyard_romance.mate.boar");
-            case "chicken" -> Text.of("gui.barnyard_romance.mate.rooster");
-            case "sheep" -> Text.of("gui.barnyard_romance.mate.ram");
-            case "rabbit", "goat" -> Text.of("gui.barnyard_romance.mate.buck");
-            case "horse" -> Text.of("gui.barnyard_romance.mate.stallion");
-            case "donkey" -> Text.of("gui.barnyard_romance.mate.jack");
-            case "cat" -> Text.of("gui.barnyard_romance.mate.tom");
-            default -> Text.plain(path.replace('_', ' '));
-        };
+        switch (path) {
+            case "cow":
+            case "mooshroom":
+                return Text.of("gui.barnyard_romance.mate.bull");
+            case "pig":
+                return Text.of("gui.barnyard_romance.mate.boar");
+            case "chicken":
+                return Text.of("gui.barnyard_romance.mate.rooster");
+            case "sheep":
+                return Text.of("gui.barnyard_romance.mate.ram");
+            case "rabbit":
+            case "goat":
+                return Text.of("gui.barnyard_romance.mate.buck");
+            case "horse":
+                return Text.of("gui.barnyard_romance.mate.stallion");
+            case "donkey":
+                return Text.of("gui.barnyard_romance.mate.jack");
+            case "cat":
+                return Text.of("gui.barnyard_romance.mate.tom");
+            default:
+                return Text.plain(path.replace('_', ' '));
+        }
     }
 
     // Love and rest are stored as the game tick they end, so they expire on the client without a new sync.
@@ -75,9 +85,8 @@ public final class StatText {
         if (needsTaming && !tamed) {
             return NOT_TAMED;
         }
-        FamiliarityApi familiarityApi = FeaturesRepository.get(FamiliarityApi.class);
-        if (!familiarityApi.isFamiliarAt(familiarity)) {
-            return Text.of("gui.barnyard_romance.inspector.needs_familiarity", Names.percent(familiarityApi.familiarThreshold()));
+        if (!FamiliarThreshold.reached(familiarity)) {
+            return Text.of("gui.barnyard_romance.inspector.needs_familiarity", Names.percent(FamiliarThreshold.threshold()));
         }
         if (young) {
             return TOO_YOUNG;
@@ -99,7 +108,7 @@ public final class StatText {
     }
 
     public static Text lastBirth(String offspringName, long lastBirthTick, long now) {
-        if (lastBirthTick < 0L || offspringName == null || offspringName.isBlank()) {
+        if (lastBirthTick < 0L || offspringName == null || offspringName.trim().isEmpty()) {
             return Text.EMPTY;
         }
         return Text.of("gui.barnyard_romance.inspector.last_birth", offspringName, ago(now - lastBirthTick));

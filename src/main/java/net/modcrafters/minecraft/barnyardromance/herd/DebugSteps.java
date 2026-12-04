@@ -1,35 +1,27 @@
 package net.modcrafters.minecraft.barnyardromance.herd;
 
-import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.Pregnancy;
 
+// The herd sticks' steps on the newer versions' pregnancy; the steps themselves are core's StickSteps.
 public final class DebugSteps {
     private DebugSteps() {
     }
 
     public static double familiarity(double current, int direction) {
-        long points = Math.round(Jdk.clamp(current, 0.0, 1.0) * 100.0);
-        long next = Jdk.clamp(points + direction * 10L, 0L, 100L);
-        return next / 100.0;
+        return StickSteps.familiarity(current, direction);
     }
 
     public static double familiarityAt(int percent) {
-        return Jdk.clamp(percent, 0, 100) / 100.0;
+        return StickSteps.familiarityAt(percent);
     }
 
     public static Pregnancy pregnancy(Pregnancy pregnancy, long now, int direction) {
-        long duration = Math.max(1L, pregnancy.durationTicks());
-        long step = Math.max(1L, Math.round(duration * 0.1));
         // From the progress shown, which counts what food gained or lost.
-        long elapsed = Jdk.clamp(now - pregnancy.conceivedAt() + pregnancy.care().extraTicks(now), 0L, duration);
-        long nextElapsed = Jdk.clamp(elapsed + direction * step, 0L, duration);
-        return pregnancy.withConceivedAt(now - nextElapsed);
+        long elapsed = now - pregnancy.conceivedAt() + pregnancy.care().extraTicks(now);
+        return pregnancy.withConceivedAt(now - StickSteps.pregnancyElapsed(pregnancy.durationTicks(), elapsed, direction));
     }
 
     public static Pregnancy pregnancyAt(Pregnancy pregnancy, long now, int percent) {
-        long duration = Math.max(1L, pregnancy.durationTicks());
-        long elapsed = Math.round(duration * (Jdk.clamp(percent, 0, 100) / 100.0));
-        elapsed = Jdk.clamp(elapsed, 0L, duration);
-        return pregnancy.withConceivedAt(now - elapsed);
+        return pregnancy.withConceivedAt(now - StickSteps.pregnancyElapsedAt(pregnancy.durationTicks(), percent));
     }
 }

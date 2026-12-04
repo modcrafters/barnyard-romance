@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.familiarity;
 
+import net.modcrafters.minecraft.barnyardromance.familiarity.api.FamiliarThreshold;
 import net.modcrafters.minecraft.barnyardromance.core.text.Names;
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
 import net.modcrafters.minecraft.hearthlib.util.Jdk;
@@ -16,7 +17,7 @@ public final class Familiarity {
     }
 
     public static double threshold() {
-        return BarnyardConfig.current().tuning().familiarityThreshold();
+        return FamiliarThreshold.threshold();
     }
 
     public enum Response {
@@ -33,12 +34,8 @@ public final class Familiarity {
         SCARE
     }
 
-    // Familiarity moves in 5% steps, which doubles can't hold exactly: fourteen hungry days from 100% leave a hair
-    // under 30%, which must still count as 30%.
-    private static final double EPSILON = 1e-9;
-
     public static boolean ready(double familiarity) {
-        return familiarity >= threshold() - EPSILON;
+        return FamiliarThreshold.reached(familiarity);
     }
 
     public static double gain(double familiarity) {

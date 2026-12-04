@@ -6,8 +6,8 @@ import net.modcrafters.minecraft.barnyardromance.stats.api.StatLine;
 import net.modcrafters.minecraft.barnyardromance.stats.api.StatKind;
 import net.modcrafters.minecraft.barnyardromance.stats.api.AnimalFacts;
 import net.modcrafters.minecraft.barnyardromance.api.AgeStage;
-import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
-import net.modcrafters.minecraft.barnyardromance.pregnancy.api.PregnancyApi;
+import net.modcrafters.minecraft.barnyardromance.herd.api.Familiar;
+import net.modcrafters.minecraft.barnyardromance.pregnancy.api.PregnancyLines;
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 
@@ -75,17 +75,23 @@ public final class StatSheet {
             lines.add(StatLine.of(StatKind.MILK, facts.milk()));
         }
         switch (facts.shear()) {
-            case READY -> lines.add(StatLine.of(StatKind.SHEAR, facts.shearsInto().isEmpty()
-                    ? Text.of("gui.barnyard_romance.herd_book.shear_ready")
-                    : Text.of("gui.barnyard_romance.herd_book.shear_converts", facts.shearsInto())));
-            case SHEARED_TODAY -> lines.add(StatLine.of(StatKind.SHEAR, Text.of("gui.barnyard_romance.herd_book.sheared_today")));
-            case REGROWING -> lines.add(StatLine.of(StatKind.SHEAR, Text.of("gui.barnyard_romance.herd_book.wool_regrowing")));
-            case NONE -> {
-            }
+            case READY:
+                lines.add(StatLine.of(StatKind.SHEAR, facts.shearsInto().isEmpty()
+                        ? Text.of("gui.barnyard_romance.herd_book.shear_ready")
+                        : Text.of("gui.barnyard_romance.herd_book.shear_converts", facts.shearsInto())));
+                break;
+            case SHEARED_TODAY:
+                lines.add(StatLine.of(StatKind.SHEAR, Text.of("gui.barnyard_romance.herd_book.sheared_today")));
+                break;
+            case REGROWING:
+                lines.add(StatLine.of(StatKind.SHEAR, Text.of("gui.barnyard_romance.herd_book.wool_regrowing")));
+                break;
+            default:
+                break;
         }
         eggs(lines, facts);
         if (facts.pregnant()) {
-            lines.add(new StatLine(StatKind.PREGNANT, FeaturesRepository.get(PregnancyApi.class).progressLine(facts.pregnancy(), facts.dueTicks()), facts.pregnancy()));
+            lines.add(new StatLine(StatKind.PREGNANT, PregnancyLines.describe(facts.pregnancy(), facts.dueTicks()), facts.pregnancy()));
             if (!facts.father().isEmpty()) {
                 lines.add(StatLine.of(StatKind.DETAIL, facts.father()));
             }
@@ -111,11 +117,10 @@ public final class StatSheet {
         if (!notes) {
             return;
         }
-        switch (facts.familiar()) {
-            case NOT_YET -> lines.add(StatLine.of(StatKind.DETAIL, Text.of("gui.barnyard_romance.herd_book.not_familiar")));
-            case NO_LONGER -> lines.add(StatLine.of(StatKind.DETAIL, Text.of("gui.barnyard_romance.herd_book.no_longer_familiar")));
-            case FAMILIAR -> {
-            }
+        if (facts.familiar() == Familiar.NOT_YET) {
+            lines.add(StatLine.of(StatKind.DETAIL, Text.of("gui.barnyard_romance.herd_book.not_familiar")));
+        } else if (facts.familiar() == Familiar.NO_LONGER) {
+            lines.add(StatLine.of(StatKind.DETAIL, Text.of("gui.barnyard_romance.herd_book.no_longer_familiar")));
         }
         if (facts.grumpy()) {
             lines.add(StatLine.of(StatKind.DETAIL, Text.of("gui.barnyard_romance.herd_book.grumpy")));
