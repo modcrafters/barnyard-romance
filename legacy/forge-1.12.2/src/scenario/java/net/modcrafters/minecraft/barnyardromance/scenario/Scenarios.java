@@ -8,7 +8,8 @@ import java.util.List;
 final class Scenarios {
     static final List<Class<?>> CLASSES = Collections.unmodifiableList(Arrays.<Class<?>>asList(
             RunnerScenarios.class,
-            BootScenarios.class
+            BootScenarios.class,
+            TraitScenarios.class
     ));
 
     private Scenarios() {

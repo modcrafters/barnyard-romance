@@ -1,11 +1,14 @@
 package net.modcrafters.minecraft.barnyardromance;
 
 import net.minecraft.launchwrapper.Launch;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.modcrafters.minecraft.barnyardromance.breeding.TraitEvents;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
+import net.modcrafters.minecraft.barnyardromance.core.data.AnimalDataCapability;
 import net.modcrafters.minecraft.barnyardromance.network.Channel;
 
 import java.nio.file.Path;
@@ -25,6 +28,9 @@ public final class BarnyardRomanceForge {
         BarnyardConfig.offerVisibleSize(true);
         BarnyardConfig.load(configDir.resolve("barnyard_romance.json"));
         Channel.register();
+        AnimalDataCapability.register();
+        MinecraftForge.EVENT_BUS.register(AnimalDataCapability.class);
+        MinecraftForge.EVENT_BUS.register(TraitEvents.class);
         proxy.preInit(configDir);
         Constants.LOG.info("Barnyard Romance common init on {} ({})", "Forge", environmentName());
     }
