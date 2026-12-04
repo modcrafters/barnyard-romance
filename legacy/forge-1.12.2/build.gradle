@@ -97,8 +97,26 @@ task generateLang {
     }
 }
 
+// The newer versions' diets and food files, shipped as they are, with an index (1.12.2 can't list a folder in a jar).
+def sharedFood = file('../../src/main/resources/data/barnyard_romance/barnyard_romance')
+task generateFoodIndex {
+    inputs.dir sharedFood
+    outputs.dir generatedResources
+    doLast {
+        def out = new File(generatedResources, 'data/barnyard_romance/food_index.txt')
+        out.parentFile.mkdirs()
+        out.text = ['diets', 'foods'].collectMany { folder ->
+            new File(sharedFood, folder).listFiles().findAll { it.name.endsWith('.json') }*.name.sort().collect { "$folder/$it" }
+        }.join('\n') + '\n'
+    }
+}
+
 processResources {
-    dependsOn generateLang
+    dependsOn generateLang, generateFoodIndex
+    from(sharedFood) {
+        include 'diets/*.json', 'foods/*.json'
+        into 'data/barnyard_romance'
+    }
     inputs.property 'version', version
     filesMatching('mcmod.info') { expand(version: project.version) }
     from(generatedResources)

@@ -9,6 +9,7 @@ import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Species;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
+import net.modcrafters.minecraft.barnyardromance.core.data.Tracked;
 
 import java.util.Optional;
 
@@ -23,8 +24,7 @@ public final class AgeController {
 
     // Untracked animals and disabled species only know vanilla's baby and adult.
     public static AgeStage stage(EntityAnimal animal) {
-        String speciesId = Species.id(animal);
-        Optional<AnimalTraits> traits = BarnyardConfig.current().speciesEnabled(speciesId) ? AnimalStore.get(animal) : Optional.<AnimalTraits>empty();
+        Optional<AnimalTraits> traits = Tracked.traits(animal);
         if (!traits.isPresent()) {
             return animal.isChild() ? AgeStage.BABY : AgeStage.ADULT;
         }

@@ -9,6 +9,9 @@ import net.modcrafters.minecraft.barnyardromance.breeding.TraitEvents;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalDataCapability;
+import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityEvents;
+import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices;
+import net.modcrafters.minecraft.barnyardromance.food.FoodData;
 import net.modcrafters.minecraft.barnyardromance.network.Channel;
 
 import java.nio.file.Path;
@@ -27,10 +30,13 @@ public final class BarnyardRomanceForge {
         // 1.12.2 draws size through its own render hook, so, as on 1.20.1, the server can turn it off.
         BarnyardConfig.offerVisibleSize(true);
         BarnyardConfig.load(configDir.resolve("barnyard_romance.json"));
+        FoodData.load(configDir.resolve(Constants.MOD_ID));
         Channel.register();
+        FamiliaritySlices.register();
         AnimalDataCapability.register();
         MinecraftForge.EVENT_BUS.register(AnimalDataCapability.class);
         MinecraftForge.EVENT_BUS.register(TraitEvents.class);
+        MinecraftForge.EVENT_BUS.register(FamiliarityEvents.class);
         proxy.preInit(configDir);
         Constants.LOG.info("Barnyard Romance common init on {} ({})", "Forge", environmentName());
     }

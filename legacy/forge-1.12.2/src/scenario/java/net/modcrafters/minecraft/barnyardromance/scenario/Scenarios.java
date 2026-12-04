@@ -10,7 +10,8 @@ final class Scenarios {
             RunnerScenarios.class,
             BootScenarios.class,
             TraitScenarios.class,
-            AgeScenarios.class
+            AgeScenarios.class,
+            FamiliarityScenarios.class
     ));
 
     private Scenarios() {
