@@ -14,6 +14,7 @@ import net.modcrafters.minecraft.barnyardromance.core.data.AnimalData;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalDataCapability;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityCare;
+import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyEvents;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Species;
 
 // When the mod meets an animal: it gets its traits the first time it joins a world (spawned, bred or loaded from a
@@ -46,6 +47,7 @@ public final class TraitEvents {
                 TraitSetup.rememberAndApply(animal, false);
             }
             FamiliarityCare.serverTick(animal);
+            PregnancyEvents.serverTick(animal);
             AgeController.serverTick(animal, animal.world);
         }
         BodySize.keep(animal, data.appliedScale());

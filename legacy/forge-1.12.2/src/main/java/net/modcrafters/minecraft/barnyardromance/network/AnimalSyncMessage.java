@@ -10,7 +10,7 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.modcrafters.minecraft.barnyardromance.BarnyardRomanceForge;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalDataCapability;
 
-// Server to client: one animal's data (AnimalData, as it saves), for the client's copy.
+// Server to client: one animal's data (AnimalData, as it saves, less what stays on the server), for the client's copy.
 public final class AnimalSyncMessage implements IMessage {
     private int entityId;
     private NBTTagCompound data = new NBTTagCompound();
@@ -21,7 +21,7 @@ public final class AnimalSyncMessage implements IMessage {
     public static AnimalSyncMessage of(EntityAnimal animal) {
         AnimalSyncMessage message = new AnimalSyncMessage();
         message.entityId = animal.getEntityId();
-        message.data = AnimalDataCapability.get(animal).write();
+        message.data = AnimalDataCapability.get(animal).writeForClient();
         return message;
     }
 

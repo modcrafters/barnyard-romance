@@ -5,6 +5,8 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.network.AnimalSyncMessage;
 import net.modcrafters.minecraft.barnyardromance.network.Channel;
+import net.modcrafters.minecraft.barnyardromance.pregnancy.Pregnancy;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -24,6 +26,20 @@ public final class AnimalStore {
             return;
         }
         data.setTraits(traits);
+        sync(animal);
+    }
+
+    public static Optional<Pregnancy> pregnancy(EntityAnimal animal) {
+        return AnimalDataCapability.get(animal).pregnancy();
+    }
+
+    // Null ends it.
+    public static void setPregnancy(EntityAnimal animal, @Nullable Pregnancy pregnancy) {
+        AnimalData data = AnimalDataCapability.get(animal);
+        if (data.pregnancy().orElse(null) == pregnancy) {
+            return;
+        }
+        data.setPregnancy(pregnancy);
         sync(animal);
     }
 

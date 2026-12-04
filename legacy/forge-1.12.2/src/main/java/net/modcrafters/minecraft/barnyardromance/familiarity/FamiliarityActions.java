@@ -18,7 +18,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.IShearable;
 import net.minecraftforge.event.ForgeEventFactory;
+import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
+import net.modcrafters.minecraft.barnyardromance.core.age.AgeController;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Species;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
@@ -28,6 +30,7 @@ import net.modcrafters.minecraft.barnyardromance.core.data.Tracked;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Refusable;
 import net.modcrafters.minecraft.barnyardromance.food.FoodData;
 import net.modcrafters.minecraft.barnyardromance.food.api.Feed;
+import net.modcrafters.minecraft.barnyardromance.rivalry.Courtship;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
@@ -132,10 +135,26 @@ public final class FamiliarityActions {
         AnimalStore.set(animal, fed);
         FamiliarityCare.markEaten(animal);
         tameIfFamiliar(animal, player, gained);
-        if (!animal.isChild() && Familiarity.allowsLove(gained, false)) {
+        if (!animal.isChild() && allowsLove(animal)) {
             animal.setInLove(player);
+            Courtship.start(animal);
         }
         return true;
+    }
+
+    // Whether the mod's rules let an animal fall in love: an untracked one always may. Egg layers never breed by love
+    // (hens lay, and a rooster nearby makes the eggs fertile), only females fall in love (Courtship chooses the male),
+    // and she must be familiar, not pregnant, and not young.
+    public static boolean allowsLove(EntityAnimal animal) {
+        Optional<AnimalTraits> traits = Tracked.traits(animal);
+        if (!traits.isPresent()) {
+            return true;
+        }
+        if (BarnyardConfig.current().eggsFor(Species.id(animal)).enabled() || traits.get().sex() == Sex.MALE) {
+            return false;
+        }
+        return Familiarity.allowsLove(traits.get().get(CARE).familiarity(), AnimalStore.pregnancy(animal).isPresent())
+                && AgeController.allowsLove(animal);
     }
 
     // Horses, donkeys, mules, llamas, wolves and ocelots (1.12.2's cats) only breed when tamed, so familiarity tames

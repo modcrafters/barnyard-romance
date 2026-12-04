@@ -14,6 +14,7 @@ import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.ForgeEventFactory;
+import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
@@ -111,7 +112,7 @@ public final class FamiliarityScenarios {
 
     @Scenario
     public static void familiarityPutsAnAdultInLove(ScenarioHelper helper) {
-        EntityCow cow = withFamiliarity(helper, helper.spawn(EntityCow.class, 4.5, 4.5), 0.4);
+        EntityCow cow = withFamiliarity(helper, BreedingScenarios.withSex(helper, helper.spawn(EntityCow.class, 4.5, 4.5), Sex.FEMALE), 0.4);
         helper.rightClick(helper.player(), cow, new ItemStack(Items.WHEAT));
         helper.check(cow.isInLove(), "a familiar cow fed wheat isn't in love");
         helper.succeed();

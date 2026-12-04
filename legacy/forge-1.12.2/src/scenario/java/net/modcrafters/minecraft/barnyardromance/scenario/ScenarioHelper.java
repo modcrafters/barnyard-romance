@@ -10,6 +10,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
@@ -17,7 +18,9 @@ import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 
 import java.util.Objects;
+import java.util.List;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.concurrent.atomic.AtomicInteger;
 
 // What a scenario uses: its plot, the world, players, waits and checks. Positions are relative to the plot's floor
@@ -115,6 +118,20 @@ public final class ScenarioHelper {
 
     public void runAfter(int ticks, Runnable action) {
         run.runAfter(ticks, action);
+    }
+
+    // Runs action on the first tick ready holds (now, if it already does), checking once a tick.
+    public void once(BooleanSupplier ready, Runnable action) {
+        if (ready.getAsBoolean()) {
+            action.run();
+        } else {
+            run.runAfter(1, () -> once(ready, action));
+        }
+    }
+
+    // Every entity of the type in the plot, from below its floor to a few blocks above.
+    public <T extends Entity> List<T> entities(Class<T> type) {
+        return world.getEntitiesWithinAABB(type, new AxisAlignedBB(origin.add(-1, -2, -1), origin.add(size + 1, 6, size + 1)));
     }
 
     public void succeedWhen(Runnable check) {

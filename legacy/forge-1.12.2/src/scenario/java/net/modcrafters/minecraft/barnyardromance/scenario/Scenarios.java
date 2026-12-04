@@ -11,7 +11,9 @@ final class Scenarios {
             BootScenarios.class,
             TraitScenarios.class,
             AgeScenarios.class,
-            FamiliarityScenarios.class
+            FamiliarityScenarios.class,
+            BreedingScenarios.class,
+            CourtshipScenarios.class
     ));
 
     private Scenarios() {

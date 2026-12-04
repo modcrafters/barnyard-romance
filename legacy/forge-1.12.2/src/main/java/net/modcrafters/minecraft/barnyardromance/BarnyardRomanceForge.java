@@ -13,6 +13,8 @@ import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityEvents;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices;
 import net.modcrafters.minecraft.barnyardromance.food.FoodData;
 import net.modcrafters.minecraft.barnyardromance.network.Channel;
+import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyEvents;
+import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancySlices;
 
 import java.nio.file.Path;
 
@@ -33,10 +35,12 @@ public final class BarnyardRomanceForge {
         FoodData.load(configDir.resolve(Constants.MOD_ID));
         Channel.register();
         FamiliaritySlices.register();
+        PregnancySlices.register();
         AnimalDataCapability.register();
         MinecraftForge.EVENT_BUS.register(AnimalDataCapability.class);
         MinecraftForge.EVENT_BUS.register(TraitEvents.class);
         MinecraftForge.EVENT_BUS.register(FamiliarityEvents.class);
+        MinecraftForge.EVENT_BUS.register(PregnancyEvents.class);
         proxy.preInit(configDir);
         Constants.LOG.info("Barnyard Romance common init on {} ({})", "Forge", environmentName());
     }

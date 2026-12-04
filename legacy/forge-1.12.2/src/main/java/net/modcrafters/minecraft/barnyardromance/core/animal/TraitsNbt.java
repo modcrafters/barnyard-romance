@@ -46,12 +46,7 @@ public final class TraitsNbt {
             tag.setUniqueId("fatherId", traits.lineage().father());
         }
         if (traits.sizeRange().isPresent()) {
-            SizeSettings range = traits.sizeRange().get();
-            NBTTagCompound size = new NBTTagCompound();
-            size.setDouble("femaleScale", range.femaleScale());
-            size.setDouble("maleScale", range.maleScale());
-            size.setDouble("scaleVariation", range.variation());
-            tag.setTag("sizeRange", size);
+            tag.setTag("sizeRange", writeSize(traits.sizeRange().get()));
         }
         for (NbtSlice<?> slice : SLICES) {
             writeSlice(slice, traits, tag);
@@ -81,14 +76,25 @@ public final class TraitsNbt {
                 .withBornTick(bornTick)
                 .withLineage(new Lineage(mother, father));
         if (tag.hasKey("sizeRange", 10)) {
-            NBTTagCompound size = tag.getCompoundTag("sizeRange");
-            traits = traits.withSizeRange(new SizeSettings(size.getDouble("femaleScale"), size.getDouble("maleScale"),
-                    size.getDouble("scaleVariation")));
+            traits = traits.withSizeRange(readSize(tag.getCompoundTag("sizeRange")));
         }
         for (NbtSlice<?> slice : SLICES) {
             traits = readSlice(slice, traits, tag);
         }
         return traits;
+    }
+
+    // A size range, as the newer versions save one (an animal's, or a pregnancy's father's).
+    public static NBTTagCompound writeSize(SizeSettings range) {
+        NBTTagCompound size = new NBTTagCompound();
+        size.setDouble("femaleScale", range.femaleScale());
+        size.setDouble("maleScale", range.maleScale());
+        size.setDouble("scaleVariation", range.variation());
+        return size;
+    }
+
+    public static SizeSettings readSize(NBTTagCompound size) {
+        return new SizeSettings(size.getDouble("femaleScale"), size.getDouble("maleScale"), size.getDouble("scaleVariation"));
     }
 
     private static <T> void writeSlice(NbtSlice<T> slice, AnimalTraits traits, NBTTagCompound tag) {
