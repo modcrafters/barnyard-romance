@@ -6,6 +6,7 @@ import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.modcrafters.minecraft.barnyardromance.core.age.AgeController;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.BodySize;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
@@ -43,6 +44,7 @@ public final class TraitEvents {
             if (applied != data.appliedScale()) {
                 TraitSetup.rememberAndApply(animal, false);
             }
+            AgeController.serverTick(animal, animal.world);
         }
         BodySize.keep(animal, data.appliedScale());
     }

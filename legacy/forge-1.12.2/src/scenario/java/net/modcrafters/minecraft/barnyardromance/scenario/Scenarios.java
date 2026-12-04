@@ -9,7 +9,8 @@ final class Scenarios {
     static final List<Class<?>> CLASSES = Collections.unmodifiableList(Arrays.<Class<?>>asList(
             RunnerScenarios.class,
             BootScenarios.class,
-            TraitScenarios.class
+            TraitScenarios.class,
+            AgeScenarios.class
     ));
 
     private Scenarios() {
