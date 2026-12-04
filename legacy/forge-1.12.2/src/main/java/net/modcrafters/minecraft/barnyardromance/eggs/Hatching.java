@@ -11,6 +11,7 @@ import net.modcrafters.minecraft.barnyardromance.breeding.ScaleRoll;
 import net.modcrafters.minecraft.barnyardromance.breeding.SexRoll;
 import net.modcrafters.minecraft.barnyardromance.breeding.api.Parent;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
+import net.modcrafters.minecraft.barnyardromance.herd.HerdBooks;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Lineage;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeRanges;
@@ -20,6 +21,7 @@ import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Familiarity;
 import net.modcrafters.minecraft.hearthlib.util.Jdk;
 
+import java.util.Collections;
 import java.util.Optional;
 
 import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices.CARE;
@@ -63,6 +65,7 @@ public final class Hatching {
                 Constants.LOG.warn("Couldn't hatch a {} egg: the world refused the chick", data.species());
                 return Optional.empty();
             }
+            HerdBooks.born(world, data.mother(), Collections.singletonList(chick));
             return Optional.of(chick);
         } catch (RuntimeException exception) {
             Constants.LOG.error("Failed to hatch a {} egg", data.species(), exception);

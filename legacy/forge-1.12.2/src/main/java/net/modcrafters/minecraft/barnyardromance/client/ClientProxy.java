@@ -21,6 +21,7 @@ import net.modcrafters.minecraft.barnyardromance.core.config.ClientConfig;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalData;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalDataCapability;
 import net.modcrafters.minecraft.barnyardromance.network.AnimalSyncMessage;
+import net.modcrafters.minecraft.barnyardromance.network.ShowBookMessage;
 
 import java.nio.file.Path;
 
@@ -32,6 +33,8 @@ public final class ClientProxy extends CommonProxy {
         ClientConfig.load(configDir.resolve("barnyard_romance-client.json"));
         MinecraftForge.EVENT_BUS.register(SizeRenderer.class);
         MinecraftForge.EVENT_BUS.register(ClientModels.class);
+        MinecraftForge.EVENT_BUS.register(AnimalCards.class);
+        MinecraftForge.EVENT_BUS.register(HeartParticles.class);
         RenderingRegistry.registerEntityRenderingHandler(ThrownFertilizedEgg.class,
                 manager -> new RenderSnowball<>(manager, EggsContent.FERTILIZED_EGG, Minecraft.getMinecraft().getRenderItem()));
     }
@@ -43,6 +46,19 @@ public final class ClientProxy extends CommonProxy {
             return new NestingBoxGui(player.inventory, (NestingBoxTile) entity);
         }
         return null;
+    }
+
+    // A book from the server: opened, or, as a reply, refreshed in place if it's still open.
+    @Override
+    public void showHerdBook(ShowBookMessage message) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        minecraft.addScheduledTask(() -> {
+            if (minecraft.currentScreen instanceof HerdBookGui) {
+                ((HerdBookGui) minecraft.currentScreen).update(message);
+            } else if (message.open()) {
+                minecraft.displayGuiScreen(new HerdBookGui(message));
+            }
+        });
     }
 
     @Override

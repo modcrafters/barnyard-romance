@@ -3,6 +3,8 @@ package net.modcrafters.minecraft.barnyardromance;
 import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggEvents;
+import net.modcrafters.minecraft.barnyardromance.herd.HerdContent;
+import net.modcrafters.minecraft.barnyardromance.herd.HerdEvents;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggSlices;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggsContent;
 import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
@@ -52,6 +54,8 @@ public final class BarnyardRomanceForge {
         MinecraftForge.EVENT_BUS.register(PregnancyEvents.class);
         MinecraftForge.EVENT_BUS.register(EggsContent.class);
         MinecraftForge.EVENT_BUS.register(EggEvents.class);
+        MinecraftForge.EVENT_BUS.register(HerdContent.class);
+        MinecraftForge.EVENT_BUS.register(HerdEvents.class);
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new GuiHandler());
         proxy.preInit(configDir);
         Constants.LOG.info("Barnyard Romance common init on {} ({})", "Forge", environmentName());

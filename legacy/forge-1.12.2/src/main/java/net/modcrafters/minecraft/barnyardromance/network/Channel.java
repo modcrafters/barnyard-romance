@@ -15,5 +15,7 @@ public final class Channel {
 
     public static void register() {
         INSTANCE.registerMessage(AnimalSyncMessage.Handler.class, AnimalSyncMessage.class, 0, Side.CLIENT);
+        INSTANCE.registerMessage(ShowBookMessage.Handler.class, ShowBookMessage.class, 1, Side.CLIENT);
+        INSTANCE.registerMessage(RemoveFromBookMessage.Handler.class, RemoveFromBookMessage.class, 2, Side.SERVER);
     }
 }

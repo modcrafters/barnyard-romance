@@ -67,9 +67,11 @@ final class ScenarioRunner {
         String only = System.getProperty("scenarios.only", "").trim();
         if (!only.isEmpty()) {
             Set<String> names = new HashSet<>(Arrays.asList(only.split("\\s*,\\s*")));
-            // A scenario by its name, or by its class's simple name and its name, as the report writes it.
+            // A scenario by its name, by its class's simple name and its name, as the report writes it, or a whole class
+            // by its simple name.
             all.removeIf(candidate -> !names.contains(candidate.getName())
-                    && !names.contains(candidate.getDeclaringClass().getSimpleName() + "." + candidate.getName()));
+                    && !names.contains(candidate.getDeclaringClass().getSimpleName() + "." + candidate.getName())
+                    && !names.contains(candidate.getDeclaringClass().getSimpleName()));
             if (all.isEmpty()) {
                 throw new IllegalStateException("No scenario is named " + only);
             }

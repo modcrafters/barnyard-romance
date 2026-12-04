@@ -15,6 +15,7 @@ import net.modcrafters.minecraft.barnyardromance.breeding.OffspringRules;
 import net.modcrafters.minecraft.barnyardromance.breeding.SexRoll;
 import net.modcrafters.minecraft.barnyardromance.breeding.api.Parent;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
+import net.modcrafters.minecraft.barnyardromance.herd.HerdBooks;
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Lineage;
@@ -31,6 +32,7 @@ import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -186,6 +188,7 @@ public final class PregnancyController {
     private static void giveBirth(EntityAnimal mother, Pregnancy pregnancy) {
         int count = Math.max(1, pregnancy.litterSize());
         String bornSpecies = null;
+        List<EntityAnimal> young = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             try {
                 EntityAgeable baby = Litter.deliver(mother, pregnancy.litter(), i).orElse(null);
@@ -198,7 +201,9 @@ public final class PregnancyController {
                 if (baby instanceof EntityAnimal) {
                     baby.setGrowingAge(-rememberParents(mother, (EntityAnimal) baby, pregnancy));
                 }
-                mother.world.spawnEntity(baby);
+                if (mother.world.spawnEntity(baby) && baby instanceof EntityAnimal) {
+                    young.add((EntityAnimal) baby);
+                }
                 if (bornSpecies == null) {
                     ResourceLocation key = EntityList.getKey(baby);
                     bornSpecies = key == null ? Species.id(mother) : key.toString();
@@ -207,6 +212,7 @@ public final class PregnancyController {
                 Constants.LOG.warn("Failed to birth a {} offspring", Species.id(mother), exception);
             }
         }
+        HerdBooks.born(mother.world, mother.getUniqueID(), young);
         if (bornSpecies != null) {
             String species = bornSpecies;
             long now = mother.world.getTotalWorldTime();

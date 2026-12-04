@@ -1,0 +1,117 @@
+package net.modcrafters.minecraft.barnyardromance.stats;
+
+import net.minecraft.entity.EntityList;
+import net.minecraft.util.ResourceLocation;
+import net.modcrafters.minecraft.barnyardromance.api.AgeStage;
+import net.modcrafters.minecraft.barnyardromance.api.Sex;
+import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
+import net.modcrafters.minecraft.barnyardromance.core.animal.SizeClasses;
+import net.modcrafters.minecraft.barnyardromance.core.animal.SizeRanges;
+import net.modcrafters.minecraft.barnyardromance.core.config.AgeSettings;
+import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
+import net.modcrafters.minecraft.barnyardromance.eggs.Laying;
+import net.modcrafters.minecraft.barnyardromance.familiarity.Familiarity;
+import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityState;
+import net.modcrafters.minecraft.barnyardromance.familiarity.api.Upkeep;
+import net.modcrafters.minecraft.barnyardromance.pregnancy.BreedingState;
+import net.modcrafters.minecraft.barnyardromance.pregnancy.FertilityRules;
+import net.modcrafters.minecraft.barnyardromance.pregnancy.Pregnancy;
+import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyTime;
+import net.modcrafters.minecraft.barnyardromance.stats.api.AnimalFacts;
+import net.modcrafters.minecraft.hearthlib.text.Text;
+import net.modcrafters.minecraft.hearthlib.util.GameDay;
+
+import java.util.Collections;
+
+import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices.CARE;
+import static net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancySlices.BREEDING;
+
+// Works out every row of the stat sheet from a subject, as the newer versions' FactSheet does, so a loaded animal's
+// card and its herd book page agree. now is the game time, clock the overworld clock. Rows for what 1.12.2 doesn't
+// have (Vigour, milk, shearing, seasons) are left out.
+public final class Facts {
+    private Facts() {
+    }
+
+    public static AnimalFacts of(Subject subject, long now, long clock) {
+        AnimalTraits traits = subject.traits();
+        String species = subject.species();
+        AgeSettings age = BarnyardConfig.current().ageFor(species);
+        AgeStage stage = subject.stage();
+        boolean female = traits.sex() == Sex.FEMALE;
+        long at = subject.shownAt();
+        long today = GameDay.of(clock);
+        FamiliarityState care = traits.get(CARE);
+        BreedingState breeding = traits.get(BREEDING);
+        double familiarity = care.familiarity();
+        Upkeep upkeep = care.upkeep();
+        long lastHandFed = care.lastFedTick();
+        double fertility = FertilityRules.current(breeding, traits.bornTick(), age, at, 1.0, BarnyardConfig.current().tuning());
+        Pregnancy pregnancy = subject.pregnancy();
+        Text breedingText = StatText.breeding(
+                subject.needsTaming(),
+                subject.tamed(),
+                familiarity,
+                stage == AgeStage.YOUNG,
+                female && !FertilityRules.canConceive(fertility, BarnyardConfig.current().tuning()),
+                breeding.loveUntil(),
+                breeding.cooldownUntil(),
+                now
+        );
+        return AnimalFacts.builder(SizeClasses.of(traits.sex(), traits.scale(), SizeRanges.rangeOf(traits, species)).name(), stage)
+                .ageTicks(traits.bornTick() < 0L ? -1L : Math.max(0L, at - traits.bornTick()))
+                .fedToday(upkeep.fedByFeederOn(today) || Familiarity.fedToday(lastHandFed, clock))
+                .fedBy(StatText.feeder(upkeep, today))
+                .ticksSinceFed(lastHandFed < 0L ? -1L : Math.max(0L, clock - lastHandFed))
+                .pregnant(pregnancy != null)
+                .pregnancy(pregnancy == null ? 0.0 : progress(pregnancy, now))
+                .dueTicks(pregnancy == null ? 0L : PregnancyTime.remainingTicks(now, pregnancy.conceivedAt(), pregnancy.durationTicks(), pregnancy.care()))
+                .milk(Text.EMPTY)
+                .familiarity(familiarity)
+                .fertility(female ? fertility : -1.0)
+                .seenTicksAgo(subject.seenTicksAgo())
+                .familiar(subject.familiar())
+                .diedDay(subject.diedDay())
+                .grumpy(subject.alive() && subject.tamed() && !Familiarity.ready(familiarity))
+                .eggs(subject.eggsTomorrow())
+                .cap(subject.cap())
+                .ranAway(upkeep.ranAway())
+                .growthTicks(traits.growthTicks())
+                .weight(traits.weight())
+                .health(subject.health())
+                .maxHealth(subject.maxHealth())
+                .vigour(-1.0)
+                .eggsToday(subject.alive() ? eggsToday(subject, today) : Text.EMPTY)
+                .breeding(breedingText)
+                .father(pregnancy == null ? Text.EMPTY : StatText.father(
+                        SizeClasses.of(Sex.MALE, pregnancy.fatherScale(), SizeRanges.orCurrent(pregnancy.fatherSizeRange(), pregnancy.fatherSpecies())).name(),
+                        pregnancy.fatherSpecies()))
+                .lastBirth(StatText.lastBirth(offspring(breeding.lastBirthSpecies()), breeding.lastBirthTick(), now))
+                .seasonNotes(Collections.<Text>emptyList())
+                .build();
+    }
+
+    public static double progress(Pregnancy pregnancy, long now) {
+        return PregnancyTime.progress(now, pregnancy.conceivedAt(), pregnancy.durationTicks(), pregnancy.care());
+    }
+
+    // The name of what the animal last bore, or empty. 1.12.2's cat is its ocelot.
+    static String offspring(String species) {
+        if (species == null || species.trim().isEmpty()) {
+            return "";
+        }
+        String id = "minecraft:cat".equals(species) ? "minecraft:ocelot" : species;
+        String name = EntityList.getTranslationName(new ResourceLocation(id));
+        return name == null ? "" : net.minecraft.util.text.translation.I18n.translateToLocal("entity." + name + ".name");
+    }
+
+    // A hen counts the eggs she laid today. 1.12.2's roosters father by being near, so they have no row.
+    private static Text eggsToday(Subject subject, long today) {
+        if (subject.baby() || !subject.laysEggs() || subject.traits().sex() != Sex.FEMALE || !subject.layingHen()) {
+            return Text.EMPTY;
+        }
+        Laying laying = subject.laying().day() == today ? subject.laying() : Laying.NONE;
+        Text value = StatText.eggsText(laying.laid(), laying.planned(), subject.traits().get(CARE).hunger().hungryYesterday(today));
+        return value.isEmpty() ? Text.EMPTY : StatText.labelled(StatText.eggRowLabel(true, subject.species()), value);
+    }
+}

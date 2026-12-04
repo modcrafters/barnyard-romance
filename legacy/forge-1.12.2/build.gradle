@@ -124,7 +124,8 @@ processResources {
     from(sharedAssets) {
         include 'blockstates/nesting_box.json', 'models/block/nesting_box.json', 'models/item/nesting_box.json',
                 'models/item/fertilized_egg.json', 'textures/block/nesting_box_*.png', 'textures/item/fertilized_egg.png',
-                'textures/gui/container/nesting_box.png', 'textures/gui/sprites/nesting_box/*.png'
+                'textures/gui/container/nesting_box.png', 'textures/gui/sprites/nesting_box/*.png',
+                'textures/gui/sprites/herd_book/*.png', 'textures/gui/sprites/inspector/*.png', 'textures/particle/*.png'
         into 'assets/barnyard_romance'
     }
     from(sharedFood) {

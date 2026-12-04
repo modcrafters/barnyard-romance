@@ -19,6 +19,7 @@ import net.modcrafters.minecraft.barnyardromance.core.animal.Species;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.config.EggSettings;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
+import net.modcrafters.minecraft.barnyardromance.eggs.api.RoosterNear;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Familiarity;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityCare;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityState;
@@ -210,6 +211,40 @@ public final class EggLaying {
                 hatchTicks,
                 hatchTicks,
                 SizeRanges.rangeOf(motherTraits, species))));
+    }
+
+    // For the herd book: whether a grown male of her kind in range can walk to her. 1.12.2's roosters father without
+    // eating, so one that can reach her counts as fed.
+    public static RoosterNear roosterNear(EntityAnimal hen) {
+        EggSettings settings = settings(hen);
+        String species = Species.id(hen);
+        double rangeSqr = (double) settings.roosterRange() * settings.roosterRange();
+        for (EntityAnimal other : hen.world.getEntitiesWithinAABB(EntityAnimal.class, hen.getEntityBoundingBox().grow(settings.roosterRange()),
+                other -> other != hen && other.isEntityAlive() && !other.isChild() && species.equals(Species.id(other)))) {
+            if (other.getDistanceSq(hen) > rangeSqr) {
+                continue;
+            }
+            Optional<AnimalTraits> traits = AnimalStore.get(other);
+            if (!traits.isPresent() || traits.get().sex() != Sex.MALE) {
+                continue;
+            }
+            AgeStage stage = AgeController.stage(other, traits.get());
+            if ((stage == AgeStage.ADULT || stage == AgeStage.OLD) && Reach.canWalk(other, hen, settings.roosterRange())) {
+                return RoosterNear.FED;
+            }
+        }
+        return RoosterNear.NONE;
+    }
+
+    // For the herd book: a nesting box in range with room for a fertilized egg and no hen in it.
+    public static boolean boxWithRoomNear(EntityAnimal hen) {
+        ItemStack egg = new ItemStack(EggsContent.FERTILIZED_EGG);
+        for (NestingBoxTile box : NestingBoxes.nearby(hen.world, new BlockPos(hen), settings(hen).boxRange())) {
+            if (!box.occupied() && box.canPlaceEgg(egg) >= 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Laid where she stands, the way vanilla lays.

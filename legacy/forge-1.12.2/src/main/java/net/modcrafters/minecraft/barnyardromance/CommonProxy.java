@@ -5,6 +5,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.jspecify.annotations.Nullable;
 import net.modcrafters.minecraft.barnyardromance.network.AnimalSyncMessage;
+import net.modcrafters.minecraft.barnyardromance.network.ShowBookMessage;
 
 import java.nio.file.Path;
 
@@ -20,5 +21,8 @@ public class CommonProxy {
 
     // Client-bound messages: a dedicated server never receives them.
     public void receiveAnimalSync(AnimalSyncMessage message) {
+    }
+
+    public void showHerdBook(ShowBookMessage message) {
     }
 }

@@ -6,6 +6,7 @@ import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggsContent;
+import net.modcrafters.minecraft.barnyardromance.herd.HerdContent;
 
 // The items' models: the newer versions' item model files, which 1.12.2 finds under models/item by name.
 public final class ClientModels {
@@ -16,6 +17,8 @@ public final class ClientModels {
     public static void models(ModelRegistryEvent event) {
         inventory(EggsContent.FERTILIZED_EGG);
         inventory(EggsContent.NESTING_BOX_ITEM);
+        inventory(HerdContent.HERD_BOOK);
+        inventory(HerdContent.HERD_STICK);
     }
 
     private static void inventory(Item item) {
