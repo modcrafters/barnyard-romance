@@ -27,8 +27,23 @@ project(':core').tasks.matching { it.name in ['compileTestJava', 'processTestRes
     enabled = false
 }
 
+// The scenario runner (src/scenario), a mod of its own that plays scripted gameplay on a dedicated server. It builds
+// into its own jar and runs only in runScenarios; checkReleaseJar keeps it out of the release jar.
+sourceSets {
+    scenario {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+    // The runner's own bookkeeping (ScenarioRun) has unit tests.
+    test {
+        compileClasspath += sourceSets.scenario.output
+        runtimeClasspath += sourceSets.scenario.output
+    }
+}
+
 // FML 1.12 opens the folder holding the @Mod class as the mod's resource pack in development.
 sourceSets.main.output.resourcesDir = compileJava.destinationDir
+sourceSets.scenario.output.resourcesDir = compileScenarioJava.destinationDir
 
 minecraft {
     mappings channel: 'snapshot', version: '20171003-1.12'
@@ -99,3 +114,124 @@ jar {
 test {
     useJUnitPlatform()
 }
+
+task scenarioJar(type: Jar) {
+    archiveBaseName = 'barnyard_romance_scenarios-forge-1.12.2'
+    from(sourceSets.scenario.output)
+}
+
+// The release jar holds the mod and core, once each, as Java 8 bytecode, with its access transformer named in the
+// manifest, and nothing of the scenario runner.
+task checkReleaseJar {
+    dependsOn 'reobfJar'
+    doLast {
+        def zip = new java.util.zip.ZipFile(jar.archivePath)
+        try {
+            def names = zip.entries().collect { it.name }
+            def problems = []
+            def scenarioPaths = sourceSets.scenario.output.files.collectMany { dir ->
+                dir.exists() ? fileTree(dir).files.collect { dir.toPath().relativize(it.toPath()).toString().replace('\\', '/') } : []
+            }.findAll { it != 'mcmod.info' }
+            names.findAll { it in scenarioPaths || it.startsWith('net/modcrafters/minecraft/barnyardromance/scenario/') }.each {
+                problems << "it holds the scenario runner's $it"
+            }
+            if (zip.getInputStream(zip.getEntry('mcmod.info')).getText('UTF-8').contains('barnyard_romance_scenarios')) {
+                problems << "its mcmod.info names the scenario mod"
+            }
+            def coreDir = project(':core').sourceSets.main.output.classesDirs.singleFile
+            fileTree(coreDir).include('**/*.class').files.each { file ->
+                def path = coreDir.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+                def count = names.count { it == path }
+                if (count != 1) {
+                    problems << "it has core's $path $count times"
+                }
+            }
+            names.findAll { it.endsWith('.class') }.each { name ->
+                def input = new DataInputStream(zip.getInputStream(zip.getEntry(name)))
+                input.skipBytes(6)
+                def major = input.readUnsignedShort()
+                input.close()
+                if (major > 52) {
+                    problems << "$name is class file version $major, newer than Java 8"
+                }
+            }
+            def jarFile = new java.util.jar.JarFile(jar.archivePath)
+            def manifest = jarFile.manifest
+            jarFile.close()
+            if (manifest?.mainAttributes?.getValue('FMLAT') != 'barnyard_romance_at.cfg') {
+                problems << 'its manifest doesn\'t name the access transformer (FMLAT)'
+            }
+            if (!problems.isEmpty()) {
+                throw new GradleException("${jar.archivePath.name} isn't fit to release:\n  " + problems.join('\n  '))
+            }
+        } finally {
+            zip.close()
+        }
+    }
+}
+build.dependsOn checkReleaseJar, scenarioJar
+
+// Plays every scenario on a dedicated server in run/scenarios, on a fresh superflat world, and fails unless all pass.
+// The report is build/scenarios/report.txt. A Minecraft server needs Mojang's EULA accepted: running this with
+// -Pminecraft.eula=true accepts it (https://aka.ms/MinecraftEULA). -Pscenarios.only=a,b and -Pscenarios.repeat=N pick
+// and repeat scenarios.
+task runScenarios(type: JavaExec) {
+    dependsOn 'prepareRunServer', 'scenarioClasses', 'classes'
+    def serverDir = file('run/scenarios')
+    workingDir serverDir
+    timeout = java.time.Duration.ofMinutes(30)
+    doFirst {
+        if (findProperty('minecraft.eula') != 'true') {
+            throw new GradleException("runScenarios starts a Minecraft server, which needs Mojang's EULA accepted. Run it with -Pminecraft.eula=true to accept it (https://aka.ms/MinecraftEULA).")
+        }
+        def server = tasks.runServer
+        main = server.main
+        classpath = configurations.devSideMarkers + server.classpath + files(sourceSets.scenario.output.classesDirs)
+        environment server.environment
+        ['world', 'logs', 'scenarios'].each { delete new File(serverDir, it) }
+        serverDir.mkdirs()
+        new File(serverDir, 'eula.txt').text = 'eula=true\n'
+        new File(serverDir, 'server.properties').text = [
+                // The void biome spawns no animals while the world generates. spawn-animals stays on: off, the server
+                // deletes every animal, the scenarios' too; the runner turns natural spawning off with doMobSpawning.
+                'online-mode=false', 'level-type=FLAT', 'level-seed=1', 'generate-structures=false',
+                'generator-settings=3;minecraft:bedrock,2*minecraft:dirt,minecraft:grass;127;',
+                'spawn-animals=true', 'spawn-monsters=false', 'spawn-npcs=false', 'spawn-protection=0',
+                'max-tick-time=-1', 'view-distance=4', 'difficulty=1', 'gamemode=0', 'snooper-enabled=false'
+        ].join('\n') + '\n'
+        ['only', 'repeat'].each { key ->
+            if (project.hasProperty("scenarios.$key")) {
+                systemProperty "scenarios.$key", project.property("scenarios.$key")
+            }
+        }
+        ignoreExitValue = true
+    }
+    doLast {
+        def report = new File(serverDir, 'scenarios/report.txt')
+        def copy = file("$buildDir/scenarios/report.txt")
+        copy.parentFile.mkdirs()
+        def log = new File(serverDir, 'logs/latest.log')
+        def problems = []
+        if (report.exists()) {
+            copy.text = report.text
+            println report.text
+            if (report.readLines().any { it.startsWith('FAIL ') }) {
+                problems << 'scenarios failed'
+            }
+        } else {
+            problems << "the server stopped without a report (see ${log})"
+        }
+        if (!log.exists() || !log.text.contains('Barnyard Romance common init on Forge (development)')) {
+            problems << "the log has no start-up line from the mod (see ${log})"
+        }
+        // Gradle 5's JavaExec can't say how the server exited, so the report's last line, which the runner writes only
+        // once every scenario has run, stands for it.
+        if (report.exists() && !(report.readLines().last() ==~ /\d+ passed, 0 failed, of [1-9]\d*/)) {
+            problems << "the report doesn't end with every scenario passed"
+        }
+        if (!problems.isEmpty()) {
+            throw new GradleException('runScenarios: ' + problems.join(', '))
+        }
+    }
+}
+
