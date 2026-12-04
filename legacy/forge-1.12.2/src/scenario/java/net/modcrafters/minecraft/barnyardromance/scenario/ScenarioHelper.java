@@ -1,6 +1,10 @@
 package net.modcrafters.minecraft.barnyardromance.scenario;
 
 import com.mojang.authlib.GameProfile;
+import net.minecraft.network.EnumPacketDirection;
+import net.minecraft.network.NetHandlerPlayServer;
+import net.minecraft.network.NetworkManager;
+import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -14,6 +18,7 @@ import net.minecraftforge.common.util.FakePlayerFactory;
 
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 // What a scenario uses: its plot, the world, players, waits and checks. Positions are relative to the plot's floor
 // corner, with y 0 on the ground, as GameTestHelper's are to its structure on the newer versions.
@@ -22,7 +27,9 @@ public final class ScenarioHelper {
     private final WorldServer world;
     private final BlockPos origin;
     private final int size;
-    private int players;
+    // FakePlayerFactory keeps each fake player by name for good, so every one this run makes gets a new name, and none
+    // carries a sneak or a held item from an earlier scenario.
+    private static final AtomicInteger PLAYERS = new AtomicInteger();
 
     ScenarioHelper(ScenarioRun run, WorldServer world, BlockPos origin, int size) {
         this.run = run;
@@ -60,11 +67,21 @@ public final class ScenarioHelper {
 
     // A fake player of its own, standing in the plot's middle; each call makes another.
     public FakePlayer player() {
-        players++;
-        String name = "scenario" + players;
+        String name = "scenario" + PLAYERS.incrementAndGet();
         FakePlayer player = FakePlayerFactory.get(world, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
         player.setLocationAndAngles(origin.getX() + size / 2.0, origin.getY(), origin.getZ() + size / 2.0, 0.0F, 0.0F);
         player.inventory.clear();
+        return player;
+    }
+
+    // A fake player that is in the world for the rest of the scenario, as a real one would be: needed wherever the game
+    // looks a player up by their id, such as a pet finding its owner.
+    public FakePlayer playerInWorld() {
+        FakePlayer player = player();
+        // Packets to it (particles, sounds near it) go nowhere instead of failing on a missing connection.
+        new NetHandlerPlayServer(world.getMinecraftServer(), new NetworkManager(EnumPacketDirection.SERVERBOUND), player);
+        world.playerEntities.add(player);
+        run.cleanUp(() -> world.playerEntities.remove(player));
         return player;
     }
 
@@ -76,6 +93,24 @@ public final class ScenarioHelper {
 
     public void setDayTime(long time) {
         world.setWorldTime(time);
+    }
+
+    // Moves the overworld clock (which daily limits count by) for the rest of the scenario, and puts it back after.
+    public void setClock(long time) {
+        long before = world.getWorldTime();
+        run.cleanUp(() -> world.setWorldTime(before));
+        world.setWorldTime(time);
+    }
+
+    // Uses config for the rest of the scenario, and puts the one before back after.
+    public void useConfig(String json) {
+        BarnyardConfig before = BarnyardConfig.current();
+        run.cleanUp(() -> BarnyardConfig.set(before));
+        BarnyardConfig.set(BarnyardConfig.parse(json));
+    }
+
+    public void cleanUp(Runnable action) {
+        run.cleanUp(action);
     }
 
     public void runAfter(int ticks, Runnable action) {

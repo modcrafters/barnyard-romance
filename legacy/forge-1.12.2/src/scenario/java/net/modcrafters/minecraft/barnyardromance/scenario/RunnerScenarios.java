@@ -29,9 +29,19 @@ public final class RunnerScenarios {
         });
     }
 
+    // An empty world stops ticking its entities after 300 ticks; the runner keeps them going for the whole run.
+    @Scenario(timeoutTicks = 400)
+    public static void animalsKeepLivingPastAnEmptyWorldsLimit(ScenarioHelper helper) {
+        EntityCow cow = helper.spawn(EntityCow.class, 4.5, 4.5);
+        helper.runAfter(310, () -> {
+            helper.check(cow.ticksExisted >= 300, "the cow has lived " + cow.ticksExisted + " ticks of 310");
+            helper.succeed();
+        });
+    }
+
     @Scenario
     public static void setDayTimeMovesTheClock(ScenarioHelper helper) {
-        helper.setDayTime(24000L * 3 + 6000L);
+        helper.setClock(24000L * 3 + 6000L);
         helper.runAfter(1, () -> {
             helper.checkEquals(24000L * 3 + 6000L, helper.world().getWorldTime(), "the world time");
             helper.succeed();

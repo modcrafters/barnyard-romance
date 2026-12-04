@@ -72,7 +72,9 @@ public final class TraitScenarios {
         helper.runAfter(2, () -> calf.setGrowingAge(0));
         helper.succeedWhen(() -> {
             helper.check(!calf.isChild(), "the calf has grown up");
-            helper.checkEquals(1.3, AnimalDataCapability.get(calf).appliedScale(), "the grown cow's applied scale");
+            helper.check(calf.isEntityAlive(), "the calf is dead");
+            helper.checkEquals(1.3, AnimalDataCapability.get(calf).appliedScale(), "the grown cow's applied scale (age "
+                    + calf.getGrowingAge() + ", traits " + AnimalStore.get(calf) + ")");
             helper.check(Math.abs(calf.width - calf.ageWidth * 1.3F) < 1.0e-4F, "the grown cow is " + calf.width + " wide");
         });
     }

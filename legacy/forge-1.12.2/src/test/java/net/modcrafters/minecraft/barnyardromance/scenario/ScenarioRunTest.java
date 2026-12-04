@@ -116,4 +116,37 @@ class ScenarioRunTest {
         assertEquals(ScenarioRun.Status.FAILED, run.status());
         assertEquals("first", run.message());
     }
+
+    @Test
+    void cleanUpsRunLastFirstAndEvenAfterAFailure() {
+        ScenarioRun run = new ScenarioRun("a", 20);
+        StringBuilder order = new StringBuilder();
+        run.start(() -> {
+            run.cleanUp(() -> order.append("first "));
+            run.cleanUp(() -> {
+                order.append("second ");
+                throw new IllegalStateException("broken");
+            });
+            run.fail("the cow ran off");
+        });
+        run.runCleanUps();
+
+        assertEquals("second first ", order.toString());
+        assertEquals("the cow ran off", run.message());
+    }
+
+    @Test
+    void aBrokenCleanUpFailsAPassedScenario() {
+        ScenarioRun run = new ScenarioRun("a", 20);
+        run.start(() -> {
+            run.cleanUp(() -> {
+                throw new IllegalStateException("the clock is stuck");
+            });
+            run.succeed();
+        });
+        run.runCleanUps();
+
+        assertEquals(ScenarioRun.Status.FAILED, run.status());
+        assertEquals("Clean-up failed: the clock is stuck", run.message());
+    }
 }

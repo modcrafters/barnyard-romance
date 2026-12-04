@@ -16,10 +16,12 @@ public final class ScenarioRun {
     private final int timeoutTicks;
     private final List<Delayed> delayed = new ArrayList<>();
     private final List<Runnable> conditions = new ArrayList<>();
+    private final List<Runnable> cleanUps = new ArrayList<>();
     private Status status = Status.RUNNING;
     private String message = "";
     private int tick;
     private Throwable lastWait;
+    private Throwable cause;
 
     public ScenarioRun(String name, int timeoutTicks) {
         this.name = name;
@@ -44,6 +46,11 @@ public final class ScenarioRun {
         return tick;
     }
 
+    // What it failed on, when that was something thrown; null otherwise.
+    public Throwable cause() {
+        return cause;
+    }
+
     public boolean finished() {
         return status != Status.RUNNING;
     }
@@ -61,6 +68,26 @@ public final class ScenarioRun {
     // Passes on the first tick check runs without throwing. Until then it's waiting, not failing.
     public void succeedWhen(Runnable check) {
         conditions.add(check);
+    }
+
+    // Runs once the scenario has ended, passed or failed, last added first: puts back what it changed in the world.
+    public void cleanUp(Runnable action) {
+        cleanUps.add(0, action);
+    }
+
+    // Each clean-up runs even when an earlier one throws; a throwing clean-up fails a scenario that passed.
+    public void runCleanUps() {
+        for (Runnable action : cleanUps) {
+            try {
+                action.run();
+            } catch (RuntimeException | AssertionError e) {
+                if (status == Status.PASSED) {
+                    status = Status.FAILED;
+                    message = "Clean-up failed: " + describe(e);
+                }
+            }
+        }
+        cleanUps.clear();
     }
 
     public void succeed() {
@@ -115,6 +142,9 @@ public final class ScenarioRun {
         try {
             action.run();
         } catch (RuntimeException | AssertionError e) {
+            if (status == Status.RUNNING) {
+                cause = e;
+            }
             fail(describe(e));
         }
     }

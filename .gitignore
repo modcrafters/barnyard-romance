@@ -31,3 +31,6 @@ runs
 
 # generated drafts (image prompts and candidates)
 output/
+
+# ForgeGradle 3 writes the 1.12.2 build's logs beside it.
+/legacy/forge-1.12.2/logs/

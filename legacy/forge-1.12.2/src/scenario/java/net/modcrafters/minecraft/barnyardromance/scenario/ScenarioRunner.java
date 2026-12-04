@@ -67,7 +67,9 @@ final class ScenarioRunner {
         String only = System.getProperty("scenarios.only", "").trim();
         if (!only.isEmpty()) {
             Set<String> names = new HashSet<>(Arrays.asList(only.split("\\s*,\\s*")));
-            all.removeIf(candidate -> !names.contains(candidate.getName()));
+            // A scenario by its name, or by its class's simple name and its name, as the report writes it.
+            all.removeIf(candidate -> !names.contains(candidate.getName())
+                    && !names.contains(candidate.getDeclaringClass().getSimpleName() + "." + candidate.getName()));
             if (all.isEmpty()) {
                 throw new IllegalStateException("No scenario is named " + only);
             }
@@ -84,6 +86,9 @@ final class ScenarioRunner {
 
     // Called at the end of every server tick.
     void tick() {
+        // A world with no players stops ticking its entities 300 ticks after the last one left; a scenario's animals
+        // must keep living, however long the run has gone on.
+        world.resetUpdateEntityTick();
         if (run != null) {
             run.tick();
             if (run.finished()) {
@@ -131,13 +136,18 @@ final class ScenarioRunner {
     }
 
     private void finish() {
+        run.runCleanUps();
         String name = method.getDeclaringClass().getSimpleName() + "." + method.getName();
         if (run.status() == ScenarioRun.Status.PASSED) {
             lines.add("PASS " + name + " (" + run.ticks() + " ticks)");
         } else {
             failed++;
             lines.add("FAIL " + name + " at tick " + run.ticks() + ": " + run.message());
-            Constants.LOG.error("Scenario {} failed at tick {}: {}", name, run.ticks(), run.message());
+            if (run.cause() instanceof AssertionError || run.cause() == null) {
+                Constants.LOG.error("Scenario {} failed at tick {}: {}", name, run.ticks(), run.message());
+            } else {
+                Constants.LOG.error("Scenario {} failed at tick {}: {}", name, run.ticks(), run.message(), run.cause());
+            }
         }
         plots.clear(origin, size);
         run = null;
