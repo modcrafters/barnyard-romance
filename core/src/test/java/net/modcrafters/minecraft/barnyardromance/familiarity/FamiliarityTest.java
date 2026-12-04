@@ -71,6 +71,12 @@ class FamiliarityTest {
     }
 
     @Test
+    void aNewbornWithFamiliarityIsFarmRaised() {
+        assertEquals(FamiliarityState.NONE.fed(0.4, -1L).withOrigin(Origin.FARM), Familiarity.newborn(0.8));
+        assertEquals(FamiliarityState.NONE, Familiarity.newborn(0.0));
+    }
+
+    @Test
     void aFedAnimalShowsTheTimeUntilTheNextFeed() {
         assertEquals(0L, Familiarity.ticksUntilFeed(-1L, 100L));
         assertEquals(18_000L, Familiarity.ticksUntilFeed(0L, 0L));

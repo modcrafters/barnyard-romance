@@ -57,9 +57,7 @@ final class FamiliarityApiImpl implements FamiliarityApi {
 
     @Override
     public AnimalTraits withNewbornFamiliarity(AnimalTraits newborn, double nutrition) {
-        double familiarity = Familiarity.inherited(nutrition);
-        // Born into your care: farm-raised as soon as it has any familiarity at all.
-        return newborn.with(CARE, FamiliarityState.NONE.fed(familiarity, -1L).withOrigin(familiarity > 0.0 ? Origin.FARM : Origin.UNKNOWN));
+        return newborn.with(CARE, Familiarity.newborn(nutrition));
     }
 
     @Override

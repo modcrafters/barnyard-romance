@@ -115,6 +115,13 @@ public final class Familiarity {
         return Jdk.clamp(mother, 0.0, 1.0) / 2.0;
     }
 
+    // A newborn's familiarity from its nutrition (see OffspringRules): born into your care, it's farm-raised as soon as
+    // it has any familiarity at all.
+    public static FamiliarityState newborn(double nutrition) {
+        double familiarity = inherited(nutrition);
+        return FamiliarityState.NONE.fed(familiarity, -1L).withOrigin(familiarity > 0.0 ? Origin.FARM : Origin.UNKNOWN);
+    }
+
     // A tamed animal below the threshold is grumpy (see FamiliarityCare), and says so next to its familiarity.
     public static Text text(double familiarity, boolean tamed) {
         return tamed && !ready(familiarity) ? Text.of("gui.barnyard_romance.inspector.grumpy", percent(familiarity)) : percent(familiarity);
