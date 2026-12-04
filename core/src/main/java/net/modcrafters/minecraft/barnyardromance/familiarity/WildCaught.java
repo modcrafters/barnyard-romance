@@ -1,12 +1,14 @@
 package net.modcrafters.minecraft.barnyardromance.familiarity;
 
 import net.modcrafters.minecraft.barnyardromance.core.config.Tuning;
-import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 
 // An animal first won over as an adult never becomes fully familiar: livestock top out at wildFamiliarityCap, and
 // pets (wolves, cats, the horse family), who live closer to you, at wildPetFamiliarityCap. Animals raised from
 // young have no cap.
 public final class WildCaught {
+    // A pet that has just been tamed can miss a week of meals before it turns grumpy.
+    public static final int TAMING_GRACE_DAYS = 7;
+
     private WildCaught() {
     }
 
@@ -26,10 +28,14 @@ public final class WildCaught {
 
     // Every familiarity gain goes through here: the first one decides the origin, and a wild animal is held at its
     // cap, even one that was above it before its origin was known.
-    public static AnimalTraits raise(AnimalTraits traits, double familiarity, long lastFedTick, boolean grown, boolean pet, Tuning tuning) {
-        FamiliarityState care = traits.get(FamiliaritySlices.CARE);
+    public static FamiliarityState raise(FamiliarityState care, double familiarity, long lastFedTick, boolean grown, boolean pet, Tuning tuning) {
         Origin origin = familiarity > 0.0 ? decide(care.origin(), grown) : care.origin();
-        return traits.with(FamiliaritySlices.CARE, care.fed(Math.min(familiarity, cap(origin, pet, tuning)), lastFedTick).withOrigin(origin));
+        return care.fed(Math.min(familiarity, cap(origin, pet, tuning)), lastFedTick).withOrigin(origin);
+    }
+
+    // Where a newly tamed pet starts: a week's hunger above the threshold.
+    public static double tamingGrace(Tuning tuning) {
+        return Math.min(1.0, tuning.familiarityThreshold() + TAMING_GRACE_DAYS * tuning.familiarityHungerLoss());
     }
 
     public static double tamingGrace(double grace, Origin origin, boolean grown, Tuning tuning) {
