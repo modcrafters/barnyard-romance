@@ -49,9 +49,12 @@ minecraft {
     mappings channel: 'snapshot', version: '20171003-1.12'
     accessTransformer = file('src/main/resources/META-INF/barnyard_romance_at.cfg')
     runs {
+        // The newer versions' dev client: a big window and the herd sticks in the creative tab.
         client {
             workingDirectory project.file('run/client')
             forceExit false
+            args '--width', '2560', '--height', '1440'
+            property 'barnyard_romance.herd_sticks', 'true'
         }
         server {
             workingDirectory project.file('run/server')
