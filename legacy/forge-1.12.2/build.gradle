@@ -127,6 +127,10 @@ processResources {
                 'textures/gui/container/nesting_box.png', 'textures/gui/sprites/nesting_box/*.png',
                 'textures/gui/sprites/herd_book/*.png', 'textures/gui/sprites/inspector/*.png', 'textures/particle/*.png'
         into 'assets/barnyard_romance'
+        // A 1.12.2 block state names its model without the block/ folder, which it adds itself (ModelFilesTest).
+        filesMatching('blockstates/*.json') {
+            filter { line -> line.replace('"barnyard_romance:block/', '"barnyard_romance:') }
+        }
     }
     from(sharedFood) {
         include 'diets/*.json', 'foods/*.json'
