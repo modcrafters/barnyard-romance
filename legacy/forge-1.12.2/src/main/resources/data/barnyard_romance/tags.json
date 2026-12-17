@@ -61,6 +61,12 @@
   "barnyard_romance:milk_buckets": {
     "items": ["minecraft:milk_bucket", "barnyard_romance:sheep_milk_bucket"]
   },
+  "barnyard_romance:pails": {
+    "items": ["barnyard_romance:wooden_pail", "barnyard_romance:copper_pail", "barnyard_romance:iron_pail"]
+  },
+  "barnyard_romance:pail_fluids": {
+    "fluids": ["milk", "sheep_milk"]
+  },
   "barnyard_romance:superfood/golden": {
     "items": ["minecraft:golden_carrot", "minecraft:speckled_melon"]
   }

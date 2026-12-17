@@ -19,7 +19,8 @@ final class Scenarios {
             UpkeepScenarios.class,
             FeederScenarios.class,
             SuperfoodScenarios.class,
-            MilkScenarios.class
+            MilkScenarios.class,
+            PailScenarios.class
     ));
 
     private Scenarios() {

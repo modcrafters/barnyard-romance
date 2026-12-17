@@ -19,8 +19,11 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.oredict.OreDictionary;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
+import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Species;
 import net.modcrafters.minecraft.barnyardromance.core.animal.TraitsNbt;
@@ -33,14 +36,24 @@ import net.modcrafters.minecraft.barnyardromance.familiarity.Origin;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Refusals;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Refusable;
 import net.modcrafters.minecraft.barnyardromance.food.FoodData;
+import net.modcrafters.minecraft.barnyardromance.herd.HerdBookData;
+import net.modcrafters.minecraft.barnyardromance.herd.HerdBooks;
+import net.modcrafters.minecraft.barnyardromance.herd.HerdContent;
+import net.modcrafters.minecraft.barnyardromance.herd.HerdEntry;
+import net.modcrafters.minecraft.barnyardromance.herd.HerdStatus;
 import net.modcrafters.minecraft.barnyardromance.milk.Lactation;
 import net.modcrafters.minecraft.barnyardromance.milk.MilkActions;
 import net.modcrafters.minecraft.barnyardromance.milk.MilkContent;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.MateTask;
 import net.modcrafters.minecraft.barnyardromance.shear.ShearActions;
 import net.modcrafters.minecraft.barnyardromance.shear.ShearRules;
+import net.modcrafters.minecraft.barnyardromance.stats.api.StatKind;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -251,7 +264,54 @@ public final class MilkScenarios {
         helper.succeed();
     }
 
+    // Any food can start milk: a pack's food file with startsMilk, eaten as an ordinary meal.
+    @Scenario
+    public static void ordinaryFoodCanStartMilk(ScenarioHelper helper) throws IOException {
+        EntityCow cow = withFamiliarity(helper, female(helper, EntityCow.class), 0.5);
+        Path pack = Files.createTempDirectory("barnyard-pack");
+        Files.createDirectories(pack.resolve("foods"));
+        Files.write(pack.resolve("foods/milk_carrot.json"),
+                "{ \"species\": [\"minecraft:cow\"], \"items\": \"carrot\", \"effects\": { \"startsMilk\": true } }".getBytes(StandardCharsets.UTF_8));
+        Path config = Loader.instance().getConfigDir().toPath().resolve(Constants.MOD_ID);
+        helper.cleanUp(() -> FoodData.load(config));
+        FoodData.load(pack);
+
+        helper.rightClick(helper.player(), cow, new ItemStack(Items.CARROT));
+
+        helper.check(traits(helper, cow).get(LACTATION).hasMilk(helper.world().getTotalWorldTime(), keep()),
+                "a carrot with startsMilk didn't start the cow's milk");
+        helper.succeed();
+    }
+
     // --- CareGameTests ---
+
+    // Hungry on days 10 and 11, so on day 12 she has no milk, and the herd book agrees.
+    @Scenario
+    public static void hungryCowGivesNoMilkNextDay(ScenarioHelper helper) {
+        EntityCow cow = mother(helper, EntityCow.class, 0.5);
+        HerdBooks.register(new ItemStack(HerdContent.HERD_BOOK), cow);
+        FamiliarityCare.settle(cow, clock(10L));
+        long clock = clock(12L) + 1_000L;
+        helper.setClock(clock);
+        EntityPlayer player = helper.player();
+
+        helper.rightClick(player, cow, new ItemStack(Items.BUCKET));
+
+        helper.checkEquals(Items.BUCKET, player.getHeldItemMainhand().getItem(), "what a cow that went hungry yesterday gave");
+        long now = helper.world().getTotalWorldTime();
+        HerdEntry entry = HerdStatus.entry(HerdBooks.capture(cow, now).orElseThrow(AssertionError::new),
+                HerdBookData.get(helper.world()).ledger().node(cow.getUniqueID()), now, clock, true);
+        int left = -1;
+        for (HerdEntry.Line line : entry.lines()) {
+            if (line.kind() == StatKind.MILK && line.text() instanceof TextComponentTranslation) {
+                Object[] args = ((TextComponentTranslation) line.text()).getFormatArgs();
+                // milk_flowing(left, perDay) while she nurses, milk_left(time, left, perDay) after.
+                left = ((Number) args[args.length - 2]).intValue();
+            }
+        }
+        helper.checkEquals(0, left, "the milkings the herd book shows left");
+        helper.succeed();
+    }
 
     // A hungry day is just a day she isn't milked: it counts towards drying up like any other.
     @Scenario

@@ -1,5 +1,11 @@
 {
   "ingredients": {
     "tag": "net.modcrafters.minecraft.barnyardromance.food.TagIngredientFactory"
+  },
+  "recipes": {
+    "milk_conversion": "net.modcrafters.minecraft.barnyardromance.pail.MilkConversionRecipe$Factory"
+  },
+  "conditions": {
+    "config_enabled": "net.modcrafters.minecraft.barnyardromance.pail.ConfigEnabledCondition"
   }
 }

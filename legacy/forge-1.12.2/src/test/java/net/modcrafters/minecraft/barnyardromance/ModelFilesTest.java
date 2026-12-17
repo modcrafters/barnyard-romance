@@ -3,6 +3,7 @@ package net.modcrafters.minecraft.barnyardromance;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.modcrafters.minecraft.barnyardromance.pail.PailTints;
 
 import org.junit.jupiter.api.Test;
 
@@ -86,6 +87,20 @@ class ModelFilesTest {
         assertNotNull(url, "no sheep milk bucket model on the test classpath");
         JsonObject textures = read(Paths.get(url.toURI())).getAsJsonObject("textures");
         assertEquals("minecraft:items/bucket_milk", textures.get("layer0").getAsString());
+    }
+
+    // The newer versions tint the metal pails in their item model definitions (items/*.json), which 1.12.2 doesn't read:
+    // ClientModels tints them with PailTints, which must match.
+    @Test
+    void theMetalPailsTintsMatchTheSharedDefinitions() throws IOException {
+        Path items = Paths.get("../../src/main/resources/assets/" + NAMESPACE + "/items");
+        assertEquals(PailTints.COPPER, defaultTint(items.resolve("copper_pail.json")));
+        assertEquals(PailTints.IRON, defaultTint(items.resolve("iron_pail.json")));
+    }
+
+    private static int defaultTint(Path definition) throws IOException {
+        JsonObject tint = read(definition).getAsJsonObject("model").getAsJsonArray("tints").get(0).getAsJsonObject();
+        return tint.get("default").getAsInt() & 0xFFFFFF;
     }
 
     private static void checkModels(Path assets, JsonElement models, String where, List<String> missing) {

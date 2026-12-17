@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "M M",
+    " M "
+  ],
+  "key": {
+    "S": { "item": "minecraft:stick" },
+    "M": { "type": "forge:ore_dict", "ore": "ingotIron" }
+  },
+  "result": { "item": "barnyard_romance:iron_pail" }
+}

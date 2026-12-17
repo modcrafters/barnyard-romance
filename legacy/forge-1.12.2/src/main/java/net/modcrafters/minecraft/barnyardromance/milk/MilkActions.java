@@ -10,6 +10,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraftforge.oredict.OreDictionary;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.api.SizeClass;
@@ -34,6 +35,7 @@ import net.modcrafters.minecraft.barnyardromance.food.FoodData;
 import net.modcrafters.minecraft.barnyardromance.food.ItemMatch;
 import net.modcrafters.minecraft.barnyardromance.food.api.Feed;
 import net.modcrafters.minecraft.barnyardromance.milk.api.MilkStatus;
+import net.modcrafters.minecraft.barnyardromance.pail.PailMilking;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
@@ -57,6 +59,8 @@ public final class MilkActions {
     }
 
     // What milking gives, and the sound it makes.
+    private static final String BUCKET = "minecraft:bucket";
+
     public static final class Milk {
         private final Item result;
         private final SoundEvent sound;
@@ -76,15 +80,17 @@ public final class MilkActions {
     }
 
     // What the held item milks the animal into: the item has to be one of the species' milking items and the entry's
-    // result has to exist. An entry naming the item beats one naming a tag it's in, wherever each is in the list.
+    // result has to exist. An entry naming the item beats one naming a tag it's in, wherever each is in the list, and
+    // for a pail, last, comes the empty bucket's, so every species milked with a bucket fills a pail with the same milk.
     public static Optional<Milk> milkFor(EntityAnimal animal, ItemStack held) {
         MilkSettings settings = BarnyardConfig.current().milkFor(Species.id(animal));
         if (settings.entries().isEmpty() || held.isEmpty()) {
             return Optional.empty();
         }
-        for (boolean byTag : new boolean[]{false, true}) {
+        int ways = PailMilking.isPail(held) ? 3 : 2;
+        for (int way = 0; way < ways; way++) {
             for (MilkEntry entry : settings.entries()) {
-                if (byTag ? inTag(entry.bucket(), held) : entry.bucket().equals(id(held))) {
+                if (names(way, entry, held)) {
                     Optional<Milk> milk = resolve(entry);
                     if (milk.isPresent()) {
                         return milk;
@@ -93,6 +99,14 @@ public final class MilkActions {
             }
         }
         return Optional.empty();
+    }
+
+    // Whether the entry names the held item the way-th way: by its id, by a tag it's in, or as the empty bucket.
+    private static boolean names(int way, MilkEntry entry, ItemStack held) {
+        if (way == 0) {
+            return entry.bucket().equals(id(held));
+        }
+        return way == 1 ? inTag(entry.bucket(), held) : entry.bucket().equals(BUCKET);
     }
 
     // Whether any of the species' milk entries resolves: the animal is a milk animal, whatever it's milked with.
@@ -121,6 +135,11 @@ public final class MilkActions {
         if (settings.entries().isEmpty() && !settings.fromConfig() || !isMilkingItem(config.milkingItems(), held)) {
             return false;
         }
+        // A pail only ever fills from an entry that resolves: one that names it but gives this animal nothing leaves
+        // it doing nothing too, rather than passing the click on to the pail's own use.
+        if (PailMilking.isPail(held)) {
+            return !milkFor(animal, held).isPresent();
+        }
         for (MilkEntry entry : settings.entries()) {
             if (entry.bucket().equals(id(held)) || inTag(entry.bucket(), held)) {
                 return false;
@@ -129,9 +148,10 @@ public final class MilkActions {
         return true;
     }
 
-    // Whether the held item milks some species: milkingItems names its id, or a #tag it's in.
+    // Whether the held item milks some species: milkingItems names its id, or a #tag it's in. A pail milks wherever the
+    // empty bucket does.
     static boolean isMilkingItem(Set<String> items, ItemStack held) {
-        if (items.contains(id(held))) {
+        if (items.contains(id(held)) || PailMilking.isPail(held) && items.contains(BUCKET)) {
             return true;
         }
         for (String item : items) {
@@ -209,6 +229,18 @@ public final class MilkActions {
             return false;
         }
         boolean remote = animal.world.isRemote;
+        boolean pail = PailMilking.isPail(stack);
+        // A pail that can't take this milk, being full or holding another, is turned away before any rule runs, so the
+        // animal keeps her milking, her familiarity and her chance to refuse.
+        if (pail && !PailMilking.fits(stack, milk.get().result())) {
+            if (!remote) {
+                Optional<ITextComponent> refusal = PailMilking.refusal(stack, milk.get().result());
+                if (refusal.isPresent()) {
+                    player.sendStatusMessage(refusal.get(), true);
+                }
+            }
+            return true;
+        }
         AnimalTraits traits = remote ? tracked.get() : FamiliarityCare.settle(animal).orElse(tracked.get());
         Tuning tuning = BarnyardConfig.current().tuning();
         long now = animal.world.getTotalWorldTime();
@@ -239,7 +271,13 @@ public final class MilkActions {
             refuseMilking(animal, player);
             return true;
         }
-        give(player, hand, stack, new ItemStack(milk.get().result()));
+        // A pail fills where it is, in either hand and in creative mode too, where a bucket would stay as it is and a
+        // new milk bucket be handed over.
+        if (pail) {
+            PailMilking.fill(stack, milk.get().result());
+        } else {
+            give(player, hand, stack, new ItemStack(milk.get().result()));
+        }
         animal.world.playSound(null, animal.posX, animal.posY, animal.posZ, milk.get().sound(), SoundCategory.PLAYERS, 1.0F, 1.0F);
         AnimalStore.set(animal, traits.with(LACTATION, traits.get(LACTATION).milked(now, clock, tuning.milkKeepsFlowingTicks())));
         FamiliarityCare.spend(animal, tuning.familiarityMilkingCost());

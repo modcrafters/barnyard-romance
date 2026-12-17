@@ -2,13 +2,18 @@ package net.modcrafters.minecraft.barnyardromance.client;
 
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.item.Item;
+import net.minecraftforge.client.event.ColorHandlerEvent;
 import net.minecraftforge.client.event.ModelRegistryEvent;
+import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggsContent;
 import net.modcrafters.minecraft.barnyardromance.feed.FeedContent;
 import net.modcrafters.minecraft.barnyardromance.herd.HerdContent;
 import net.modcrafters.minecraft.barnyardromance.milk.MilkContent;
+import net.modcrafters.minecraft.barnyardromance.pail.MilkFluids;
+import net.modcrafters.minecraft.barnyardromance.pail.PailContent;
+import net.modcrafters.minecraft.barnyardromance.pail.PailTints;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyContent;
 
 // The items' models: the newer versions' item model files, which 1.12.2 finds under models/item by name.
@@ -29,6 +34,23 @@ public final class ClientModels {
         inventory(PregnancyContent.GOLDEN_BRAN);
         inventory(MilkContent.DAIRY_MASH);
         inventory(MilkContent.SHEEP_MILK_BUCKET);
+        inventory(PailContent.WOODEN_PAIL);
+        inventory(PailContent.COPPER_PAIL);
+        inventory(PailContent.IRON_PAIL);
+    }
+
+    // The metal pails' grey textures take their metal's tint on the first layer.
+    @SubscribeEvent
+    public static void colours(ColorHandlerEvent.Item event) {
+        event.getItemColors().registerItemColorHandler((stack, layer) -> layer == 0 ? PailTints.COPPER : PailTints.NONE, PailContent.COPPER_PAIL);
+        event.getItemColors().registerItemColorHandler((stack, layer) -> layer == 0 ? PailTints.IRON : PailTints.NONE, PailContent.IRON_PAIL);
+    }
+
+    // The milks have no block, so nothing else asks for their texture.
+    @SubscribeEvent
+    public static void sprites(TextureStitchEvent.Pre event) {
+        event.getMap().registerSprite(MilkFluids.STILL_TEXTURE);
+        event.getMap().registerSprite(MilkFluids.FLOW_TEXTURE);
     }
 
     private static void inventory(Item item) {

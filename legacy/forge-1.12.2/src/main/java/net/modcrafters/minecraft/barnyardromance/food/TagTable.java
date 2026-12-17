@@ -16,7 +16,9 @@ import java.util.Set;
 
 // 1.12.2 has no item tags, so the tags the diets and food files name are looked up here (tags.json): each tag holds
 // items ("ns:path", or "ns:path@meta" for one metadata value), other tags ("#ns:path") and ore dictionary names, where
-// a trailing * matches every ore name starting with the rest. A tag the table doesn't know matches nothing.
+// a trailing * matches every ore name starting with the rest. A tag the table doesn't know matches nothing. A tag may
+// also hold fluids by their Forge names ("fluids"), as barnyard_romance:pail_fluids does, for 1.12.2 has no fluid tags
+// either.
 public final class TagTable {
     public static final TagTable EMPTY = new TagTable(Collections.<String, Entry>emptyMap());
 
@@ -51,7 +53,7 @@ public final class TagTable {
             for (String item : items) {
                 keys.add(ItemKey.parse(item));
             }
-            tags.put(name, new Entry(keys, nested, strings(body, "ore", name)));
+            tags.put(name, new Entry(keys, nested, strings(body, "ore", name), strings(body, "fluids", name)));
         }
         return new TagTable(Collections.unmodifiableMap(tags));
     }
@@ -103,7 +105,8 @@ public final class TagTable {
     }
 
     // What a tag holds, its nested tags' contents included: items as written ("ns:path" or "ns:path@meta"), then
-    // ore names or patterns. For showing a tag's items, as a recipe does; matches says whether a stack is in it.
+    // ore names or patterns, then fluids. For showing a tag's items, as a recipe does; matches says whether a stack is
+    // in it.
     public Listing list(String tag) {
         Listing listing = new Listing();
         list(tag, listing, new HashSet<String>());
@@ -126,6 +129,11 @@ public final class TagTable {
                 listing.ore.add(ore);
             }
         }
+        for (String fluid : entry.fluids) {
+            if (!listing.fluids.contains(fluid)) {
+                listing.fluids.add(fluid);
+            }
+        }
         for (String other : entry.tags) {
             list(other, listing, seen);
         }
@@ -134,6 +142,7 @@ public final class TagTable {
     public static final class Listing {
         private final List<String> items = new ArrayList<>();
         private final List<String> ore = new ArrayList<>();
+        private final List<String> fluids = new ArrayList<>();
 
         public List<String> items() {
             return Collections.unmodifiableList(items);
@@ -141,6 +150,10 @@ public final class TagTable {
 
         public List<String> ore() {
             return Collections.unmodifiableList(ore);
+        }
+
+        public List<String> fluids() {
+            return Collections.unmodifiableList(fluids);
         }
     }
 
@@ -184,11 +197,13 @@ public final class TagTable {
         final List<ItemKey> items;
         final List<String> tags;
         final List<String> ore;
+        final List<String> fluids;
 
-        Entry(List<ItemKey> items, List<String> tags, List<String> ore) {
+        Entry(List<ItemKey> items, List<String> tags, List<String> ore, List<String> fluids) {
             this.items = items;
             this.tags = tags;
             this.ore = ore;
+            this.fluids = fluids;
         }
     }
 

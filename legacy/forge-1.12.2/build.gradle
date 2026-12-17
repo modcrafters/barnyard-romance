@@ -133,6 +133,10 @@ def sharedFeedsFrom = file('../../src/main/resources/data/barnyard_romance/tags/
 def superfoodAssets = ['breeders_mash', 'golden_bran', 'dairy_mash'].collectMany { id ->
     ["models/item/${id}.json", "textures/item/${id}.png"]*.toString()
 } + ['models/item/sheep_milk_bucket.json', 'textures/item/sheep_milk.png']
+// The pails' item models and textures, and the milks' one tinted texture.
+def pailAssets = ['wooden_pail', 'copper_pail', 'iron_pail'].collectMany { id ->
+    ["models/item/${id}.json", "textures/item/${id}.png"]*.toString()
+} + ['textures/item/iron_pail_grip.png', 'textures/block/milk_still.png', 'textures/block/milk_flow.png']
 // The five feeding blocks' block states, models and textures.
 def feederAssets = ['bird_feeder', 'trough', 'feeder', 'manger', 'pet_bowl'].collectMany { id ->
     ["blockstates/${id}.json", "models/block/${id}.json", "models/block/${id}_*.json", "models/item/${id}.json", "textures/block/${id}_*.png"]*.toString()
@@ -147,6 +151,7 @@ processResources {
                 'textures/gui/sprites/herd_book/*.png', 'textures/gui/sprites/inspector/*.png', 'textures/particle/*.png'
         include feederAssets
         include superfoodAssets
+        include pailAssets
         into 'assets/barnyard_romance'
         // A 1.12.2 block state names its model without the block/ folder, which it adds itself (ModelFilesTest).
         filesMatching('blockstates/*.json') {

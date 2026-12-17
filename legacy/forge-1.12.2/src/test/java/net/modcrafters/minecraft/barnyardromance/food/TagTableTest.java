@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// The 1.12.2 tag table: items by id and metadata, nested tags, ore names, and a pack's overrides.
+// The 1.12.2 tag table: items by id and metadata, nested tags, ore names, fluids, and a pack's overrides.
 class TagTableTest {
     private static final List<String> NO_ORES = Collections.emptyList();
 
@@ -58,6 +58,16 @@ class TagTableTest {
         assertEquals(Arrays.asList("minecraft:wheat", "minecraft:dye@3"), crops.items());
         assertEquals(Collections.singletonList("crop*"), crops.ore());
         assertTrue(TABLE.list("c:unknown").items().isEmpty());
+    }
+
+    @Test
+    void aTagListsFluidsByName() {
+        TagTable table = TagTable.parse("{"
+                + "\"barnyard_romance:pail_fluids\": {\"items\": [\"#c:milk\"], \"fluids\": [\"sheep_milk\"]},"
+                + "\"c:milk\": {\"fluids\": [\"milk\", \"sheep_milk\"]}"
+                + "}");
+        assertEquals(Arrays.asList("sheep_milk", "milk"), table.list("barnyard_romance:pail_fluids").fluids());
+        assertFalse(table.matches("barnyard_romance:pail_fluids", "milk", 0, NO_ORES));
     }
 
     @Test

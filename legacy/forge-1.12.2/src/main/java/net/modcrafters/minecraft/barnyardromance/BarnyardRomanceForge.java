@@ -25,6 +25,8 @@ import net.modcrafters.minecraft.barnyardromance.herd.HerdEvents;
 import net.modcrafters.minecraft.barnyardromance.milk.MilkContent;
 import net.modcrafters.minecraft.barnyardromance.milk.MilkSlices;
 import net.modcrafters.minecraft.barnyardromance.network.Channel;
+import net.modcrafters.minecraft.barnyardromance.pail.MilkFluids;
+import net.modcrafters.minecraft.barnyardromance.pail.PailContent;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyContent;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyEvents;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancySlices;
@@ -58,6 +60,7 @@ public final class BarnyardRomanceForge {
         EggSlices.register();
         MilkSlices.register();
         ShearSlices.register();
+        MilkFluids.register();
         AnimalDataCapability.register();
         MinecraftForge.EVENT_BUS.register(AnimalDataCapability.class);
         MinecraftForge.EVENT_BUS.register(TraitEvents.class);
@@ -69,6 +72,7 @@ public final class BarnyardRomanceForge {
         MinecraftForge.EVENT_BUS.register(FeedEvents.class);
         MinecraftForge.EVENT_BUS.register(PregnancyContent.class);
         MinecraftForge.EVENT_BUS.register(MilkContent.class);
+        MinecraftForge.EVENT_BUS.register(PailContent.class);
         MinecraftForge.EVENT_BUS.register(HerdContent.class);
         MinecraftForge.EVENT_BUS.register(HerdEvents.class);
         ShearActions.registerDispenser();

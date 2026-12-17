@@ -345,12 +345,12 @@ The 1.20.1 jar is for Forge 47.1 or newer, and it also loads on NeoForge 1.20.1.
 
 ### 1.12.2 differences
 
-The 1.12.2 jar is for Forge 14.23.5 on Java 8, with no other mod needed. It carries the core animal loop: sex, size and age; familiarity, diets and tempting; courtship, pregnancy and births; laying hens, roosters, the nesting box and hatching; the five feeding blocks, hunger damage and runaways; Breeder's Mash and Golden Bran; milk by the day, sheep milk, Dairy Mash and once-a-day shearing; the herd book and herd sticks; and the cards above an animal. The rest of the mod comes to 1.12.2 in later releases, in this order: pails, Vigour and rival males, drops by size, seasons, advancements, then other mods' animals.
+The 1.12.2 jar is for Forge 14.23.5 on Java 8, with no other mod needed. It carries the core animal loop: sex, size and age; familiarity, diets and tempting; courtship, pregnancy and births; laying hens, roosters, the nesting box and hatching; the five feeding blocks, hunger damage and runaways; Breeder's Mash and Golden Bran; milk by the day, sheep milk, Dairy Mash and once-a-day shearing; the three pails and their window; the herd book and herd sticks; and the cards above an animal. The rest of the mod comes to 1.12.2 in later releases, in this order: Vigour and rival males, drops by size, seasons, advancements, then other mods' animals.
 
 Until then, 1.12.2 doesn't have:
 
 - Stud Mash, which comes with Vigour, and Warming Tonic, which comes with seasons.
-- Pails and milk fluids.
+- Custom metal pails (`barnyard_romance:pail_shaped`).
 - Vigour, rival fights, and the health a hungry male or a rooster pays.
 - Seasons, including winter love refusals, winter laying days and the season's effect on hatching.
 - Advancements, and other mods' animals (Naturalist and the farm-animal mods). There's no Jade: The One Probe or HWYLA support comes with the compat mods.
@@ -361,6 +361,9 @@ What 1.12.2 has works as on the newer versions, apart from these:
 - Minecraft 1.12.2 has one chicken, so there are no chicken variants or brown eggs. It has no goats, so there's no goat milk.
 - Sheep milk is `listAllmilk` in the ore dictionary, as Pam's HarvestCraft names milk, and the mod's cake recipe takes any bucket in the `barnyard_romance:milk_buckets` tag of `tags.json`.
 - A dispenser shears only sheep, as vanilla's does on 1.12.2.
+- Forge 1.12.2 has no milk fluid of its own. Barnyard Romance registers the fluids `milk` and `sheep_milk`, unless another mod already has, and vanilla's milk bucket holds `milk`, as Forge has it whenever some mod registers one. A pail takes the fluids listed under `fluids` in the `barnyard_romance:pail_fluids` tag of `tags.json`, by their Forge names; there's no `c:milk`.
+- 1.12.2 has no copper, so the Copper Pail's recipe takes `ingotCopper` from the ore dictionary: another mod's copper makes it. Wooden Pails take any `plankWood`. The Copper and Iron Pails are always called that, with no name or tint from their recipe.
+- Vanilla's empty bucket takes only water, lava and milk from a tank, so it takes sheep milk only in the pail's window, where it becomes a sheep milk bucket. Milk conversion turns a sheep milk bucket into a milk bucket.
 - A hen sitting in a nesting box isn't drawn in it. The box's window shows her in her nest.
 - The herd book has no head close-ups, as on 1.21.1, and its not-fed tooltips don't list what the animal eats.
 - The herd book doesn't follow a mooshroom sheared into a cow. It keeps the mooshroom's last page, and the cow isn't in the book.

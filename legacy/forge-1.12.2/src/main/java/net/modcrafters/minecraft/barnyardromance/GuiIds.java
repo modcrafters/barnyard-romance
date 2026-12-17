@@ -4,6 +4,8 @@ package net.modcrafters.minecraft.barnyardromance;
 public final class GuiIds {
     public static final int NESTING_BOX = 0;
     public static final int FEEDER = 1;
+    // The pail window, opened on the pail in a hand: x is the hand's ordinal.
+    public static final int PAIL = 2;
 
     private GuiIds() {
     }

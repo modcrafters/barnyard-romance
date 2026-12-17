@@ -86,7 +86,7 @@ BreedingGameTests.anAnimalWithoutARangeKeepsItsSize
 BreedingGameTests.excludedMembersAreNotRefreshed
 BreedingGameTests.excludedSpeciesCannotJoinABook
 
-# CareGameTests: 27 of 60 ported. The rest need a later slice or haven't been ported
+# CareGameTests: 28 of 60 ported. The rest need a later slice or haven't been ported
 CareGameTests.aDispenserShearingAMooshroomCountsOnItsCow
 CareGameTests.aNeglectedPetEarnsItsOwnerTheSilentTreatment
 CareGameTests.aSnowGolemIsLeftAlone
@@ -106,7 +106,6 @@ CareGameTests.grumpyWolfFollows
 CareGameTests.grumpyWolfSulksWhenOwnerHurt
 CareGameTests.herdStickUpStopsAtTheCap
 CareGameTests.horseTamedByRidingIsNotGrumpy
-CareGameTests.hungryCowGivesNoMilkNextDay
 CareGameTests.hurtWolfStopsSulking
 CareGameTests.newbornOfAFamiliarMotherIsFarmRaised
 CareGameTests.oldTamedWolfGetsTamingGrace
@@ -187,7 +186,7 @@ FightGameTests.theBiggerBullWins
 FightGameTests.twoBullsFightOverACowUntilOneDies
 FightGameTests.twoWildBullsFightAtRandom
 
-# FoodGameTests: 12 of 28 ported. The rest need a later slice or haven't been ported
+# FoodGameTests: 13 of 28 ported. The rest need a later slice or haven't been ported
 FoodGameTests.aKnownAnswerFollowsAConfigChange
 FoodGameTests.aKnownAnswerFollowsAFoodFileReload
 FoodGameTests.builtInDietsLoad
@@ -197,7 +196,6 @@ FoodGameTests.foodScanReadsRealRecipes
 FoodGameTests.groupTagHoldsVanillaMeat
 FoodGameTests.horsesHealLikeVanilla
 FoodGameTests.hurtAnimalsHealFromFoodAnyTime
-FoodGameTests.ordinaryFoodCanStartMilk
 FoodGameTests.ourCreativeTabHoldsEveryItem
 FoodGameTests.studMashDoesNotCountAsAMeal
 FoodGameTests.studMashIsRefusedByFemalesAndYoung
@@ -271,57 +269,11 @@ NaturalistGameTests.othersAreIgnored
 NaturalistGameTests.roosterDoesNotFertilizeOtherBirds
 NaturalistGameTests.sittingDuckLaysWhereSheSits
 
-# PailGameTests: milk and pails, a later slice
-PailGameTests.aBucketNeedsAFullThousand
+# PailGameTests: 46 of 50 ported. 1.12.2 has no custom metal pails, fluid tags or Milking event
 PailGameTests.aCancelledMilkingLeavesThePail
-PailGameTests.aConfigEntryNamingAPailWins
-PailGameTests.aCowMilkBucketPoursIn
-PailGameTests.aCreativeEmptyBucketStaysEmpty
-PailGameTests.aCreativeMilkBucketStaysFull
-PailGameTests.aCreativePailPourLeavesTheSlotPail
-PailGameTests.aCreativePlayerFillsThePail
 PailGameTests.aCustomMetalPailCrafts
-PailGameTests.aDifferentMilkBucketIsRefused
-PailGameTests.aDroppedFluidCanStillBePouredOut
-PailGameTests.aFullHeldPailRefusesAPailWithMilk
-PailGameTests.aFullPailSpendsNothing
 PailGameTests.aListenerResultWithoutAFluidMilksNothing
-PailGameTests.aMilkBucketPoursIn
-PailGameTests.aNewPailIsEmpty
-PailGameTests.aPailDoesNotConvert
-PailGameTests.aPailObeysTheMilkingRules
-PailGameTests.aPailOfAnUnknownFluidIsRefused
-PailGameTests.aPailOfGoatMilkRefusesACow
-PailGameTests.aPailTakesACowsMilk
-PailGameTests.aPailWithMilkPoursIntoTheHeldPail
-PailGameTests.aPartialPourLeavesTheRest
-PailGameTests.aSecondMilkingAddsToThePail
-PailGameTests.anEmptyBucketTakesAThousand
-PailGameTests.anEmptyPailFillsFromTheHeldPail
-PailGameTests.anOffhandPailFills
-PailGameTests.anOffhandPailPoursIntoAPail
-PailGameTests.anUnknownFluidNamesItselfById
-PailGameTests.closingReturnsTheSlotItem
-PailGameTests.conversionLeavesNoBucket
-PailGameTests.conversionLoadsOnlyWhenSwitchedOn
-PailGameTests.fluidsMapBackToTheirBuckets
-PailGameTests.goatMilkConvertsToMilk
-PailGameTests.milkBucketsMapToTheirFluids
-PailGameTests.milksHaveNamesAndColours
-PailGameTests.movingThePailClosesTheMenu
 PailGameTests.ourMilksAreInCMilk
-PailGameTests.pailFluidsAreMilkOnly
-PailGameTests.pailRecipesCraft
-PailGameTests.pailsAreInThePailsTag
-PailGameTests.pailsHaveTheirCapacities
-PailGameTests.pourOutEmptiesThePail
-PailGameTests.shiftClickingSixteenBucketsMovesOne
-PailGameTests.theBowlAndBucketStillCraft
-PailGameTests.theHeldPailStaysOutOfItsOwnSlot
-PailGameTests.twoEmptyPailsAreRefused
-PailGameTests.twoMilksAreRefused
-PailGameTests.usingAPailOpensItsWindow
-PailGameTests.vanillaMilkDoesNotConvert
 
 # ProductGameTests: 12 of 37 ported. The rest need a later slice or haven't been ported
 ProductGameTests.aBowlMilkEntryElsewhereLeavesTheMooshroomStew

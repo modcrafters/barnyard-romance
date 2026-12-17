@@ -2,6 +2,7 @@ package net.modcrafters.minecraft.barnyardromance;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.IGuiHandler;
@@ -9,6 +10,7 @@ import net.modcrafters.minecraft.barnyardromance.eggs.NestingBoxContainer;
 import net.modcrafters.minecraft.barnyardromance.eggs.NestingBoxTile;
 import net.modcrafters.minecraft.barnyardromance.feed.FeederContainer;
 import net.modcrafters.minecraft.barnyardromance.feed.FeederTile;
+import net.modcrafters.minecraft.barnyardromance.pail.PailContainer;
 import org.jspecify.annotations.Nullable;
 
 // Opens the mod's windows: the container on the server, the screen through the proxy on the client.
@@ -21,6 +23,9 @@ public final class GuiHandler implements IGuiHandler {
         }
         if (id == GuiIds.FEEDER && entity instanceof FeederTile) {
             return new FeederContainer(player.inventory, (FeederTile) entity);
+        }
+        if (id == GuiIds.PAIL) {
+            return new PailContainer(player, EnumHand.values()[x]);
         }
         return null;
     }

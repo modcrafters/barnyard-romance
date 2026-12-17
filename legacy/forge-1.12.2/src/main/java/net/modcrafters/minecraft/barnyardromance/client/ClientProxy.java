@@ -1,28 +1,30 @@
 package net.modcrafters.minecraft.barnyardromance.client;
 
-import net.minecraft.client.renderer.entity.RenderSnowball;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.client.registry.RenderingRegistry;
-import net.modcrafters.minecraft.barnyardromance.GuiIds;
-import net.modcrafters.minecraft.barnyardromance.eggs.EggsContent;
-import net.modcrafters.minecraft.barnyardromance.eggs.NestingBoxTile;
-import net.modcrafters.minecraft.barnyardromance.eggs.ThrownFertilizedEgg;
-import net.modcrafters.minecraft.barnyardromance.feed.FeederTile;
-import org.jspecify.annotations.Nullable;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.RenderSnowball;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.EntityAnimal;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.modcrafters.minecraft.barnyardromance.CommonProxy;
+import net.modcrafters.minecraft.barnyardromance.GuiIds;
 import net.modcrafters.minecraft.barnyardromance.core.animal.BodySize;
 import net.modcrafters.minecraft.barnyardromance.core.config.ClientConfig;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalData;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalDataCapability;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggsContent;
+import net.modcrafters.minecraft.barnyardromance.eggs.NestingBoxTile;
+import net.modcrafters.minecraft.barnyardromance.eggs.ThrownFertilizedEgg;
+import net.modcrafters.minecraft.barnyardromance.feed.FeederTile;
 import net.modcrafters.minecraft.barnyardromance.network.AnimalSyncMessage;
 import net.modcrafters.minecraft.barnyardromance.network.ShowBookMessage;
+import net.modcrafters.minecraft.barnyardromance.pail.PailContainer;
+import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Path;
 
@@ -48,6 +50,9 @@ public final class ClientProxy extends CommonProxy {
         }
         if (id == GuiIds.FEEDER && entity instanceof FeederTile) {
             return new FeederGui(player.inventory, (FeederTile) entity);
+        }
+        if (id == GuiIds.PAIL) {
+            return new PailGui(new PailContainer(player, EnumHand.values()[pos.getX()]));
         }
         return null;
     }
