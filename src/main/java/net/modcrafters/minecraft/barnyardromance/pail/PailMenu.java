@@ -24,19 +24,18 @@ public class PailMenu extends AbstractContainerMenu {
     // The Pour out button's id for clickMenuButton.
     public static final int POUR_OUT = 0;
 
-    public static final int WIDTH = 176;
-    public static final int LINE_Y = 20;
-    public static final int SLOT_X = 8;
-    public static final int SLOT_Y = 35;
-    public static final int BUTTON_WIDTH = 70;
-    public static final int BUTTON_HEIGHT = 20;
-    public static final int BUTTON_X = WIDTH - 8 - BUTTON_WIDTH;
-    public static final int BUTTON_Y = SLOT_Y - 2;
-    // The part above the inventory: the title, the contents line and the slot's row. The rest is laid out as a
-    // chest's is under its rows.
-    public static final int TOP = SLOT_Y + 22;
-    public static final int HEIGHT = TOP + 97;
-    public static final int INVENTORY_Y = TOP + 14;
+    public static final int WIDTH = PailLayout.WIDTH;
+    public static final int LINE_Y = PailLayout.LINE_Y;
+    public static final int SLOT_X = PailLayout.SLOT_X;
+    public static final int SLOT_Y = PailLayout.SLOT_Y;
+    public static final int BUTTON_WIDTH = PailLayout.BUTTON_WIDTH;
+    public static final int BUTTON_HEIGHT = PailLayout.BUTTON_HEIGHT;
+    public static final int BUTTON_X = PailLayout.BUTTON_X;
+    public static final int BUTTON_Y = PailLayout.BUTTON_Y;
+    // The part above the inventory and the inventory itself (PailLayout).
+    public static final int TOP = PailLayout.TOP;
+    public static final int HEIGHT = PailLayout.HEIGHT;
+    public static final int INVENTORY_Y = PailLayout.INVENTORY_Y;
 
     // The hand the pail is in, 0 for the main hand and 1 for the offhand, sent to the client's copy.
     private static final int MAIN_HAND = 0;

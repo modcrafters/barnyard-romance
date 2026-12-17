@@ -19,9 +19,9 @@ public final class PailItems {
     public static final ResourceKey<Item> WOODEN_PAIL_ID = key("wooden_pail");
     public static final ResourceKey<Item> COPPER_PAIL_ID = key("copper_pail");
     public static final ResourceKey<Item> IRON_PAIL_ID = key("iron_pail");
-    public static final Item WOODEN_PAIL = new PailItem(ItemProperties.of(WOODEN_PAIL_ID).stacksTo(1), 2000);
-    public static final Item COPPER_PAIL = new PailItem(ItemProperties.of(COPPER_PAIL_ID).stacksTo(1), 3000);
-    public static final Item IRON_PAIL = new PailItem(ItemProperties.of(IRON_PAIL_ID).stacksTo(1), 5000);
+    public static final Item WOODEN_PAIL = new PailItem(ItemProperties.of(WOODEN_PAIL_ID).stacksTo(1), PailRules.WOODEN);
+    public static final Item COPPER_PAIL = new PailItem(ItemProperties.of(COPPER_PAIL_ID).stacksTo(1), PailRules.COPPER);
+    public static final Item IRON_PAIL = new PailItem(ItemProperties.of(IRON_PAIL_ID).stacksTo(1), PailRules.IRON);
     public static final Identifier PAIL_MENU_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "pail");
     public static final MenuType<PailMenu> PAIL_MENU = HearthServices.PLATFORM.menuType(PailMenu::new);
 
