@@ -18,6 +18,8 @@ version = modProperties.version
 group = modProperties.group
 archivesBaseName = 'barnyard_romance-forge-1.12.2'
 sourceCompatibility = targetCompatibility = '1.8'
+// The sources are UTF-8 (♀, ♂, …). Java 8's javac reads them in the platform's encoding otherwise, cp1252 on Windows.
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 // Core builds into this build's own folder, apart from the main build's, and only its main code: its unit tests use
 // newer Java and run in the main build.

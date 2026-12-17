@@ -37,6 +37,8 @@ if (JavaVersion.current().isJava9Compatible()) {
 } else {
     sourceCompatibility = targetCompatibility = JavaVersion.VERSION_1_8
 }
+// The sources are UTF-8 ("…"). Java 18+ reads them so anyway; Java 8, in the 1.12.2 build, uses the platform's encoding.
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 // Test helpers the version projects' unit tests share (English, which reads the mod's lang file), and that lang file.
 sourceSets {
