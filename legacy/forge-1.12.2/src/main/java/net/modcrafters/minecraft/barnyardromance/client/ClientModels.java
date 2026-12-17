@@ -11,6 +11,7 @@ import net.modcrafters.minecraft.barnyardromance.eggs.EggsContent;
 import net.modcrafters.minecraft.barnyardromance.feed.FeedContent;
 import net.modcrafters.minecraft.barnyardromance.herd.HerdContent;
 import net.modcrafters.minecraft.barnyardromance.milk.MilkContent;
+import net.modcrafters.minecraft.barnyardromance.pail.MetalPail;
 import net.modcrafters.minecraft.barnyardromance.pail.MilkFluids;
 import net.modcrafters.minecraft.barnyardromance.pail.PailContent;
 import net.modcrafters.minecraft.barnyardromance.pail.PailTints;
@@ -41,11 +42,12 @@ public final class ClientModels {
         inventory(PailContent.IRON_PAIL);
     }
 
-    // The metal pails' grey textures take their metal's tint on the first layer.
+    // The metal pails' grey textures take their metal's tint on the first layer: the stack's own (MetalPail), or the
+    // variant's.
     @SubscribeEvent
     public static void colours(ColorHandlerEvent.Item event) {
-        event.getItemColors().registerItemColorHandler((stack, layer) -> layer == 0 ? PailTints.COPPER : PailTints.NONE, PailContent.COPPER_PAIL);
-        event.getItemColors().registerItemColorHandler((stack, layer) -> layer == 0 ? PailTints.IRON : PailTints.NONE, PailContent.IRON_PAIL);
+        event.getItemColors().registerItemColorHandler((stack, layer) -> layer == 0 ? MetalPail.tint(stack, PailTints.COPPER) : PailTints.NONE, PailContent.COPPER_PAIL);
+        event.getItemColors().registerItemColorHandler((stack, layer) -> layer == 0 ? MetalPail.tint(stack, PailTints.IRON) : PailTints.NONE, PailContent.IRON_PAIL);
     }
 
     // The milks have no block, so nothing else asks for their texture.

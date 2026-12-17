@@ -9,6 +9,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
@@ -64,6 +65,14 @@ public class PailItem extends Item {
             stack.setTagCompound(tag);
         }
         tag.setTag(CONTENTS, contents.write());
+    }
+
+    // A metal pail from a barnyard_romance:pail_shaped recipe is named after its material ("Lead Pail"). A name given
+    // in an anvil still comes first, and clearing it brings this one back.
+    @Override
+    public String getItemStackDisplayName(ItemStack stack) {
+        ResourceLocation material = MetalPail.material(stack);
+        return material == null ? super.getItemStackDisplayName(stack) : MetalPail.name(material);
     }
 
     @Override

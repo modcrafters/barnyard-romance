@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "barnyard_romance:pail_shaped",
   "pattern": [
     " S ",
     "M M",
@@ -9,5 +9,5 @@
     "S": { "item": "minecraft:stick" },
     "M": { "type": "forge:ore_dict", "ore": "ingotIron" }
   },
-  "result": { "item": "barnyard_romance:iron_pail" }
+  "pail": { "material": "minecraft:iron", "tint": "#CCD1DE", "variant": "iron" }
 }

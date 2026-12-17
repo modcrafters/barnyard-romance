@@ -262,8 +262,13 @@ task runScenarios(type: JavaExec) {
         environment server.environment
         // No server window: closing it stops the server partway through the scenarios.
         args 'nogui'
-        ['world', 'logs', 'scenarios'].each { delete new File(serverDir, it) }
+        ['world', 'logs', 'scenarios', 'config/barnyard_romance/recipes'].each { delete new File(serverDir, it) }
         serverDir.mkdirs()
+        // The pack recipes some scenarios craft (PackRecipes): src/scenario/config is the server's config folder's.
+        copy {
+            from 'src/scenario/config'
+            into new File(serverDir, 'config')
+        }
         new File(serverDir, 'eula.txt').text = 'eula=true\n'
         new File(serverDir, 'server.properties').text = [
                 // The void biome spawns no animals while the world generates. spawn-animals stays on: off, the server

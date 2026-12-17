@@ -239,9 +239,8 @@ NaturalistGameTests.othersAreIgnored
 NaturalistGameTests.roosterDoesNotFertilizeOtherBirds
 NaturalistGameTests.sittingDuckLaysWhereSheSits
 
-# PailGameTests: 46 of 50 ported. 1.12.2 has no custom metal pails, fluid tags or Milking event
+# PailGameTests: 47 of 50 ported. 1.12.2 has no fluid tags or Milking event
 PailGameTests.aCancelledMilkingLeavesThePail
-PailGameTests.aCustomMetalPailCrafts
 PailGameTests.aListenerResultWithoutAFluidMilksNothing
 PailGameTests.ourMilksAreInCMilk
 

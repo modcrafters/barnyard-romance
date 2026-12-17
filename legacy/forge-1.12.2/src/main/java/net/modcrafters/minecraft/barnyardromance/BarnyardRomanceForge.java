@@ -56,6 +56,7 @@ public final class BarnyardRomanceForge {
         BarnyardConfig.load(configDir.resolve("barnyard_romance.json"));
         FoodData.load(configDir.resolve(Constants.MOD_ID));
         FeederGroups.load(configDir.resolve(Constants.MOD_ID));
+        PackRecipes.load(configDir.resolve(Constants.MOD_ID));
         Channel.register();
         FamiliaritySlices.register();
         PregnancySlices.register();
@@ -78,6 +79,7 @@ public final class BarnyardRomanceForge {
         MinecraftForge.EVENT_BUS.register(PailContent.class);
         MinecraftForge.EVENT_BUS.register(VigourContent.class);
         MinecraftForge.EVENT_BUS.register(HerdContent.class);
+        MinecraftForge.EVENT_BUS.register(PackRecipes.class);
         MinecraftForge.EVENT_BUS.register(HerdEvents.class);
         ShearActions.registerDispenser();
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new GuiHandler());

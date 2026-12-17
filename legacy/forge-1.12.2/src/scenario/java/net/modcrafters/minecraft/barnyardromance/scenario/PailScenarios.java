@@ -29,6 +29,7 @@ import net.modcrafters.minecraft.barnyardromance.food.FoodData;
 import net.modcrafters.minecraft.barnyardromance.milk.Lactation;
 import net.modcrafters.minecraft.barnyardromance.milk.MilkContent;
 import net.modcrafters.minecraft.barnyardromance.pail.ConfigEnabledCondition;
+import net.modcrafters.minecraft.barnyardromance.pail.MetalPail;
 import net.modcrafters.minecraft.barnyardromance.pail.MilkConversionRecipe;
 import net.modcrafters.minecraft.barnyardromance.pail.MilkFluids;
 import net.modcrafters.minecraft.barnyardromance.pail.PailContainer;
@@ -36,6 +37,7 @@ import net.modcrafters.minecraft.barnyardromance.pail.PailContent;
 import net.modcrafters.minecraft.barnyardromance.pail.PailContents;
 import net.modcrafters.minecraft.barnyardromance.pail.PailFluids;
 import net.modcrafters.minecraft.barnyardromance.pail.PailItem;
+import net.modcrafters.minecraft.barnyardromance.pail.PailTints;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
 
 import java.util.ArrayList;
@@ -97,13 +99,50 @@ public final class PailScenarios {
     }
 
     // 1.12.2 has no copper of its own: the copper pail's recipe takes ingotCopper, which only another mod's copper is.
+    // The scenario server's config/barnyard_romance/recipes/copper_pail.json (src/scenario/config) replaces it with
+    // bricks, as a pack's file of that name would.
     @Scenario
     public static void pailRecipesCraft(ScenarioHelper helper) {
         helper.checkEquals(PailContent.WOODEN_PAIL, craft(helper, new ItemStack(Blocks.PLANKS, 1, 2)).getItem(), "what birch planks make");
         helper.checkEquals(PailContent.IRON_PAIL, craft(helper, new ItemStack(Items.IRON_INGOT)).getItem(), "what iron makes");
+        helper.checkEquals(PailContent.COPPER_PAIL, craft(helper, new ItemStack(Items.BRICK)).getItem(), "what the pack's copper recipe's bricks make");
+        assertMetalPail(helper, craft(helper, new ItemStack(Items.BRICK)), "Copper Pail", 0xFF9C70);
+        assertMetalPail(helper, craft(helper, new ItemStack(Items.IRON_INGOT)), "Iron Pail", 0xCCD1DE);
         IRecipe copper = CraftingManager.getRecipe(new ResourceLocation("barnyard_romance", "copper_pail"));
-        helper.check(copper != null && copper.getRecipeOutput().getItem() == PailContent.COPPER_PAIL, "the copper pail has no recipe");
+        helper.check(copper != null && copper.getIngredients().get(3).apply(new ItemStack(Items.BRICK)),
+                "barnyard_romance:copper_pail is still the mod's own recipe, not the pack's");
         helper.succeed();
+    }
+
+    // A pack's barnyard_romance:pail_shaped recipe (config/barnyard_romance/recipes/lead_pail.json on the scenario
+    // server), with gold ingots standing in for another mod's lead.
+    @Scenario
+    public static void aCustomMetalPailCrafts(ScenarioHelper helper) {
+        ItemStack pail = craft(helper, new ItemStack(Items.GOLD_INGOT));
+        helper.checkEquals(PailContent.IRON_PAIL, pail.getItem(), "what the lead recipe makes");
+        helper.checkEquals(5000, ((PailItem) pail.getItem()).capacity(), "the lead pail's capacity");
+        helper.checkEquals(new ResourceLocation("minecraft", "lead"), MetalPail.material(pail), "the lead pail's material");
+        assertMetalPail(helper, pail, "Lead Pail", 0x456578);
+        // Filling and emptying the pail keeps what it's made of.
+        PailItem.setContents(pail, new PailContents(MilkFluids.COW, 1000));
+        PailItem.setContents(pail, PailContents.EMPTY);
+        assertMetalPail(helper, pail, "Lead Pail", 0x456578);
+        helper.succeed();
+    }
+
+    // A pail from the creative tab or /give has no material, so it has its item's name and its variant's tint.
+    @Scenario
+    public static void aMetalPailWithoutAMaterialIsItsItem(ScenarioHelper helper) {
+        ItemStack pail = new ItemStack(PailContent.COPPER_PAIL);
+        helper.checkEquals(null, MetalPail.material(pail), "a new copper pail's material");
+        helper.checkEquals(PailTints.COPPER, MetalPail.tint(pail, PailTints.COPPER), "a new copper pail's tint");
+        helper.succeed();
+    }
+
+    private static void assertMetalPail(ScenarioHelper helper, ItemStack pail, String name, int tint) {
+        helper.checkEquals(name, pail.getDisplayName(), "the crafted pail's name");
+        helper.check(!pail.hasDisplayName(), name + " is named like a renamed item, in italics");
+        helper.checkEquals(tint, MetalPail.tint(pail, -1), name + "'s tint");
     }
 
     @Scenario

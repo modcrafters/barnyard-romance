@@ -350,7 +350,6 @@ The 1.12.2 jar is for Forge 14.23.5 on Java 8, with no other mod needed. It carr
 Until then, 1.12.2 doesn't have:
 
 - Warming Tonic, which comes with seasons.
-- Custom metal pails (`barnyard_romance:pail_shaped`).
 - Seasons, including winter love refusals, winter laying days and the season's effect on hatching.
 - Advancements, and other mods' animals (Naturalist and the farm-animal mods). There's no Jade: The One Probe or HWYLA support comes with the compat mods.
 - The public API and its events.
@@ -363,7 +362,8 @@ What 1.12.2 has works as on the newer versions, apart from these:
 - Sheep milk is `listAllmilk` in the ore dictionary, as Pam's HarvestCraft names milk, and the mod's cake recipe takes any bucket in the `barnyard_romance:milk_buckets` tag of `tags.json`.
 - A dispenser shears only sheep, as vanilla's does on 1.12.2.
 - Forge 1.12.2 has no milk fluid of its own. Barnyard Romance registers the fluids `milk` and `sheep_milk`, unless another mod already has, and vanilla's milk bucket holds `milk`, as Forge has it whenever some mod registers one. A pail takes the fluids listed under `fluids` in the `barnyard_romance:pail_fluids` tag of `tags.json`, by their Forge names; there's no `c:milk`.
-- 1.12.2 has no copper, so the Copper Pail's recipe takes `ingotCopper` from the ore dictionary: another mod's copper makes it. Wooden Pails take any `plankWood`. The Copper and Iron Pails are always called that, with no name or tint from their recipe.
+- 1.12.2 has no copper, so the Copper Pail's recipe takes `ingotCopper` from the ore dictionary: another mod's copper makes it. Wooden Pails take any `plankWood`.
+- 1.12.2 has no data packs, so a pack's recipes, custom metal pails among them, go in `config/barnyard_romance/recipes/` as JSON files, written as a mod's own recipes are: any recipe type, with `conditions` if wanted, items as objects such as `{ "item": "minecraft:stick" }` and ore dictionary entries as `{ "type": "forge:ore_dict", "ore": "ingotLead" }`. Each becomes `barnyard_romance:<file name>`, so `copper_pail.json` or `iron_pail.json` there replaces the mod's own. The file needs to be on the server; players without it can still craft it there, but only those who have it see it in the recipe book and JEI. A pail keeps its material and tint in its tag as `Metal: {Material: "minecraft:lead", Tint: 4547960}`, so `/give` or another mod's recipe can make one too, and renaming one in an anvil and clearing the name gives back its material's name.
 - Vanilla's empty bucket takes only water, lava and milk from a tank, so it takes sheep milk only in the pail's window, where it becomes a sheep milk bucket. Milk conversion turns a sheep milk bucket into a milk bucket.
 - A hen sitting in a nesting box isn't drawn in it. The box's window shows her in her nest.
 - The herd book has no head close-ups, as on 1.21.1, and its not-fed tooltips don't list what the animal eats.
