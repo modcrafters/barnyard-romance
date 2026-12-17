@@ -25,13 +25,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.DoubleSupplier;
 
 import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices.CARE;
 
-// Only females fall in love. When one does, the males who could have her are looked over and the closest one she can
-// be reached by is chosen; only he is put in love, quietly (no hearts), so the mating tasks pair the two and MatingGate
-// accepts no one else. A male mates only while he can pay its Vigour (and, hungry, its health), and pays when they
-// breed. 1.12.2 has no fights yet, so rivals never fight. Nothing here is saved: love lasts half a minute.
+// Only females fall in love. When one does, the males who could have her are looked over and one is chosen; only he
+// is put in love, quietly (no hearts), so the mating tasks pair the two and MatingGate accepts no one else. A male
+// mates only while he can pay its Vigour (and, hungry, its health), and pays when they breed. Two or more rivals of a
+// species that fights may fight over her instead (see CourtshipRules). Nothing here is saved: love lasts half a minute.
 public final class Courtship {
     private static final int CHECK_TICKS = 20;
     private static final long FORGET_TICKS = 6_000L;
@@ -40,6 +41,9 @@ public final class Courtship {
     private static final class State {
         final long startedAt;
         UUID chosen;
+        boolean rolled;
+        // Her love time while males fight over her, or -1 when it's counting down as usual.
+        int held = -1;
 
         State(long startedAt) {
             this.startedAt = startedAt;
@@ -57,11 +61,18 @@ public final class Courtship {
     // A tracked female has just fallen in love.
     public static void start(EntityAnimal female) {
         if (!female.world.isRemote && isTracked(female, Sex.FEMALE)) {
-            court(female);
+            court(female, female.getRNG()::nextDouble);
         }
     }
 
-    public static void court(EntityAnimal female) {
+    // Every pair of rivals rolls the same; for tests.
+    public static void court(EntityAnimal female, double roll) {
+        court(female, () -> roll);
+    }
+
+    // Each roll decides a fight between a pair of rivals (below rivalFightChance means a fight); pairs only roll once
+    // per love, so a female who is looked at again later gets the closest male left.
+    public static void court(EntityAnimal female, DoubleSupplier rolls) {
         try {
             long now = female.world.getTotalWorldTime();
             forgetOld(now);
@@ -73,12 +84,17 @@ public final class Courtship {
             if (state.chosen != null) {
                 return;
             }
-            int range = BarnyardConfig.current().tuning().matingRange();
-            for (EntityAnimal male : candidates(female, range)) {
-                if (Reach.canWalk(male, female, range)) {
-                    choose(female, state, male);
-                    return;
-                }
+            Tuning tuning = BarnyardConfig.current().tuning();
+            int range = tuning.matingRange();
+            boolean fights = !state.rolled && BarnyardConfig.current().fightsFor(Species.id(female));
+            CourtshipRules.Outcome<EntityAnimal> outcome = CourtshipRules.decide(candidates(female, range),
+                    male -> Reach.canWalk(male, female, range), fights, rolls, Math.min(1.0, tuning.rivalFightChance()));
+            state.rolled |= outcome.rolled();
+            for (CourtshipRules.Pair<EntityAnimal> pair : outcome.fights()) {
+                fightStarted(female, pair.a(), pair.b());
+            }
+            if (outcome.mate() != null) {
+                choose(female, state, outcome.mate());
             }
         } catch (RuntimeException exception) {
             Constants.LOG.error("Failed to find a mate for a {}", Species.id(female), exception);
@@ -91,9 +107,12 @@ public final class Courtship {
         State state = STATES.get(animal.getUniqueID());
         if (state == null) {
             if (animal.isInLove() && isTracked(animal, Sex.FEMALE)) {
-                court(animal);
+                court(animal, animal.getRNG()::nextDouble);
             }
             return;
+        }
+        if (state.held > 0 && animal.isInLove()) {
+            animal.inLove = state.held;
         }
         if ((animal.ticksExisted + animal.getEntityId()) % CHECK_TICKS != 0) {
             return;
@@ -111,7 +130,7 @@ public final class Courtship {
             CHOSEN_FOR.remove(state.chosen);
             state.chosen = null;
         }
-        court(animal);
+        court(animal, animal.getRNG()::nextDouble);
     }
 
     public static boolean chosen(EntityAnimal female, EntityAnimal male) {
@@ -157,8 +176,38 @@ public final class Courtship {
         return males;
     }
 
-    // A grown, familiar male who isn't resting, chosen for another female or short of the Vigour (or, hungry, the health)
-    // to mate.
+    // Two rivals fight over her; her love waits for them.
+    static void fightStarted(EntityAnimal female, EntityAnimal a, EntityAnimal b) {
+        Fights.start(a, b, female.getUniqueID());
+        holdLove(female, true);
+    }
+
+    // While held, her love doesn't run out; once let go it counts down from where it stood.
+    public static void holdLove(EntityAnimal female, boolean held) {
+        State state = STATES.get(female.getUniqueID());
+        if (state != null) {
+            state.held = held ? Math.max(1, female.inLove) : -1;
+        }
+    }
+
+    // The male who won a fight over her gets her, if she's still waiting and he can still have her.
+    public static void offerWinner(EntityAnimal female, EntityAnimal winner) {
+        try {
+            State state = STATES.get(female.getUniqueID());
+            if (state == null || state.chosen != null || !female.isInLove()) {
+                return;
+            }
+            int range = BarnyardConfig.current().tuning().matingRange();
+            if (sameKind(female, winner) && available(female, winner) && Reach.canWalk(winner, female, range)) {
+                choose(female, state, winner);
+            }
+        } catch (RuntimeException exception) {
+            Constants.LOG.error("Failed to give a {} the winner of a fight", Species.id(female), exception);
+        }
+    }
+
+    // A grown, familiar male who isn't fighting, resting, chosen for another female or short of the Vigour (or,
+    // hungry, the health) to mate.
     private static boolean available(EntityAnimal female, EntityAnimal male) {
         Optional<AnimalTraits> traits = Tracked.traits(male);
         if (!traits.isPresent() || traits.get().sex() != Sex.MALE || !AgeController.grown(male)
@@ -167,6 +216,9 @@ public final class Courtship {
         }
         UUID taken = CHOSEN_FOR.get(male.getUniqueID());
         if (taken != null && !taken.equals(female.getUniqueID())) {
+            return false;
+        }
+        if (Fights.fighting(male)) {
             return false;
         }
         Tuning tuning = BarnyardConfig.current().tuning();

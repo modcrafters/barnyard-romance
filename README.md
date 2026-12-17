@@ -345,13 +345,12 @@ The 1.20.1 jar is for Forge 47.1 or newer, and it also loads on NeoForge 1.20.1.
 
 ### 1.12.2 differences
 
-The 1.12.2 jar is for Forge 14.23.5 on Java 8, with no other mod needed. It carries the core animal loop: sex, size and age; familiarity, diets and tempting; courtship, pregnancy and births; laying hens, roosters, the nesting box and hatching; the five feeding blocks, hunger damage and runaways; Vigour, with Stud Mash; Breeder's Mash and Golden Bran; milk by the day, sheep milk, Dairy Mash and once-a-day shearing; the three pails and their window; the herd book and herd sticks; and the cards above an animal. The rest of the mod comes to 1.12.2 in later releases, in this order: rival males, drops by size, seasons, advancements, then other mods' animals.
+The 1.12.2 jar is for Forge 14.23.5 on Java 8, with no other mod needed. It carries the core animal loop: sex, size and age; familiarity, diets and tempting; courtship, pregnancy and births; laying hens, roosters, the nesting box and hatching; the five feeding blocks, hunger damage and runaways; Vigour, with Stud Mash, and rival males' fights; Breeder's Mash and Golden Bran; milk by the day, sheep milk, Dairy Mash and once-a-day shearing; the three pails and their window; the herd book and herd sticks; and the cards above an animal. The rest of the mod comes to 1.12.2 in later releases, in this order: drops by size, seasons, advancements, then other mods' animals.
 
 Until then, 1.12.2 doesn't have:
 
 - Warming Tonic, which comes with seasons.
 - Custom metal pails (`barnyard_romance:pail_shaped`).
-- Rival fights.
 - Seasons, including winter love refusals, winter laying days and the season's effect on hatching.
 - Advancements, and other mods' animals (Naturalist and the farm-animal mods). There's no Jade: The One Probe or HWYLA support comes with the compat mods.
 - The public API and its events.
@@ -359,6 +358,7 @@ Until then, 1.12.2 doesn't have:
 What 1.12.2 has works as on the newer versions, apart from these:
 
 - Minecraft 1.12.2 has one chicken, so there are no chicken variants or brown eggs. It has no goats, so there's no goat milk.
+- 1.12.2 has no goat's ram sound, so rivals' clashes thud like a zombie at a wooden door.
 - 1.12.2 has no sweet or glow berries, so Stud Mash's berries (`barnyard_romance:superfood/vigour` in `tags.json`) are an apple or anything Pam's HarvestCraft lists as `listAllberry`.
 - Sheep milk is `listAllmilk` in the ore dictionary, as Pam's HarvestCraft names milk, and the mod's cake recipe takes any bucket in the `barnyard_romance:milk_buckets` tag of `tags.json`.
 - A dispenser shears only sheep, as vanilla's does on 1.12.2.

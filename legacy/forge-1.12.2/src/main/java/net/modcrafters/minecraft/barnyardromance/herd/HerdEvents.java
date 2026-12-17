@@ -12,6 +12,7 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
+import net.modcrafters.minecraft.barnyardromance.rivalry.Fights;
 
 // The herd slice's hooks into 1.12.2: a right click on an animal with a herd book or stick (before vanilla and the
 // mod's feeding look at it), deaths, the once-a-minute refresh, and a refresh before the world saves.
@@ -40,7 +41,7 @@ public final class HerdEvents {
     public static void died(LivingDeathEvent event) {
         if (!event.isCanceled() && event.getEntityLiving() instanceof EntityAnimal && !event.getEntityLiving().world.isRemote) {
             try {
-                HerdBooks.died((EntityAnimal) event.getEntityLiving());
+                HerdBooks.died((EntityAnimal) event.getEntityLiving(), Fights.isRival(event.getSource()) ? DeathCause.RIVAL : DeathCause.NONE);
             } catch (RuntimeException exception) {
                 Constants.LOG.error("Failed to record a death in the herd book", exception);
             }

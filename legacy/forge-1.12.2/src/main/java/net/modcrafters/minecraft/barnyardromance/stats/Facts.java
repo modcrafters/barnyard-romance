@@ -81,6 +81,7 @@ public final class Facts {
                 .seenTicksAgo(subject.seenTicksAgo())
                 .familiar(subject.familiar())
                 .diedDay(subject.diedDay())
+                .killedByRival(subject.killedByRival())
                 .grumpy(subject.alive() && subject.tamed() && !Familiarity.ready(familiarity))
                 .eggs(subject.eggsTomorrow())
                 .cap(subject.cap())

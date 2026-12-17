@@ -116,7 +116,7 @@ public final class HerdBooks {
 
     // A death is recorded with its time. A dead animal stays in a book only while it's the parent of a living member
     // there; otherwise it leaves, record and all.
-    public static void died(EntityAnimal animal) {
+    public static void died(EntityAnimal animal, DeathCause cause) {
         if (!(animal.world instanceof WorldServer)) {
             return;
         }
@@ -128,7 +128,7 @@ public final class HerdBooks {
         refresh(data, animal, now);
         HerdRecord record = data.record(animal.getUniqueID());
         if (record != null) {
-            data.put(animal.getUniqueID(), record.died(now, WorldClock.overworld(animal.world)));
+            data.put(animal.getUniqueID(), record.died(now, WorldClock.overworld(animal.world), cause));
         }
         data.ledger().died(animal.getUniqueID());
         data.forgetOrphans();

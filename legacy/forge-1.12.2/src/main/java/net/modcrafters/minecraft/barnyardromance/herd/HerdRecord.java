@@ -14,7 +14,8 @@ import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityS
 
 // What the server last saw of an animal in a herd book, so the book can show it while it isn't loaded, as the newer
 // versions' HerdRecord. The pregnancy is kept without its litter; diedAt (game time) and diedClock (overworld clock)
-// are -1 while the animal is alive. rooster and boxWithRoom are what was around a hen (NONE and false for others).
+// are -1 while the animal is alive, and cause says what killed it, if the book knows. rooster and boxWithRoom are
+// what was around a hen (NONE and false for others).
 public final class HerdRecord {
     private final String species;
     private final String name;
@@ -36,10 +37,18 @@ public final class HerdRecord {
     private final boolean milkable;
     private final boolean shearable;
     private final boolean woolly;
+    private final DeathCause cause;
 
     public HerdRecord(String species, String name, AnimalTraits traits, @Nullable Pregnancy pregnancy, boolean baby, long refreshedAt,
                       long diedAt, long diedClock, boolean tamed, boolean needsTaming, float health, float maxHealth, Laying laying,
                       RoosterNear rooster, boolean boxWithRoom, boolean milkable, boolean shearable, boolean woolly) {
+        this(species, name, traits, pregnancy, baby, refreshedAt, diedAt, diedClock, tamed, needsTaming, health, maxHealth, laying, rooster,
+                boxWithRoom, milkable, shearable, woolly, DeathCause.NONE);
+    }
+
+    public HerdRecord(String species, String name, AnimalTraits traits, @Nullable Pregnancy pregnancy, boolean baby, long refreshedAt,
+                      long diedAt, long diedClock, boolean tamed, boolean needsTaming, float health, float maxHealth, Laying laying,
+                      RoosterNear rooster, boolean boxWithRoom, boolean milkable, boolean shearable, boolean woolly, DeathCause cause) {
         this.species = species;
         this.name = name;
         this.traits = traits;
@@ -58,15 +67,16 @@ public final class HerdRecord {
         this.milkable = milkable;
         this.shearable = shearable;
         this.woolly = woolly;
+        this.cause = cause;
     }
 
     public boolean alive() {
         return diedAt < 0L;
     }
 
-    public HerdRecord died(long tick, long clock) {
+    public HerdRecord died(long tick, long clock, DeathCause cause) {
         return new HerdRecord(species, name, traits, pregnancy, baby, refreshedAt, tick, clock, tamed, needsTaming, health, maxHealth,
-                laying, rooster, boxWithRoom, milkable, shearable, woolly);
+                laying, rooster, boxWithRoom, milkable, shearable, woolly, cause);
     }
 
     // Below the familiarity threshold the book stops updating an animal: it keeps the old values and only takes the
@@ -74,7 +84,7 @@ public final class HerdRecord {
     public HerdRecord keptWith(AnimalTraits freshTraits, boolean freshTamed) {
         AnimalTraits kept = traits.with(CARE, traits.get(CARE).withFamiliarity(freshTraits.get(CARE).familiarity()));
         return new HerdRecord(species, name, kept, pregnancy, baby, refreshedAt, diedAt, diedClock, freshTamed, needsTaming, health,
-                maxHealth, laying, rooster, boxWithRoom, milkable, shearable, woolly);
+                maxHealth, laying, rooster, boxWithRoom, milkable, shearable, woolly, cause);
     }
 
     public NBTTagCompound write() {
@@ -99,6 +109,7 @@ public final class HerdRecord {
         tag.setBoolean("milkable", milkable);
         tag.setBoolean("shearable", shearable);
         tag.setBoolean("woolly", woolly);
+        tag.setString("cause", cause.name());
         return tag;
     }
 
@@ -131,7 +142,8 @@ public final class HerdRecord {
                 tag.getBoolean("boxWithRoom"),
                 tag.getBoolean("milkable"),
                 tag.getBoolean("shearable"),
-                tag.getBoolean("woolly"));
+                tag.getBoolean("woolly"),
+                cause(tag.getString("cause")));
     }
 
     public String species() {
@@ -164,6 +176,20 @@ public final class HerdRecord {
 
     public long diedClock() {
         return diedClock;
+    }
+
+    public DeathCause cause() {
+        return cause;
+    }
+
+    // A cause this version doesn't know, or none saved, reads as NONE.
+    private static DeathCause cause(String name) {
+        for (DeathCause cause : DeathCause.values()) {
+            if (cause.name().equals(name)) {
+                return cause;
+            }
+        }
+        return DeathCause.NONE;
     }
 
     public boolean tamed() {

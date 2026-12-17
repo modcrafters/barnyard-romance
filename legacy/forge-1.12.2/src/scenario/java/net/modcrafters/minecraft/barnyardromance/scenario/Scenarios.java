@@ -21,7 +21,8 @@ final class Scenarios {
             SuperfoodScenarios.class,
             MilkScenarios.class,
             PailScenarios.class,
-            VigourScenarios.class
+            VigourScenarios.class,
+            FightScenarios.class
     ));
 
     private Scenarios() {

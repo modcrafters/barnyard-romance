@@ -142,6 +142,11 @@ final class RecordSubject implements Subject {
         return diedDay;
     }
 
+    @Override
+    public boolean killedByRival() {
+        return !record.alive() && record.cause() == DeathCause.RIVAL;
+    }
+
     // Only a living female of a species that gives milk has any, as the record last saw her.
     @Override
     public Optional<MilkStatus> milk(long now, long clock) {

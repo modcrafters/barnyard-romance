@@ -73,4 +73,9 @@ public interface Subject {
     default long diedDay() {
         return -1L;
     }
+
+    // Whether another male killed it in a fight; false while alive.
+    default boolean killedByRival() {
+        return false;
+    }
 }

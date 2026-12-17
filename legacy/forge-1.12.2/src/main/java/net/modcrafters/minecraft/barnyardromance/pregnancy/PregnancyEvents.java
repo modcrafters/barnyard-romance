@@ -6,6 +6,7 @@ import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityActions;
 import net.modcrafters.minecraft.barnyardromance.rivalry.Courtship;
+import net.modcrafters.minecraft.barnyardromance.rivalry.FightTask;
 
 // Where breeding meets the game: the mating task swap, an animal's breeding tick, and breeding by other mods' tasks.
 public final class PregnancyEvents {
@@ -16,6 +17,7 @@ public final class PregnancyEvents {
     public static void joined(EntityJoinWorldEvent event) {
         if (!event.getWorld().isRemote && event.getEntity() instanceof EntityAnimal) {
             MateTask.swap((EntityAnimal) event.getEntity());
+            FightTask.add((EntityAnimal) event.getEntity());
         }
     }
 

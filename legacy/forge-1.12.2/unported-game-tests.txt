@@ -159,24 +159,8 @@ FarmModsGameTests.farmModLaddersLoad
 # FeederGameTests: 22 of 23 ported. Self-Service needs advancements
 FeederGameTests.aMorningFeederMealEarnsSelfService
 
-# FightGameTests: rival fights, the Vigour and rivalry slice
-FightGameTests.aFightEndsWhenARivalIsRemoved
-FightGameTests.aMaleRollsOnceADay
-FightGameTests.aRivalDeathIsNotedInTheHerdBook
-FightGameTests.aThirdBullMatesWhileTwoFight
-FightGameTests.aWildAndAFamiliarBullNeverFightAtRandom
-FightGameTests.bystandersAreNotHurt
-FightGameTests.familiarBullsNeverFightAtRandom
-FightGameTests.foodAlreadyInHandDoesNotStopAFight
-FightGameTests.foodDoesNotStopAWildFight
-FightGameTests.foodInHandStopsAFightBetweenFamiliarBulls
-FightGameTests.fourBullsFightInTwoPairs
+# FightGameTests: 16 of 17 ported. 1.12.2 has no goats
 FightGameTests.goatsFightToTheEnd
-FightGameTests.petsNeverFight
-FightGameTests.roostersFightWithoutAHen
-FightGameTests.theBiggerBullWins
-FightGameTests.twoBullsFightOverACowUntilOneDies
-FightGameTests.twoWildBullsFightAtRandom
 
 # FoodGameTests: 18 of 28 ported. The rest need a later slice or haven't been ported
 FoodGameTests.aKnownAnswerFollowsAConfigChange
