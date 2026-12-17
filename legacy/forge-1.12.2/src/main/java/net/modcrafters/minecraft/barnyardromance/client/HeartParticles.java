@@ -95,15 +95,22 @@ public final class HeartParticles {
         Minecraft.getMinecraft().effectRenderer.addEffect(new Heart(animal.world, x, y, z, sprite));
     }
 
-    private static final class Heart extends ParticleHeart {
+    // Drawn from the block atlas (layer 1). Particle allows a texture index only on layer 0 and a sprite only on layer 1,
+    // and ParticleHeart's constructor sets vanilla's heart by index while this override already answers: so layer 0
+    // through that constructor (the field is still false then), and layer 1 from before the sprite is set. Layer 1 all
+    // along made every heart throw "Invalid call to Particle.setMiscTex".
+    static final class Heart extends ParticleHeart {
+        private boolean onAtlas;
+
         Heart(World world, double x, double y, double z, TextureAtlasSprite sprite) {
             super(world, x, y, z, 0.0, 0.0, 0.0);
+            onAtlas = true;
             setParticleTexture(sprite);
         }
 
         @Override
         public int getFXLayer() {
-            return 1;
+            return onAtlas ? 1 : 0;
         }
     }
 }
