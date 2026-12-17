@@ -41,12 +41,20 @@ class ModelFilesTest {
         List<Path> blockStates = list(assets.resolve("blockstates"));
         assertFalse(blockStates.isEmpty(), "no block states in " + assets);
         for (Path file : blockStates) {
-            for (Map.Entry<String, JsonElement> variant : read(file).getAsJsonObject("variants").entrySet()) {
-                for (JsonElement option : variant.getValue().isJsonArray() ? variant.getValue().getAsJsonArray() : single(variant.getValue())) {
-                    String model = option.getAsJsonObject().get("model").getAsString();
-                    check(assets, model, "models/block/", ".json", file.getFileName() + " " + variant.getKey(), missing);
+            JsonObject state = read(file);
+            // A variants file names a model for each state; a multipart file applies one or more for each part.
+            if (state.has("variants")) {
+                for (Map.Entry<String, JsonElement> variant : state.getAsJsonObject("variants").entrySet()) {
+                    checkModels(assets, variant.getValue(), file.getFileName() + " " + variant.getKey(), missing);
                 }
             }
+            if (state.has("multipart")) {
+                int part = 0;
+                for (JsonElement each : state.getAsJsonArray("multipart")) {
+                    checkModels(assets, each.getAsJsonObject().get("apply"), file.getFileName() + " part " + part++, missing);
+                }
+            }
+            assertTrue(state.has("variants") || state.has("multipart"), file.getFileName() + " has neither variants nor multipart");
         }
 
         List<Path> models = list(assets.resolve("models"));
@@ -67,6 +75,12 @@ class ModelFilesTest {
             }
         }
         assertTrue(missing.isEmpty(), "names 1.12.2 can't find:\n  " + String.join("\n  ", missing));
+    }
+
+    private static void checkModels(Path assets, JsonElement models, String where, List<String> missing) {
+        for (JsonElement option : models.isJsonArray() ? models.getAsJsonArray() : single(models)) {
+            check(assets, option.getAsJsonObject().get("model").getAsString(), "models/block/", ".json", where, missing);
+        }
     }
 
     private static void check(Path assets, String name, String folder, String extension, String where, List<String> missing) {

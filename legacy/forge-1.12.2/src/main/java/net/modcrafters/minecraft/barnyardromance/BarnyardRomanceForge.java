@@ -19,6 +19,9 @@ import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalDataCapability;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityEvents;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices;
+import net.modcrafters.minecraft.barnyardromance.feed.FeedContent;
+import net.modcrafters.minecraft.barnyardromance.feed.FeedEvents;
+import net.modcrafters.minecraft.barnyardromance.feed.FeederGroups;
 import net.modcrafters.minecraft.barnyardromance.food.FoodData;
 import net.modcrafters.minecraft.barnyardromance.network.Channel;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyEvents;
@@ -43,6 +46,7 @@ public final class BarnyardRomanceForge {
         BarnyardConfig.offerVisibleSize(true);
         BarnyardConfig.load(configDir.resolve("barnyard_romance.json"));
         FoodData.load(configDir.resolve(Constants.MOD_ID));
+        FeederGroups.load(configDir.resolve(Constants.MOD_ID));
         Channel.register();
         FamiliaritySlices.register();
         PregnancySlices.register();
@@ -54,6 +58,8 @@ public final class BarnyardRomanceForge {
         MinecraftForge.EVENT_BUS.register(PregnancyEvents.class);
         MinecraftForge.EVENT_BUS.register(EggsContent.class);
         MinecraftForge.EVENT_BUS.register(EggEvents.class);
+        MinecraftForge.EVENT_BUS.register(FeedContent.class);
+        MinecraftForge.EVENT_BUS.register(FeedEvents.class);
         MinecraftForge.EVENT_BUS.register(HerdContent.class);
         MinecraftForge.EVENT_BUS.register(HerdEvents.class);
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new GuiHandler());

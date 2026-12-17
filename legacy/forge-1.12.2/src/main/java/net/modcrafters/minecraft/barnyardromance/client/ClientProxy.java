@@ -10,6 +10,7 @@ import net.modcrafters.minecraft.barnyardromance.GuiIds;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggsContent;
 import net.modcrafters.minecraft.barnyardromance.eggs.NestingBoxTile;
 import net.modcrafters.minecraft.barnyardromance.eggs.ThrownFertilizedEgg;
+import net.modcrafters.minecraft.barnyardromance.feed.FeederTile;
 import org.jspecify.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
@@ -44,6 +45,9 @@ public final class ClientProxy extends CommonProxy {
         TileEntity entity = world.getTileEntity(pos);
         if (id == GuiIds.NESTING_BOX && entity instanceof NestingBoxTile) {
             return new NestingBoxGui(player.inventory, (NestingBoxTile) entity);
+        }
+        if (id == GuiIds.FEEDER && entity instanceof FeederTile) {
+            return new FeederGui(player.inventory, (FeederTile) entity);
         }
         return null;
     }

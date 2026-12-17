@@ -7,6 +7,8 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.IGuiHandler;
 import net.modcrafters.minecraft.barnyardromance.eggs.NestingBoxContainer;
 import net.modcrafters.minecraft.barnyardromance.eggs.NestingBoxTile;
+import net.modcrafters.minecraft.barnyardromance.feed.FeederContainer;
+import net.modcrafters.minecraft.barnyardromance.feed.FeederTile;
 import org.jspecify.annotations.Nullable;
 
 // Opens the mod's windows: the container on the server, the screen through the proxy on the client.
@@ -16,6 +18,9 @@ public final class GuiHandler implements IGuiHandler {
         TileEntity entity = world.getTileEntity(new BlockPos(x, y, z));
         if (id == GuiIds.NESTING_BOX && entity instanceof NestingBoxTile) {
             return new NestingBoxContainer(player.inventory, (NestingBoxTile) entity);
+        }
+        if (id == GuiIds.FEEDER && entity instanceof FeederTile) {
+            return new FeederContainer(player.inventory, (FeederTile) entity);
         }
         return null;
     }
