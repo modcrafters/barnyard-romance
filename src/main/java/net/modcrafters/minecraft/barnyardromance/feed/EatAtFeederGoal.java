@@ -34,9 +34,9 @@ import java.util.WeakHashMap;
 // before it's sent again. A panic stops the walk, and the next round sends it again. Every animal has this goal, and it
 // does nothing until the animal is sent: checking for that is only a map lookup.
 public class EatAtFeederGoal extends Goal {
-    static final int GIVE_UP_TICKS = 600;
+    static final int GIVE_UP_TICKS = FeederRules.GIVE_UP_TICKS;
     // How long it stands eating at the block.
-    public static final int EAT_TICKS = 70;
+    public static final int EAT_TICKS = FeederRules.EAT_TICKS;
     // Crumbs at its mouth this often, a munch this often, and a sheep's grazing nod (40 ticks long) this often.
     private static final int CRUMB_TICKS = 4;
     private static final int MUNCH_TICKS = 25;
@@ -49,13 +49,13 @@ public class EatAtFeederGoal extends Goal {
     // trip that ends in a meal just before giving up runs on for the meal and the walk off, so this leaves room for them.
     private static final int FORGET_TICKS = GIVE_UP_TICKS + EAT_TICKS + WALK_OFF_TICKS + 2 * MorningFeeding.ROUND_TICKS;
     // After giving up from too far off, so an animal that can't get through doesn't take a walker's place each round.
-    private static final int REST_TICKS = 600;
+    private static final int REST_TICKS = FeederRules.REST_TICKS;
     // Between path searches while it's still on its way and its path has run out.
     private static final int PATH_TICKS = 40;
     private static final int STEP_TICKS = 20;
     // From the animal's body to the block (see within).
-    public static final double REACH = 1.5;
-    static final double CLOSE_ENOUGH = 4.0;
+    public static final double REACH = FeederRules.REACH;
+    static final double CLOSE_ENOUGH = FeederRules.CLOSE_ENOUGH;
     // How far it walks off once it has eaten.
     private static final int WALK_OFF = 5;
     private static final double WALK_OFF_AT_LEAST = 3.0;
@@ -134,15 +134,8 @@ public class EatAtFeederGoal extends Goal {
     // From the animal's body to the block, so a big animal and a small one stand as near.
     public static boolean within(Animal animal, BlockPos feeder, double distance) {
         AABB body = animal.getBoundingBox();
-        double x = gap(body.minX, body.maxX, feeder.getX());
-        double y = gap(body.minY, body.maxY, feeder.getY());
-        double z = gap(body.minZ, body.maxZ, feeder.getZ());
-        return x * x + y * y + z * z <= distance * distance;
-    }
-
-    // Between a span and the block's span from start to start + 1.
-    private static double gap(double min, double max, int start) {
-        return Math.max(0.0, Math.max(start - max, min - (start + 1)));
+        return FeederRules.within(body.minX, body.minY, body.minZ, body.maxX, body.maxY, body.maxZ,
+                feeder.getX(), feeder.getY(), feeder.getZ(), distance);
     }
 
     @Override

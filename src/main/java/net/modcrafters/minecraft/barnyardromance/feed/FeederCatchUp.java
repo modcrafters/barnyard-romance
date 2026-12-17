@@ -25,7 +25,7 @@ import java.util.UUID;
 // taken to have happened. The work is spread over ticks so a big herd never makes a lag spike.
 public final class FeederCatchUp {
     // Animal-days settled a tick: a hundred cows' missed week takes three ticks, and no tick much over a millisecond.
-    public static final int ANIMAL_DAYS_PER_TICK = 256;
+    public static final int ANIMAL_DAYS_PER_TICK = FeederRules.ANIMAL_DAYS_PER_TICK;
     // A member that has finished, or left the job, is never due again.
     private static final long OUT = Long.MIN_VALUE;
 
@@ -158,14 +158,9 @@ public final class FeederCatchUp {
     // A day the morning feeding didn't have, for this member. On a live day the pen unloaded partway through, a pet
     // told to sit out of reach of the block would have stayed hungry, so it still does.
     private boolean unfedDay(FeederBlockEntity feeder, Animal animal) {
-        if (day > liveDay) {
-            return true;
-        }
-        if (day < liveDay || liveDayFed) {
-            return false;
-        }
-        return !(animal instanceof TamableAnimal pet && pet.isOrderedToSit()
-                && !EatAtFeederGoal.within(animal, feeder.getBlockPos(), MorningFeeding.SITTING_REACH));
+        boolean sittingOutOfReach = animal instanceof TamableAnimal pet && pet.isOrderedToSit()
+                && !EatAtFeederGoal.within(animal, feeder.getBlockPos(), MorningFeeding.SITTING_REACH);
+        return FeederRules.unfedDay(day, liveDay, liveDayFed, sittingOutOfReach);
     }
 
     private void leave(int member) {
