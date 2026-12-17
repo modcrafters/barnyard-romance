@@ -345,19 +345,9 @@ public final class MilkActions {
     }
 
     private static Optional<MilkStatus> status(AnimalTraits traits, long now, long clock, int perDay) {
-        Tuning tuning = BarnyardConfig.current().tuning();
-        Lactation lactation = traits.get(LACTATION);
-        if (!lactation.hasMilk(now, tuning.milkKeepsFlowingTicks())) {
-            return Optional.empty();
-        }
         // A female that went hungry yesterday can't be milked today.
         boolean hungry = FeaturesRepository.get(FamiliarityApi.class).wasHungryYesterday(traits, GameDay.of(clock));
-        return Optional.of(new MilkStatus(
-                lactation.nursing(now),
-                lactation.endsAt(tuning.milkKeepsFlowingTicks()) - now,
-                hungry ? 0 : lactation.milkingsLeft(clock, perDay),
-                perDay
-        ));
+        return MilkRules.status(traits.get(LACTATION), now, clock, BarnyardConfig.current().tuning(), hungry, perDay);
     }
 
     private static SizeClass sizeClass(Animal animal, AnimalTraits traits) {

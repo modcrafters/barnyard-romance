@@ -4,6 +4,7 @@ import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.config.Tuning;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.api.SizeClass;
+import net.modcrafters.minecraft.barnyardromance.milk.api.MilkStatus;
 import net.modcrafters.minecraft.barnyardromance.core.text.English;
 import org.junit.jupiter.api.Test;
 
@@ -142,5 +143,19 @@ class MilkRulesTest {
     void aSeasonDayWithNoMilkingsIsEnoughNotDisabled() {
         assertEquals(MilkRules.Check.ENOUGH_TODAY, MilkRules.check(Sex.FEMALE, MOTHER, 100L, 100L, TUNING, false, 1, 0));
         assertEquals(MilkRules.Check.DISABLED, MilkRules.check(Sex.FEMALE, MOTHER, 100L, 100L, TUNING, false, 0, 0));
+    }
+
+    @Test
+    void statusShowsMilkLeftTodayUntilShesDry() {
+        long keep = TUNING.milkKeepsFlowingTicks();
+        Lactation lactation = Lactation.NONE.started(0L, keep).milked(100L, 100L, keep);
+
+        MilkStatus status = MilkRules.status(lactation, 200L, 200L, TUNING, false, 2).orElseThrow();
+        assertEquals(1, status.left());
+        assertEquals(2, status.perDay());
+        assertFalse(status.nursing());
+        assertEquals(lactation.endsAt(keep) - 200L, status.ticksLeft());
+        assertEquals(0, MilkRules.status(lactation, 200L, 200L, TUNING, true, 2).orElseThrow().left());
+        assertTrue(MilkRules.status(lactation, lactation.endsAt(keep), 0L, TUNING, false, 2).isEmpty());
     }
 }
