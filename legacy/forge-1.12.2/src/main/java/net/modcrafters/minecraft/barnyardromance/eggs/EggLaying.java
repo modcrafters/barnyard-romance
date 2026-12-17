@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.eggs;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntityChicken;
 import net.minecraft.init.Items;
@@ -7,6 +8,7 @@ import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.WorldServer;
 import net.modcrafters.minecraft.barnyardromance.api.AgeStage;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.api.SizeClass;
@@ -18,12 +20,14 @@ import net.modcrafters.minecraft.barnyardromance.core.animal.SizeRanges;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Species;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.config.EggSettings;
+import net.modcrafters.minecraft.barnyardromance.core.config.Tuning;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
 import net.modcrafters.minecraft.barnyardromance.eggs.api.RoosterNear;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Familiarity;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityCare;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityState;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.LitterRoll;
+import net.modcrafters.minecraft.barnyardromance.vigour.VigourActions;
 import net.modcrafters.minecraft.hearthlib.path.Reach;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
@@ -41,7 +45,7 @@ import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityS
 
 // Hens lay a few eggs a day instead of breeding (EggRules says how many), as on the newer versions. The day is planned
 // on the hen's first tick after midnight, after her hunger is settled, and when her time comes round she lays all of
-// them at once. Without Vigour on 1.12.2 yet, a rooster fathers as many eggs as his hens lay.
+// them at once. A rooster pays Vigour (and, hungry, health) for each egg he fathers that goes to a box.
 public final class EggLaying {
     // Vanilla's egg timer is held here while the mod's rules lay instead.
     private static final int HELD_OFF = 6000;
@@ -119,6 +123,8 @@ public final class EggLaying {
 
     // The eggs are fertilized if a rooster is near. A hen that can walk to a box with room goes and lays them all there
     // in one sitting; otherwise they're laid on the ground, where they're always plain: they've been out in the weather.
+    // Each rooster pays for the eggs he fathers only once she's on her way to a box; eggs left on the ground are plain
+    // and cost him nothing.
     public static void layDue(EntityAnimal hen, int count) {
         List<ItemStack> eggs = new ArrayList<>(count);
         Map<UUID, Integer> fathered = new HashMap<>();
@@ -126,6 +132,13 @@ public final class EggLaying {
             eggs.add(fertilizedEgg(hen, fathered).orElseGet(() -> plainEgg(hen)));
         }
         if (LayInNestTask.walks(hen) && headForBox(hen, eggs, Collections.emptySet(), false)) {
+            Tuning tuning = BarnyardConfig.current().tuning();
+            for (Map.Entry<UUID, Integer> entry : fathered.entrySet()) {
+                Entity rooster = ((WorldServer) hen.world).getEntityFromUuid(entry.getKey());
+                if (rooster instanceof EntityAnimal) {
+                    VigourActions.pay((EntityAnimal) rooster, tuning.vigourPerEgg() * entry.getValue(), tuning.hungryEggHealth() * entry.getValue());
+                }
+            }
             return;
         }
         layOnGround(hen, count);
@@ -185,7 +198,7 @@ public final class EggLaying {
                 continue;
             }
             AgeStage stage = AgeController.stage(other, traits.get());
-            if ((stage == AgeStage.ADULT || stage == AgeStage.OLD) && Reach.canWalk(other, hen, settings.roosterRange())) {
+            if ((stage == AgeStage.ADULT || stage == AgeStage.OLD) && canFather(other, hen, fathered.getOrDefault(other.getUniqueID(), 0) + 1, settings)) {
                 father = other;
                 fatherTraits = traits.get();
             }
@@ -213,11 +226,12 @@ public final class EggLaying {
                 SizeRanges.rangeOf(motherTraits, species))));
     }
 
-    // For the herd book: whether a grown male of her kind in range can walk to her. 1.12.2's roosters father without
-    // eating, so one that can reach her counts as fed.
+    // For the herd book: the best adult rooster in range, by whether he ate today (so he's fertile tomorrow).
     public static RoosterNear roosterNear(EntityAnimal hen) {
         EggSettings settings = settings(hen);
         String species = Species.id(hen);
+        long today = GameDay.of(WorldClock.overworld(hen.world));
+        RoosterNear best = RoosterNear.NONE;
         double rangeSqr = (double) settings.roosterRange() * settings.roosterRange();
         for (EntityAnimal other : hen.world.getEntitiesWithinAABB(EntityAnimal.class, hen.getEntityBoundingBox().grow(settings.roosterRange()),
                 other -> other != hen && other.isEntityAlive() && !other.isChild() && species.equals(Species.id(other)))) {
@@ -229,11 +243,21 @@ public final class EggLaying {
                 continue;
             }
             AgeStage stage = AgeController.stage(other, traits.get());
-            if ((stage == AgeStage.ADULT || stage == AgeStage.OLD) && Reach.canWalk(other, hen, settings.roosterRange())) {
+            if (stage != AgeStage.ADULT && stage != AgeStage.OLD) {
+                continue;
+            }
+            if (traits.get().get(CARE).hunger().lastAteDay() == today) {
                 return RoosterNear.FED;
             }
+            best = RoosterNear.HUNGRY;
         }
-        return RoosterNear.NONE;
+        return best;
+    }
+
+    private static boolean canFather(EntityAnimal rooster, EntityAnimal hen, int eggs, EggSettings settings) {
+        Tuning tuning = BarnyardConfig.current().tuning();
+        return VigourActions.canPay(rooster, tuning.vigourPerEgg() * eggs, tuning.hungryEggHealth() * eggs)
+                && Reach.canWalk(rooster, hen, settings.roosterRange());
     }
 
     // For the herd book: a nesting box in range with room for a fertilized egg and no hen in it.

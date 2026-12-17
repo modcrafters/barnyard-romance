@@ -29,6 +29,7 @@ import net.modcrafters.minecraft.barnyardromance.herd.HerdBooks;
 import net.modcrafters.minecraft.barnyardromance.milk.MilkActions;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.PregnancyCare;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.SkippedTime;
+import net.modcrafters.minecraft.barnyardromance.rivalry.Courtship;
 import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
 import org.jspecify.annotations.Nullable;
@@ -43,7 +44,7 @@ import static net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancySlice
 
 // Breeding by the mod's rules: a tracked pair conceives a litter that's born days later, by the newer versions' rules.
 public final class PregnancyController {
-    // Vanilla's breeding rest. 1.12.2 has no Vigour yet, so the father takes it too.
+    // Vanilla's breeding rest, which only the mother takes: a male's limit is his Vigour (Courtship.restAfterMating).
     public static final int REST_TICKS = 6000;
     // How far a stopped or set-back clock may fall behind before a pregnancy catches up with it.
     private static final long RESEEN_BEHIND = 1_200L;
@@ -172,8 +173,8 @@ public final class PregnancyController {
 
     // Vanilla's rest after breeding, mirrored into the synced traits.
     private static void rest(EntityAnimal self, EntityAnimal partner) {
-        self.setGrowingAge(REST_TICKS);
-        partner.setGrowingAge(REST_TICKS);
+        self.setGrowingAge(Courtship.restAfterMating(self, REST_TICKS));
+        partner.setGrowingAge(Courtship.restAfterMating(partner, REST_TICKS));
         self.resetInLove();
         partner.resetInLove();
         BreedingStatus.resting(self);

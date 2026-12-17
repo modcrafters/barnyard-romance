@@ -1,6 +1,5 @@
 package net.modcrafters.minecraft.barnyardromance.rivalry;
 
-import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntityDonkey;
@@ -12,9 +11,12 @@ import net.modcrafters.minecraft.barnyardromance.core.age.AgeController;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Species;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
+import net.modcrafters.minecraft.barnyardromance.core.config.Tuning;
 import net.modcrafters.minecraft.barnyardromance.core.data.Tracked;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Familiarity;
+import net.modcrafters.minecraft.barnyardromance.vigour.VigourActions;
 import net.modcrafters.minecraft.hearthlib.path.Reach;
+import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -28,8 +30,8 @@ import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityS
 
 // Only females fall in love. When one does, the males who could have her are looked over and the closest one she can
 // be reached by is chosen; only he is put in love, quietly (no hearts), so the mating tasks pair the two and MatingGate
-// accepts no one else. 1.12.2 has no fights or Vigour yet, so rivals never fight and a male rests after mating as
-// vanilla's do. Nothing here is saved: love lasts half a minute.
+// accepts no one else. A male mates only while he can pay its Vigour (and, hungry, its health), and pays when they
+// breed. 1.12.2 has no fights yet, so rivals never fight. Nothing here is saved: love lasts half a minute.
 public final class Courtship {
     private static final int CHECK_TICKS = 20;
     private static final long FORGET_TICKS = 6_000L;
@@ -122,13 +124,25 @@ public final class Courtship {
         return CHOSEN_FOR.containsKey(male.getUniqueID());
     }
 
-    // Called as a pair breeds, from wherever the breeding happens.
+    // Called as a pair breeds, from wherever the breeding happens. Only a chosen pair is charged, and only once.
     public static void mated(EntityAnimal self, EntityAnimal partner) {
-        EntityAnimal female = isTracked(self, Sex.FEMALE) ? self : partner;
-        EntityAnimal male = female == self ? partner : self;
-        if (chosen(female, male)) {
+        try {
+            EntityAnimal female = isTracked(self, Sex.FEMALE) ? self : partner;
+            EntityAnimal male = female == self ? partner : self;
+            if (!chosen(female, male)) {
+                return;
+            }
             end(female.getUniqueID());
+            Tuning tuning = BarnyardConfig.current().tuning();
+            VigourActions.pay(male, tuning.vigourPerMating(), tuning.hungryMatingHealth());
+        } catch (RuntimeException exception) {
+            Constants.LOG.error("Failed to charge a {} for mating", Species.id(self), exception);
         }
+    }
+
+    // Vigour is a male's only limit, so he gets no breeding rest; a female rests as she always has.
+    public static int restAfterMating(EntityAnimal animal, int rest) {
+        return isTracked(animal, Sex.MALE) ? 0 : rest;
     }
 
     // The males who could mate with her now, closest first, before anyone checks they can walk to her.
@@ -143,7 +157,8 @@ public final class Courtship {
         return males;
     }
 
-    // A grown, familiar male who isn't resting from his last mating or chosen for another female.
+    // A grown, familiar male who isn't resting, chosen for another female or short of the Vigour (or, hungry, the health)
+    // to mate.
     private static boolean available(EntityAnimal female, EntityAnimal male) {
         Optional<AnimalTraits> traits = Tracked.traits(male);
         if (!traits.isPresent() || traits.get().sex() != Sex.MALE || !AgeController.grown(male)
@@ -151,7 +166,11 @@ public final class Courtship {
             return false;
         }
         UUID taken = CHOSEN_FOR.get(male.getUniqueID());
-        return taken == null || taken.equals(female.getUniqueID());
+        if (taken != null && !taken.equals(female.getUniqueID())) {
+            return false;
+        }
+        Tuning tuning = BarnyardConfig.current().tuning();
+        return VigourActions.canPay(male, tuning.vigourPerMating(), tuning.hungryMatingHealth());
     }
 
     private static void choose(EntityAnimal female, State state, EntityAnimal male) {

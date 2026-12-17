@@ -18,6 +18,7 @@ import net.modcrafters.minecraft.barnyardromance.pregnancy.FertilityRules;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.Pregnancy;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyTime;
 import net.modcrafters.minecraft.barnyardromance.stats.api.AnimalFacts;
+import net.modcrafters.minecraft.barnyardromance.vigour.VigourRules;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
 
@@ -25,10 +26,11 @@ import java.util.Collections;
 
 import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices.CARE;
 import static net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancySlices.BREEDING;
+import static net.modcrafters.minecraft.barnyardromance.vigour.VigourSlices.VIGOUR;
 
 // Works out every row of the stat sheet from a subject, as the newer versions' FactSheet does, so a loaded animal's
 // card and its herd book page agree. now is the game time, clock the overworld clock. Rows for what 1.12.2 doesn't
-// have (Vigour, seasons) are left out.
+// have (seasons) are left out.
 public final class Facts {
     private Facts() {
     }
@@ -39,6 +41,8 @@ public final class Facts {
         AgeSettings age = BarnyardConfig.current().ageFor(species);
         AgeStage stage = subject.stage();
         boolean female = traits.sex() == Sex.FEMALE;
+        boolean male = traits.sex() == Sex.MALE;
+        boolean grown = stage == AgeStage.ADULT || stage == AgeStage.OLD;
         long at = subject.shownAt();
         long today = GameDay.of(clock);
         FamiliarityState care = traits.get(CARE);
@@ -46,6 +50,10 @@ public final class Facts {
         double familiarity = care.familiarity();
         Upkeep upkeep = care.upkeep();
         long lastHandFed = care.lastFedTick();
+        long lastAteDay = care.hunger().lastAteDay();
+        // The traits are as last synced or saved, so Vigour is settled here the way the server would.
+        double vigour = VigourRules.settle(traits.get(VIGOUR), lastAteDay, today).value();
+        boolean hungryMale = male && VigourRules.hungry(lastAteDay, today);
         double fertility = FertilityRules.current(breeding, traits.bornTick(), age, at, 1.0, BarnyardConfig.current().tuning());
         Pregnancy pregnancy = subject.pregnancy();
         Text breedingText = StatText.breeding(
@@ -81,8 +89,9 @@ public final class Facts {
                 .weight(traits.weight())
                 .health(subject.health())
                 .maxHealth(subject.maxHealth())
-                .vigour(-1.0)
-                .eggsToday(subject.alive() ? eggsToday(subject, today) : Text.EMPTY)
+                .vigour(male && grown ? vigour : -1.0)
+                .vigourHungry(hungryMale)
+                .eggsToday(subject.alive() ? eggsToday(subject, stage, vigour, hungryMale, today) : Text.EMPTY)
                 .breeding(breedingText)
                 .father(pregnancy == null ? Text.EMPTY : StatText.father(
                         SizeClasses.of(Sex.MALE, pregnancy.fatherScale(), SizeRanges.orCurrent(pregnancy.fatherSizeRange(), pregnancy.fatherSpecies())).name(),
@@ -106,13 +115,21 @@ public final class Facts {
         return name == null ? "" : net.minecraft.util.text.translation.I18n.translateToLocal("entity." + name + ".name");
     }
 
-    // A hen counts the eggs she laid today. 1.12.2's roosters father by being near, so they have no row.
-    private static Text eggsToday(Subject subject, long today) {
-        if (subject.baby() || !subject.laysEggs() || subject.traits().sex() != Sex.FEMALE || !subject.layingHen()) {
+    // A hen counts the eggs she laid today; a rooster says whether he makes them fertile today.
+    private static Text eggsToday(Subject subject, AgeStage stage, double vigour, boolean hungryMale, long today) {
+        if (subject.baby() || !subject.laysEggs()) {
             return Text.EMPTY;
         }
-        Laying laying = subject.laying().day() == today ? subject.laying() : Laying.NONE;
-        Text value = StatText.eggsText(laying.laid(), laying.planned(), subject.traits().get(CARE).hunger().hungryYesterday(today));
-        return value.isEmpty() ? Text.EMPTY : StatText.labelled(StatText.eggRowLabel(true, subject.species()), value);
+        AnimalTraits traits = subject.traits();
+        Text value;
+        if (traits.sex() == Sex.MALE) {
+            value = StatText.roosterText(stage == AgeStage.YOUNG, vigour, hungryMale, BarnyardConfig.current().tuning().vigourPerEgg());
+        } else if (subject.layingHen()) {
+            Laying laying = subject.laying().day() == today ? subject.laying() : Laying.NONE;
+            value = StatText.eggsText(laying.laid(), laying.planned(), traits.get(CARE).hunger().hungryYesterday(today));
+        } else {
+            return Text.EMPTY;
+        }
+        return value.isEmpty() ? Text.EMPTY : StatText.labelled(StatText.eggRowLabel(traits.sex() == Sex.FEMALE, subject.species()), value);
     }
 }

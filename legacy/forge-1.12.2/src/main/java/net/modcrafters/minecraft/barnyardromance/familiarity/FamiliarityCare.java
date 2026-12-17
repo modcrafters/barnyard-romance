@@ -17,15 +17,17 @@ import net.modcrafters.minecraft.barnyardromance.core.data.Tracked;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Upkeep;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.UpkeepOutcome;
 import net.modcrafters.minecraft.barnyardromance.feed.FeederIndex;
+import net.modcrafters.minecraft.barnyardromance.vigour.Vigour;
+import net.modcrafters.minecraft.barnyardromance.vigour.VigourRules;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
-
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.OptionalLong;
 
 import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices.CARE;
+import static net.modcrafters.minecraft.barnyardromance.vigour.VigourSlices.VIGOUR;
 
 // Looking after an animal day by day on 1.12.2, as FamiliarityCare does on the newer versions: each hungry day costs
 // familiarity (core's DailyUpkeep), and a tamed animal that has lost too much is grumpy rather than wild. Settling runs
@@ -63,17 +65,24 @@ public final class FamiliarityCare {
         AnimalTraits traits = tracked.get();
         long today = GameDay.of(clock);
         FamiliarityState care = traits.get(CARE);
-        if (care.hunger().settledDay() >= today) {
+        // This runs every tick for every tracked animal; on a day already settled there's nothing to do or make.
+        if (care.hunger().settledDay() >= today && traits.get(VIGOUR).day() >= today) {
             return tracked;
         }
         // An animal in a herd leaves its missed days to its feeding block, which shares its food over them (see
         // FeederCatchUp). If no block holding it is loaded, it gives one a moment to load, then settles alone.
-        if (waitsForHerd(animal, traits, today)) {
+        if (care.hunger().settledDay() < today && waitsForHerd(animal, traits, today)) {
             return tracked;
         }
         Hunger.Settled settled = Hunger.settle(care.hunger(), today, animal.isChild());
+        // Hunger settling never moves the last meal, so Vigour is settled against the same one.
+        AnimalTraits refilled = settleVigour(traits, care.hunger().lastAteDay(), today);
         if (settled.hunger().equals(care.hunger())) {
-            return tracked;
+            if (refilled == traits) {
+                return tracked;
+            }
+            AnimalStore.set(animal, refilled);
+            return Optional.of(refilled);
         }
         BarnyardConfig config = BarnyardConfig.current();
         HungerSettings hunger = config.hunger();
@@ -102,7 +111,7 @@ public final class FamiliarityCare {
             escaped |= outcome.escapes();
             cared = outcome.cared();
         }
-        AnimalTraits updated = traits.with(CARE, care.withFamiliarity(familiarity).withHunger(hungerNow));
+        AnimalTraits updated = refilled.with(CARE, care.withFamiliarity(familiarity).withHunger(hungerNow));
         // A pet tamed before hunger was kept gets the same grace as a newly tamed one.
         if (settled.first() && tamed(animal)) {
             updated = toTamingGrace(animal, updated);
@@ -213,10 +222,19 @@ public final class FamiliarityCare {
     public static void markEaten(EntityAnimal animal, long clock) {
         settle(animal, clock).ifPresent(traits -> {
             if (!animal.world.isRemote) {
+                long today = GameDay.of(clock);
+                // A male who missed yesterday is filled by his first meal today.
                 FamiliarityState care = traits.get(CARE);
-                AnimalStore.set(animal, traits.with(CARE, care.withHunger(care.hunger().ate(GameDay.of(clock)))));
+                AnimalTraits refilled = traits.with(VIGOUR, VigourRules.onMeal(traits.get(VIGOUR), care.hunger().lastAteDay(), today));
+                AnimalStore.set(animal, refilled.with(CARE, care.withHunger(care.hunger().ate(today))));
             }
         });
+    }
+
+    // His Vigour settled to today, or the same traits when that changes nothing.
+    private static AnimalTraits settleVigour(AnimalTraits traits, long lastAteDay, long today) {
+        Vigour vigour = VigourRules.settle(traits.get(VIGOUR), lastAteDay, today);
+        return vigour.equals(traits.get(VIGOUR)) ? traits : traits.with(VIGOUR, vigour);
     }
 
     // A meal from a feeding block (feeder is its FeederKind id): the day's meal like any other, noted as the block's.

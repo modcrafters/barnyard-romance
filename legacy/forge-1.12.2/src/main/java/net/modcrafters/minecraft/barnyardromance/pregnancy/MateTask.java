@@ -117,8 +117,8 @@ public final class MateTask extends EntityAIBase {
         }
         EntityAgeable child = event.getChild();
         if (cancelled) {
-            self.setGrowingAge(PregnancyController.REST_TICKS);
-            partner.setGrowingAge(PregnancyController.REST_TICKS);
+            self.setGrowingAge(Courtship.restAfterMating(self, PregnancyController.REST_TICKS));
+            partner.setGrowingAge(Courtship.restAfterMating(partner, PregnancyController.REST_TICKS));
             self.resetInLove();
             partner.resetInLove();
             return;
@@ -131,8 +131,8 @@ public final class MateTask extends EntityAIBase {
             player.addStat(StatList.ANIMALS_BRED);
             CriteriaTriggers.BRED_ANIMALS.trigger(player, self, partner, child);
         }
-        self.setGrowingAge(PregnancyController.REST_TICKS);
-        partner.setGrowingAge(PregnancyController.REST_TICKS);
+        self.setGrowingAge(Courtship.restAfterMating(self, PregnancyController.REST_TICKS));
+        partner.setGrowingAge(Courtship.restAfterMating(partner, PregnancyController.REST_TICKS));
         self.resetInLove();
         partner.resetInLove();
         child.setGrowingAge(-24000);

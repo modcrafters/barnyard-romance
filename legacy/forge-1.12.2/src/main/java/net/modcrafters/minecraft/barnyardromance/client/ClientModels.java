@@ -15,6 +15,7 @@ import net.modcrafters.minecraft.barnyardromance.pail.MilkFluids;
 import net.modcrafters.minecraft.barnyardromance.pail.PailContent;
 import net.modcrafters.minecraft.barnyardromance.pail.PailTints;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyContent;
+import net.modcrafters.minecraft.barnyardromance.vigour.VigourContent;
 
 // The items' models: the newer versions' item model files, which 1.12.2 finds under models/item by name.
 public final class ClientModels {
@@ -33,6 +34,7 @@ public final class ClientModels {
         inventory(PregnancyContent.BREEDERS_MASH);
         inventory(PregnancyContent.GOLDEN_BRAN);
         inventory(MilkContent.DAIRY_MASH);
+        inventory(VigourContent.STUD_MASH);
         inventory(MilkContent.SHEEP_MILK_BUCKET);
         inventory(PailContent.WOODEN_PAIL);
         inventory(PailContent.COPPER_PAIL);

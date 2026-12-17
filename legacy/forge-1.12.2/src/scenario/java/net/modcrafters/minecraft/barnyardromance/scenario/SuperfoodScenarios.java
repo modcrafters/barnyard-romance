@@ -140,7 +140,7 @@ public final class SuperfoodScenarios {
                 Arrays.toString(ingredients) + " crafted " + result + ", not two " + expected.getRegistryName());
     }
 
-    private static ItemStack craft(ScenarioHelper helper, Item... ingredients) {
+    static ItemStack craft(ScenarioHelper helper, Item... ingredients) {
         InventoryCrafting grid = new InventoryCrafting(new Container() {
             @Override
             public boolean canInteractWith(EntityPlayer player) {

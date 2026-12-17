@@ -18,7 +18,7 @@ import java.util.List;
 public final class BarnyardTab extends CreativeTabs {
     public static final CreativeTabs TAB = new BarnyardTab();
     // The newer versions' order for what 1.12.2 has, and the fertilized egg, which had a vanilla tab here.
-    private static final List<String> CONTENTS = Arrays.asList("herd_book", "nesting_box", "bird_feeder", "trough", "feeder", "manger", "pet_bowl", "herd_stick", "breeders_mash", "golden_bran", "dairy_mash", "sheep_milk_bucket", "wooden_pail", "copper_pail", "iron_pail", "fertilized_egg");
+    private static final List<String> CONTENTS = Arrays.asList("herd_book", "nesting_box", "bird_feeder", "trough", "feeder", "manger", "pet_bowl", "herd_stick", "breeders_mash", "golden_bran", "dairy_mash", "stud_mash", "sheep_milk_bucket", "wooden_pail", "copper_pail", "iron_pail", "fertilized_egg");
 
     private BarnyardTab() {
         super(Constants.MOD_ID);

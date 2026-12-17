@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:superfood/grains"
+    },
+    {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:superfood/grains"
+    },
+    {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:superfood/roots"
+    },
+    {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:superfood/vigour"
+    },
+    {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:superfood/gunpowder"
+    }
+  ],
+  "result": {
+    "item": "barnyard_romance:stud_mash",
+    "count": 2
+  }
+}

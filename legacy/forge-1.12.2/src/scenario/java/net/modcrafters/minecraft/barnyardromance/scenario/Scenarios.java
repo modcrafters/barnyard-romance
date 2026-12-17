@@ -20,7 +20,8 @@ final class Scenarios {
             FeederScenarios.class,
             SuperfoodScenarios.class,
             MilkScenarios.class,
-            PailScenarios.class
+            PailScenarios.class,
+            VigourScenarios.class
     ));
 
     private Scenarios() {

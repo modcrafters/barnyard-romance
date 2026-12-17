@@ -69,5 +69,12 @@
   },
   "barnyard_romance:superfood/golden": {
     "items": ["minecraft:golden_carrot", "minecraft:speckled_melon"]
+  },
+  "barnyard_romance:superfood/vigour": {
+    "items": ["minecraft:apple"],
+    "ore": ["listAllberry"]
+  },
+  "barnyard_romance:superfood/gunpowder": {
+    "items": ["minecraft:gunpowder"]
   }
 }

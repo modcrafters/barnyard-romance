@@ -63,10 +63,12 @@ import net.modcrafters.minecraft.barnyardromance.herd.HerdEntry;
 import net.modcrafters.minecraft.barnyardromance.herd.HerdLedger;
 import net.modcrafters.minecraft.barnyardromance.herd.HerdRecord;
 import net.modcrafters.minecraft.barnyardromance.herd.HerdStatus;
+import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyContent;
 import net.modcrafters.minecraft.barnyardromance.stats.LiveSubject;
 import net.modcrafters.minecraft.barnyardromance.stats.StatSheet;
 import net.modcrafters.minecraft.barnyardromance.stats.api.StatKind;
 import net.modcrafters.minecraft.barnyardromance.stats.api.StatLine;
+import net.modcrafters.minecraft.barnyardromance.vigour.VigourContent;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 
 import java.util.ArrayList;
@@ -235,6 +237,16 @@ public final class FeederScenarios {
             helper.checkEquals(EnumFacing.WEST, state.getValue(FeederBlock.FACING), "the facing after a food update");
         }
         helper.check(helper.world().getTileEntity(pos) == feeder, "food update replaced the inventory");
+    }
+
+    // Superfoods are for feeding by hand.
+    @Scenario
+    public static void feederRefusesSuperfoods(ScenarioHelper helper) {
+        FeederTile manger = blockAt(helper, FeederKind.MANGER, 4, 4);
+
+        helper.check(!manger.isItemValidForSlot(0, new ItemStack(VigourContent.STUD_MASH)), "the Manger takes Stud Mash");
+        helper.check(!manger.isItemValidForSlot(0, new ItemStack(PregnancyContent.BREEDERS_MASH)), "the Manger takes Breeder's Mash");
+        helper.succeed();
     }
 
     // By hand too: the window's slots ask the block.

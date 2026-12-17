@@ -30,6 +30,7 @@ import net.modcrafters.minecraft.barnyardromance.milk.MilkActions;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyCareActions;
 import net.modcrafters.minecraft.barnyardromance.rivalry.Courtship;
 import net.modcrafters.minecraft.barnyardromance.shear.ShearActions;
+import net.modcrafters.minecraft.barnyardromance.vigour.VigourActions;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
@@ -87,8 +88,11 @@ public final class FamiliarityActions {
         }
         Feed.Eaten eaten = (Feed.Eaten) feed;
         if (eaten.superfood()) {
-            return eaten.effects().startsMilk()
-                    ? MilkActions.startMilk(animal, player, hand, eaten)
+            if (eaten.effects().startsMilk()) {
+                return MilkActions.startMilk(animal, player, hand, eaten);
+            }
+            return eaten.effects().vigour() > 0.0
+                    ? VigourActions.feedMash(animal, player, stack, eaten)
                     : PregnancyCareActions.feed(animal, player, stack, eaten);
         }
         // Hungry days are taken off first, so the animal is fed as it is today.

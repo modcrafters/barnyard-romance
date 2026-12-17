@@ -123,9 +123,7 @@ CareGameTests.wildAdultWolfStopsAtEightyPercent
 # ConversionGameTests: a sheared mooshroom isn't followed (README, 1.12.2 differences)
 ConversionGameTests.aShearedMooshroomBecomesACowWithItsRecord
 
-# CourtshipGameTests: 7 of 11 ported. The rest need a later slice or haven't been ported
-CourtshipGameTests.aHungryMaleAtTheCostIsNotChosen
-CourtshipGameTests.aHungryMalePaysHealthToMate
+# CourtshipGameTests: 9 of 11 ported. The rest need a later slice or haven't been ported
 CourtshipGameTests.goatsBreedByCourtship
 CourtshipGameTests.reachIgnoresWhereTheMaleIsWalking
 
@@ -133,17 +131,12 @@ CourtshipGameTests.reachIgnoresWhereTheMaleIsWalking
 DataLoadGameTests.modDataLoads
 DataLoadGameTests.vanillaFoodsInCTags
 
-# EggGameTests: 53 of 76 ported. The rest need a later slice or haven't been ported
-EggGameTests.aHungryRoosterPaysHealthPerEgg
-EggGameTests.aRoosterRunsOutMidSitting
-EggGameTests.aSpentRoosterLaysPlain
+# EggGameTests: 58 of 76 ported. The rest need a later slice or haven't been ported
 EggGameTests.aThrownWildEggHatchesTainted
 EggGameTests.anEggLaidInAnOldRangeHatchesInTheNew
 EggGameTests.anExcludedEggWithoutARangeIsLeftAlone
-EggGameTests.eachFertilizedEggCostsTheRooster15
 EggGameTests.eggDueWhileSittingIsLaidAfter
 EggGameTests.farBoxIsIgnored
-EggGameTests.groundEggsCostTheRoosterNothing
 EggGameTests.hatchedChickJoinsMothersBook
 EggGameTests.heavyHenEggHatchesSooner
 EggGameTests.henInBoxStaysInHerdBook
@@ -163,9 +156,8 @@ FarmModsGameTests.compatMixinsApply
 FarmModsGameTests.expectedFarmModsAreLoaded
 FarmModsGameTests.farmModLaddersLoad
 
-# FeederGameTests: 21 of 23 ported. Self-Service needs advancements and the superfoods the Vigour slice
+# FeederGameTests: 22 of 23 ported. Self-Service needs advancements
 FeederGameTests.aMorningFeederMealEarnsSelfService
-FeederGameTests.feederRefusesSuperfoods
 
 # FightGameTests: rival fights, the Vigour and rivalry slice
 FightGameTests.aFightEndsWhenARivalIsRemoved
@@ -186,7 +178,7 @@ FightGameTests.theBiggerBullWins
 FightGameTests.twoBullsFightOverACowUntilOneDies
 FightGameTests.twoWildBullsFightAtRandom
 
-# FoodGameTests: 13 of 28 ported. The rest need a later slice or haven't been ported
+# FoodGameTests: 18 of 28 ported. The rest need a later slice or haven't been ported
 FoodGameTests.aKnownAnswerFollowsAConfigChange
 FoodGameTests.aKnownAnswerFollowsAFoodFileReload
 FoodGameTests.builtInDietsLoad
@@ -197,11 +189,6 @@ FoodGameTests.groupTagHoldsVanillaMeat
 FoodGameTests.horsesHealLikeVanilla
 FoodGameTests.hurtAnimalsHealFromFoodAnyTime
 FoodGameTests.ourCreativeTabHoldsEveryItem
-FoodGameTests.studMashDoesNotCountAsAMeal
-FoodGameTests.studMashIsRefusedByFemalesAndYoung
-FoodGameTests.studMashRestoresHalfTheVigour
-FoodGameTests.studMashSkipsTheDailyRule
-FoodGameTests.studMashTopsOutAtFull
 
 # FriendsAndFoesGameTests: other mods' animals, the compat slice
 FriendsAndFoesGameTests.aMoobloomMilksAndGivesStewByOurRules
@@ -209,9 +196,8 @@ FriendsAndFoesGameTests.aShearedMoobloomKeepsItsRecord
 FriendsAndFoesGameTests.crabAndPenguinAreOut
 FriendsAndFoesGameTests.moobloomStewIsRefusedTodayAfterARefusal
 
-# HerdBookGameTests: 13 of 36 ported. The rest need a later slice or haven't been ported
+# HerdBookGameTests: 14 of 36 ported. The rest need a later slice or haven't been ported
 HerdBookGameTests.aBigBookFitsThePayloadLimit
-HerdBookGameTests.aBookPageShowsHealthAndVigour
 HerdBookGameTests.aBookSaysWhatEachSpeciesEats
 HerdBookGameTests.aDeadMotherStaysForHerCalf
 HerdBookGameTests.aMemberWhoseSpeciesLeftTrackingShowsNotTracked
@@ -340,9 +326,7 @@ SeasonGameTests.winterShearingInTheColdChills
 # SeasonModsGameTests: seasons, a later slice
 SeasonModsGameTests.sereneSeasonsReportsItsSeason
 
-# StatGameTests: 0 of 7 ported. The rest need a later slice or haven't been ported
-StatGameTests.aFedGrownBullShowsHisVigour
-StatGameTests.aHungryBullNotesTheHealthCost
+# StatGameTests: 2 of 7 ported. The rest need a later slice or haven't been ported
 StatGameTests.aLayingHenCountsTodaysEggs
 StatGameTests.aMooshroomSaysShearingTurnsItIntoACow
 StatGameTests.aSheepSaysWhetherItCanBeShorn
@@ -369,9 +353,3 @@ UntitledDuckModGameTests.tamingFoodIsRefusedAndFamiliarityTames
 
 # UpkeepGameTests: 18 of 19 ported. 1.12.2 has no saves from before upkeep was kept
 UpkeepGameTests.anOldSaveHerdBookCowCountsAsCaredFor
-
-# VigourGameTests: Vigour, the Vigour and rivalry slice
-VigourGameTests.aMealAfterAMissedDayFillsVigour
-VigourGameTests.hungryPaymentCostsHealthNotLife
-VigourGameTests.vigourCarriesOverAfterAHungryDay
-VigourGameTests.vigourRefillsAtMidnightAfterAFedDay

@@ -349,11 +349,13 @@ public final class BreedingScenarios {
         return AnimalStore.pregnancy(mother).get();
     }
 
-    // Vanilla's rest after breeding: the age cooldown, love cleared, and both mirrored into the synced traits.
+    // The rest after breeding: vanilla's age cooldown for the mother and none for the father, whose limit is his Vigour;
+    // love cleared, and both mirrored into the synced traits.
     static void assertResting(ScenarioHelper helper, EntityAnimal parent, long now) {
-        helper.checkEquals(VANILLA_REST, parent.getGrowingAge(), "a parent's breeding rest");
+        int rest = traits(helper, parent).sex() == Sex.MALE ? 0 : VANILLA_REST;
+        helper.checkEquals(rest, parent.getGrowingAge(), "a parent's breeding rest");
         helper.check(!parent.isInLove(), "a parent is still in love");
         helper.check(traits(helper, parent).get(BREEDING).loveUntil() < 0L, "a parent still shows love");
-        helper.checkEquals(now + VANILLA_REST, traits(helper, parent).get(BREEDING).cooldownUntil(), "the tick a parent rests until");
+        helper.checkEquals(now + rest, traits(helper, parent).get(BREEDING).cooldownUntil(), "the tick a parent rests until");
     }
 }
