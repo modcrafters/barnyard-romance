@@ -57,7 +57,7 @@ public class FertilizedEggItem extends Item {
     @SuppressWarnings("deprecation")
     public String getItemStackDisplayName(ItemStack stack) {
         return net.minecraft.util.text.translation.I18n.translateToLocal(WildEggs.wild(stack)
-                ? "item.barnyard_romance.fertilized_egg.wild" : "item.barnyard_romance.fertilized_egg");
+                ? "item.barnyard_romance.fertilized_egg.wild" : "item.barnyard_romance.fertilized_egg.name");
     }
 
     @Override

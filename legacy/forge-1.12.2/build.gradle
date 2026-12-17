@@ -95,10 +95,15 @@ task generateLang {
         out.parentFile.mkdirs()
         out.withWriter('UTF-8') { writer ->
             writer << '#PARSE_ESCAPES\n'
+            // An item or block name goes under 1.12.2's key, item.<id>.name or tile.<id>.name. An item's name isn't also
+            // kept under its bare key: 1.12.2 translates that key before adding .name, so the herd book was
+            // "Herd Book.name" (LangFileTest). A block's bare key stays, as 1.12.2 never looks it up.
             entries.each { key, value ->
                 def escaped = value.replace('\\', '\\\\').replace('\n', '\\n')
-                writer << key << '=' << escaped << '\n'
                 def name = key =~ /^(block|item)\.(barnyard_romance\.[a-z_]+)$/
+                if (!name.matches() || name.group(1) == 'block') {
+                    writer << key << '=' << escaped << '\n'
+                }
                 if (name.matches()) {
                     writer << (name.group(1) == 'block' ? 'tile' : 'item') << '.' << name.group(2) << '.name=' << escaped << '\n'
                 }
