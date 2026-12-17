@@ -246,6 +246,8 @@ task runScenarios(type: JavaExec) {
         main = server.main
         classpath = configurations.devSideMarkers + server.classpath + files(sourceSets.scenario.output.classesDirs)
         environment server.environment
+        // No server window: closing it stops the server partway through the scenarios.
+        args 'nogui'
         ['world', 'logs', 'scenarios'].each { delete new File(serverDir, it) }
         serverDir.mkdirs()
         new File(serverDir, 'eula.txt').text = 'eula=true\n'

@@ -15,7 +15,9 @@ final class Scenarios {
             BreedingScenarios.class,
             CourtshipScenarios.class,
             EggScenarios.class,
-            HerdScenarios.class
+            HerdScenarios.class,
+            UpkeepScenarios.class,
+            FeederScenarios.class
     ));
 
     private Scenarios() {

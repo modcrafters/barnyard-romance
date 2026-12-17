@@ -179,30 +179,9 @@ FarmModsGameTests.compatMixinsApply
 FarmModsGameTests.expectedFarmModsAreLoaded
 FarmModsGameTests.farmModLaddersLoad
 
-# FeederGameTests: feeding blocks and hunger, a later slice
-FeederGameTests.aComparatorReadsHowFullAMangerIs
-FeederGameTests.aCowBelowFamiliarGetsNoFood
-FeederGameTests.aCowInACornerWalksOutToEat
-FeederGameTests.aCowInAPenCornerStaysInTheHerd
-FeederGameTests.aCowStaysToEatThenWalksOff
-FeederGameTests.aCowWaitsForItsManger
-FeederGameTests.aCowWalkingOffDoesntWander
-FeederGameTests.aFeederMealIsNotLove
-FeederGameTests.aHandFedCowStaysPut
-FeederGameTests.aMangerMealShowsOnTheFedRow
-FeederGameTests.aMealComesFromTheFirstFullSlot
+# FeederGameTests: 21 of 23 ported. Self-Service needs advancements and the superfoods the Vigour slice
 FeederGameTests.aMorningFeederMealEarnsSelfService
-FeederGameTests.aSittingWolfIsNotMoved
-FeederGameTests.birdFeederTakesSeeds
-FeederGameTests.breakingAMangerDropsItsFood
-FeederGameTests.cowsWalkToTheMangerAndEat
 FeederGameTests.feederRefusesSuperfoods
-FeederGameTests.feederTakesWheatButNotBeef
-FeederGameTests.feedingBlockItemsListTheirAnimals
-FeederGameTests.feedingBlockRecipesCraftTheirBlocks
-FeederGameTests.feedingBlockShapesFollowTheirModels
-FeederGameTests.feedingBlocksRememberPlacementFacing
-FeederGameTests.foodAddedAtNoonFeedsTheHungry
 
 # FightGameTests: rival fights, the Vigour and rivalry slice
 FightGameTests.aFightEndsWhenARivalIsRemoved
@@ -473,26 +452,8 @@ UntitledDuckModGameTests.excludedDuckKeepsItsOwnTimer
 UntitledDuckModGameTests.foodDoesNotBreedBirds
 UntitledDuckModGameTests.tamingFoodIsRefusedAndFamiliarityTames
 
-# UpkeepGameTests: 0 of 19 ported. The rest need a later slice or haven't been ported
-UpkeepGameTests.aFarmBornCalfInABookIsNotCaredFor
-UpkeepGameTests.aHungryFamiliarCowLosesHalfAHeart
-UpkeepGameTests.aLeapingRunawayClearsTheFence
-UpkeepGameTests.aLeashedCowDoesNotRunAway
-UpkeepGameTests.aPennedRunawayEndsUpOutside
-UpkeepGameTests.aRunawayNeverRollsAgain
-UpkeepGameTests.aTamedParrotNeverRunsAway
-UpkeepGameTests.aWildCowIsNeverHurt
+# UpkeepGameTests: 18 of 19 ported. 1.12.2 has no saves from before upkeep was kept
 UpkeepGameTests.anOldSaveHerdBookCowCountsAsCaredFor
-UpkeepGameTests.hungerKeepsASittingWolfSitting
-UpkeepGameTests.hungerStopsAtMinHealth
-UpkeepGameTests.hungryDaysStopHurtingBelowFamiliar
-UpkeepGameTests.minHealthClampsPartway
-UpkeepGameTests.minHealthZeroStarves
-UpkeepGameTests.noneModeIgnoresMissedDays
-UpkeepGameTests.noneModeStillCountsLastNight
-UpkeepGameTests.oneDayModeCountsAWeekAsADay
-UpkeepGameTests.reachingTheThresholdMarksHerCaredFor
-UpkeepGameTests.runawaysSetOffAFewATick
 
 # VigourGameTests: Vigour, the Vigour and rivalry slice
 VigourGameTests.aMealAfterAMissedDayFillsVigour

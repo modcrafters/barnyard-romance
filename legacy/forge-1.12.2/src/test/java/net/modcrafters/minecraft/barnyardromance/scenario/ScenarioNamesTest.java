@@ -88,6 +88,23 @@ class ScenarioNamesTest {
         return names;
     }
 
+    // Scenarios.CLASSES is what the runner runs: a class of scenarios left off it would never run, though its names
+    // count here.
+    @Test
+    void everyClassOfScenariosIsRun() throws IOException {
+        String list = new String(Files.readAllBytes(SCENARIOS.resolve("Scenarios.java")), StandardCharsets.UTF_8);
+        List<String> missing = new ArrayList<>();
+        try (Stream<Path> files = Files.list(SCENARIOS)) {
+            for (Path file : files.filter(path -> path.toString().endsWith(".java")).collect(Collectors.toList())) {
+                String name = file.getFileName().toString().replace(".java", "");
+                if (SCENARIO.matcher(new String(Files.readAllBytes(file), StandardCharsets.UTF_8)).find() && !list.contains(name + ".class")) {
+                    missing.add(name);
+                }
+            }
+        }
+        assertTrue(missing.isEmpty(), "classes of scenarios not in Scenarios.CLASSES: " + missing);
+    }
+
     private static Set<String> unported() throws IOException {
         Set<String> entries = new TreeSet<>();
         for (String line : Files.readAllLines(UNPORTED, StandardCharsets.UTF_8)) {
