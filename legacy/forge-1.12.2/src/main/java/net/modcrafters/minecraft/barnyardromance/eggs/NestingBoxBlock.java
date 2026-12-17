@@ -7,7 +7,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyDirection;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
@@ -25,6 +24,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import net.modcrafters.minecraft.barnyardromance.BarnyardRomanceForge;
 import net.modcrafters.minecraft.barnyardromance.GuiIds;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
+import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardTab;
 
 // A plank crate with a round hole in the front and hay inside, where hens lay. Placed with the hole facing the player.
 public class NestingBoxBlock extends Block {
@@ -34,7 +34,7 @@ public class NestingBoxBlock extends Block {
         super(Material.WOOD);
         setHardness(2.0F);
         setSoundType(SoundType.WOOD);
-        setCreativeTab(CreativeTabs.DECORATIONS);
+        setCreativeTab(BarnyardTab.TAB);
         setRegistryName(Constants.MOD_ID, "nesting_box");
         setUnlocalizedName(Constants.MOD_ID + ".nesting_box");
         setDefaultState(blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));

@@ -1,7 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.eggs;
 
 import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
@@ -23,6 +22,7 @@ import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeClasses;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeRanges;
 import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
+import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardTab;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
 import org.jspecify.annotations.Nullable;
@@ -36,7 +36,7 @@ import java.util.List;
 public class FertilizedEggItem extends Item {
     public FertilizedEggItem() {
         setMaxStackSize(WildEggs.STACK);
-        setCreativeTab(CreativeTabs.MISC);
+        setCreativeTab(BarnyardTab.TAB);
         setRegistryName(Constants.MOD_ID, "fertilized_egg");
         setUnlocalizedName(Constants.MOD_ID + ".fertilized_egg");
     }

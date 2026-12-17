@@ -23,6 +23,7 @@ import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalDataCapability;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
 import net.modcrafters.minecraft.barnyardromance.core.data.Tracked;
+import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardTab;
 import net.modcrafters.minecraft.barnyardromance.core.text.Names;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityActions;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityState;
@@ -48,7 +49,7 @@ public class HerdStick extends Item {
 
     public HerdStick() {
         setMaxStackSize(1);
-        setCreativeTab(CreativeTabs.MISC);
+        setCreativeTab(BarnyardTab.TAB);
         setRegistryName(Constants.MOD_ID, "herd_stick");
         setUnlocalizedName(Constants.MOD_ID + ".herd_stick");
     }

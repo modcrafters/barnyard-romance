@@ -1,7 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.herd;
 
 import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -17,6 +16,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
+import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardTab;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -31,7 +31,7 @@ public class HerdBookItem extends Item {
 
     public HerdBookItem() {
         setMaxStackSize(1);
-        setCreativeTab(CreativeTabs.MISC);
+        setCreativeTab(BarnyardTab.TAB);
         setRegistryName(Constants.MOD_ID, "herd_book");
         setUnlocalizedName(Constants.MOD_ID + ".herd_book");
     }
