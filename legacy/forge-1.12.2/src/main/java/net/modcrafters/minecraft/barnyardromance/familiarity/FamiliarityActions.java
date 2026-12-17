@@ -2,8 +2,6 @@ package net.modcrafters.minecraft.barnyardromance.familiarity;
 
 import net.minecraft.entity.passive.AbstractHorse;
 import net.minecraft.entity.passive.EntityAnimal;
-import net.minecraft.entity.passive.EntityCow;
-import net.minecraft.entity.passive.EntityMooshroom;
 import net.minecraft.entity.passive.EntityOcelot;
 import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.passive.EntityWolf;
@@ -24,17 +22,16 @@ import net.modcrafters.minecraft.barnyardromance.core.age.AgeController;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Species;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
-import net.modcrafters.minecraft.barnyardromance.core.config.Tuning;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
 import net.modcrafters.minecraft.barnyardromance.core.data.Tracked;
-import net.modcrafters.minecraft.barnyardromance.familiarity.api.Refusable;
 import net.modcrafters.minecraft.barnyardromance.food.FoodData;
 import net.modcrafters.minecraft.barnyardromance.food.api.Feed;
+import net.modcrafters.minecraft.barnyardromance.milk.MilkActions;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyCareActions;
 import net.modcrafters.minecraft.barnyardromance.rivalry.Courtship;
+import net.modcrafters.minecraft.barnyardromance.shear.ShearActions;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
-import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
 
 import java.util.Optional;
@@ -50,9 +47,6 @@ public final class FamiliarityActions {
     public static final Text WONT_EAT = Text.of("message.barnyard_romance.wont_eat");
     public static final Text WANTS_MEAT = Text.of("message.barnyard_romance.wants_meat");
     public static final Text NOT_FAMILIAR = Text.of("message.barnyard_romance.not_familiar");
-    public static final Text REFUSED_MILK = Text.of("message.barnyard_romance.refused.milk");
-    public static final Text REFUSED_SHEAR = Text.of("message.barnyard_romance.refused.shear");
-    public static final Text REFUSED_TODAY = Text.of("message.barnyard_romance.refused.today");
 
     private FamiliarityActions() {
     }
@@ -61,9 +55,12 @@ public final class FamiliarityActions {
     public static boolean interact(EntityAnimal animal, EntityPlayer player, EnumHand hand) {
         try {
             ItemStack stack = player.getHeldItem(hand);
-            return refusesProduct(animal, player, stack)
+            return feed(animal, player, hand)
                     || blocksVanillaTaming(animal, player, stack)
-                    || feed(animal, player, hand)
+                    || refusesProduct(animal, player, stack)
+                    || ShearActions.shear(animal, player, hand)
+                    || stew(animal, player, stack)
+                    || MilkActions.milk(animal, player, hand)
                     || refusesOrders(animal, player, stack);
         } catch (RuntimeException exception) {
             Constants.LOG.error("Failed to handle a click on a {}, leaving it to vanilla", Species.id(animal), exception);
@@ -90,7 +87,9 @@ public final class FamiliarityActions {
         }
         Feed.Eaten eaten = (Feed.Eaten) feed;
         if (eaten.superfood()) {
-            return PregnancyCareActions.feed(animal, player, stack, eaten);
+            return eaten.effects().startsMilk()
+                    ? MilkActions.startMilk(animal, player, hand, eaten)
+                    : PregnancyCareActions.feed(animal, player, stack, eaten);
         }
         // Hungry days are taken off first, so the animal is fed as it is today.
         AnimalTraits current = FamiliarityCare.settle(animal).orElse(traits.get());
@@ -135,6 +134,9 @@ public final class FamiliarityActions {
         double gained = fed.get(CARE).familiarity();
         AnimalStore.set(animal, fed);
         FamiliarityCare.markEaten(animal);
+        if (eaten.effects().startsMilk()) {
+            MilkActions.startMilkWithMeal(animal);
+        }
         tameIfFamiliar(animal, player, gained);
         if (!animal.isChild() && allowsLove(animal)) {
             animal.setInLove(player);
@@ -193,58 +195,38 @@ public final class FamiliarityActions {
         return true;
     }
 
-    // Milk, wool and stew wait for familiarity, and below refusalBelow an animal sometimes won't, for the rest of the
-    // day. A click let through costs the animal a little familiarity.
+    // Milk, wool and stew wait for familiarity: an unfamiliar animal turns them away. Below refusalBelow a familiar one
+    // sometimes won't either, for the rest of the day (MilkActions, ShearActions).
     static boolean refusesProduct(EntityAnimal animal, EntityPlayer player, ItemStack stack) {
-        Refusable what = product(animal, stack);
-        if (what == null) {
+        if (!deniesProduct(animal, stack)) {
             return false;
         }
-        Optional<AnimalTraits> tracked = Tracked.traits(animal);
-        if (!tracked.isPresent()) {
-            return false;
-        }
-        if (ProductGate.blocked(true, true, tracked.get().get(CARE).familiarity())) {
-            tell(animal, player, NOT_FAMILIAR, true);
-            return true;
-        }
-        AnimalTraits traits = FamiliarityCare.settle(animal).orElse(tracked.get());
-        long today = GameDay.of(WorldClock.overworld(animal.world));
-        if (traits.get(CARE).refusals().refused(what, today)) {
-            tell(animal, player, REFUSED_TODAY, true);
-            return true;
-        }
-        if (animal.world.isRemote) {
-            return false;
-        }
-        Tuning tuning = BarnyardConfig.current().tuning();
-        if (Refusal.refuses(traits.get(CARE).familiarity(), animal.getRNG().nextDouble(), tuning)) {
-            FamiliarityState care = traits.get(CARE);
-            AnimalStore.set(animal, traits.with(CARE, care.withRefusals(care.refusals().with(what, today))));
-            tell(animal, player, what == Refusable.MILKING ? REFUSED_MILK : REFUSED_SHEAR, true);
-            refusalCue(animal);
-            return true;
-        }
-        FamiliarityCare.spend(animal, what == Refusable.MILKING ? tuning.familiarityMilkingCost() : tuning.familiarityShearingCost());
-        return false;
+        tell(animal, player, NOT_FAMILIAR, true);
+        return true;
     }
 
-    // What the click would take from the animal: milk (a bucket on a cow, a bowl on a mooshroom) or a shearing (shears
-    // on something with wool or the like to give now). Null for anything else, a baby, or a species whose shearing the
-    // config leaves to vanilla.
-    static Refusable product(EntityAnimal animal, ItemStack stack) {
+    public static boolean deniesProduct(EntityAnimal animal, ItemStack stack) {
         if (animal.isChild() || stack.isEmpty()) {
-            return null;
+            return false;
         }
+        boolean product;
         if (stack.getItem() instanceof ItemShears && animal instanceof IShearable) {
-            boolean ready = ((IShearable) animal).isShearable(stack, animal.world, animal.getPosition());
-            return ready && BarnyardConfig.current().shearingFor(Species.id(animal)) ? Refusable.SHEARING : null;
+            // A species switched off for shearing has its shears left to vanilla.
+            product = BarnyardConfig.current().shearingFor(Species.id(animal));
+        } else {
+            product = stack.getItem() == Items.BOWL && MilkActions.givesStew(animal) || MilkActions.milkFor(animal, stack).isPresent();
         }
-        if (stack.getItem() == Items.BUCKET && animal instanceof EntityCow
-                || stack.getItem() == Items.BOWL && animal instanceof EntityMooshroom) {
-            return Refusable.MILKING;
-        }
-        return null;
+        return product && denies(animal);
+    }
+
+    public static boolean denies(EntityAnimal animal) {
+        Optional<AnimalTraits> traits = Tracked.traits(animal);
+        return traits.isPresent() && ProductGate.blocked(true, true, traits.get().get(CARE).familiarity());
+    }
+
+    // A bowl held out to a grown stew animal can be turned away like a bucket; otherwise the animal's own stew comes.
+    static boolean stew(EntityAnimal animal, EntityPlayer player, ItemStack stack) {
+        return !animal.isChild() && stack.getItem() == Items.BOWL && MilkActions.givesStew(animal) && MilkActions.refusesStew(animal, player);
     }
 
     // A grumpy wolf or ocelot won't sit or stand up when its owner says so, and a grumpy horse rears up instead of

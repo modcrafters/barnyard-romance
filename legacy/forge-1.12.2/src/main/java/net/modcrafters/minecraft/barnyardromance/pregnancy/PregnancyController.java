@@ -15,7 +15,6 @@ import net.modcrafters.minecraft.barnyardromance.breeding.OffspringRules;
 import net.modcrafters.minecraft.barnyardromance.breeding.SexRoll;
 import net.modcrafters.minecraft.barnyardromance.breeding.api.Parent;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
-import net.modcrafters.minecraft.barnyardromance.herd.HerdBooks;
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Lineage;
@@ -26,6 +25,8 @@ import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
 import net.modcrafters.minecraft.barnyardromance.core.data.Tracked;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Familiarity;
+import net.modcrafters.minecraft.barnyardromance.herd.HerdBooks;
+import net.modcrafters.minecraft.barnyardromance.milk.MilkActions;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.PregnancyCare;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.SkippedTime;
 import net.modcrafters.minecraft.hearthlib.util.Jdk;
@@ -188,6 +189,7 @@ public final class PregnancyController {
     private static void giveBirth(EntityAnimal mother, Pregnancy pregnancy) {
         int count = Math.max(1, pregnancy.litterSize());
         String bornSpecies = null;
+        int youngestGrowth = 0;
         List<EntityAnimal> young = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             try {
@@ -199,7 +201,9 @@ public final class PregnancyController {
                 baby.setGrowingAge(-24000);
                 baby.setLocationAndAngles(mother.posX, mother.posY, mother.posZ, 0.0F, 0.0F);
                 if (baby instanceof EntityAnimal) {
-                    baby.setGrowingAge(-rememberParents(mother, (EntityAnimal) baby, pregnancy));
+                    int growth = rememberParents(mother, (EntityAnimal) baby, pregnancy);
+                    baby.setGrowingAge(-growth);
+                    youngestGrowth = Math.max(youngestGrowth, growth);
                 }
                 if (mother.world.spawnEntity(baby) && baby instanceof EntityAnimal) {
                     young.add((EntityAnimal) baby);
@@ -217,11 +221,13 @@ public final class PregnancyController {
             String species = bornSpecies;
             long now = mother.world.getTotalWorldTime();
             BarnyardConfig config = BarnyardConfig.current();
+            long youngUntil = now + youngestGrowth;
+            // A birth starts the milk, and it keeps flowing while the young are babies.
             AnimalStore.get(mother).ifPresent(traits -> {
                 double fertility = FertilityRules.current(traits.get(BREEDING), traits.bornTick(), config.ageFor(Species.id(mother)), now,
                         1.0, config.tuning());
-                AnimalStore.set(mother, traits.with(BREEDING, traits.get(BREEDING).gaveBirth(now, species)
-                        .withFertility(FertilityRules.afterBirth(fertility, config.tuning()), now)));
+                AnimalStore.set(mother, MilkActions.inMilkAfterBirth(traits.with(BREEDING, traits.get(BREEDING).gaveBirth(now, species)
+                        .withFertility(FertilityRules.afterBirth(fertility, config.tuning()), now)), now, youngUntil));
             });
         }
         mother.world.setEntityState(mother, (byte) 18);

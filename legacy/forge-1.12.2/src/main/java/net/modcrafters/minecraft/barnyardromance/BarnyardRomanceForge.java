@@ -1,32 +1,36 @@
 package net.modcrafters.minecraft.barnyardromance;
 
-import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
-import net.minecraftforge.fml.common.network.NetworkRegistry;
-import net.modcrafters.minecraft.barnyardromance.eggs.EggEvents;
-import net.modcrafters.minecraft.barnyardromance.herd.HerdContent;
-import net.modcrafters.minecraft.barnyardromance.herd.HerdEvents;
-import net.modcrafters.minecraft.barnyardromance.eggs.EggSlices;
-import net.modcrafters.minecraft.barnyardromance.eggs.EggsContent;
-import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
+import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.modcrafters.minecraft.barnyardromance.breeding.TraitEvents;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalDataCapability;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggEvents;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggSlices;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggsContent;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityEvents;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices;
 import net.modcrafters.minecraft.barnyardromance.feed.FeedContent;
-import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyContent;
 import net.modcrafters.minecraft.barnyardromance.feed.FeedEvents;
 import net.modcrafters.minecraft.barnyardromance.feed.FeederGroups;
 import net.modcrafters.minecraft.barnyardromance.food.FoodData;
+import net.modcrafters.minecraft.barnyardromance.herd.HerdContent;
+import net.modcrafters.minecraft.barnyardromance.herd.HerdEvents;
+import net.modcrafters.minecraft.barnyardromance.milk.MilkContent;
+import net.modcrafters.minecraft.barnyardromance.milk.MilkSlices;
 import net.modcrafters.minecraft.barnyardromance.network.Channel;
+import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyContent;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyEvents;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancySlices;
+import net.modcrafters.minecraft.barnyardromance.shear.ShearActions;
+import net.modcrafters.minecraft.barnyardromance.shear.ShearSlices;
+import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
 
 import java.nio.file.Path;
 
@@ -52,6 +56,8 @@ public final class BarnyardRomanceForge {
         FamiliaritySlices.register();
         PregnancySlices.register();
         EggSlices.register();
+        MilkSlices.register();
+        ShearSlices.register();
         AnimalDataCapability.register();
         MinecraftForge.EVENT_BUS.register(AnimalDataCapability.class);
         MinecraftForge.EVENT_BUS.register(TraitEvents.class);
@@ -62,8 +68,10 @@ public final class BarnyardRomanceForge {
         MinecraftForge.EVENT_BUS.register(FeedContent.class);
         MinecraftForge.EVENT_BUS.register(FeedEvents.class);
         MinecraftForge.EVENT_BUS.register(PregnancyContent.class);
+        MinecraftForge.EVENT_BUS.register(MilkContent.class);
         MinecraftForge.EVENT_BUS.register(HerdContent.class);
         MinecraftForge.EVENT_BUS.register(HerdEvents.class);
+        ShearActions.registerDispenser();
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new GuiHandler());
         proxy.preInit(configDir);
         Constants.LOG.info("Barnyard Romance common init on {} ({})", "Forge", environmentName());

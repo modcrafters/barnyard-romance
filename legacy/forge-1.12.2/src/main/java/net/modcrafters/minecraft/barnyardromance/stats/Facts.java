@@ -28,7 +28,7 @@ import static net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancySlice
 
 // Works out every row of the stat sheet from a subject, as the newer versions' FactSheet does, so a loaded animal's
 // card and its herd book page agree. now is the game time, clock the overworld clock. Rows for what 1.12.2 doesn't
-// have (Vigour, milk, shearing, seasons) are left out.
+// have (Vigour, seasons) are left out.
 public final class Facts {
     private Facts() {
     }
@@ -66,7 +66,8 @@ public final class Facts {
                 .pregnant(pregnancy != null)
                 .pregnancy(pregnancy == null ? 0.0 : progress(pregnancy, now))
                 .dueTicks(pregnancy == null ? 0L : PregnancyTime.remainingTicks(now, pregnancy.conceivedAt(), pregnancy.durationTicks(), pregnancy.care()))
-                .milk(Text.EMPTY)
+                .milk(subject.milk(now, clock).map(StatText::milkText).orElse(Text.EMPTY))
+                .shear(subject.shear(clock))
                 .familiarity(familiarity)
                 .fertility(female ? fertility : -1.0)
                 .seenTicksAgo(subject.seenTicksAgo())

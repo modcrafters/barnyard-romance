@@ -224,9 +224,10 @@ public final class FamiliarityScenarios {
         helper.succeed();
     }
 
+    // A mother in milk: only those give any.
     @Scenario
     public static void milkingCostsFamiliarity(ScenarioHelper helper) {
-        EntityCow cow = withFamiliarity(helper, helper.spawn(EntityCow.class, 4.5, 4.5), 0.8);
+        EntityCow cow = withFamiliarity(helper, MilkScenarios.mother(helper, EntityCow.class, 0.5), 0.8);
         EntityPlayer player = helper.player();
         helper.rightClick(player, cow, new ItemStack(Items.BUCKET));
         helper.checkEquals(Items.MILK_BUCKET, player.getHeldItemMainhand().getItem(), "what a familiar cow gave");

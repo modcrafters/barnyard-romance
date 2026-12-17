@@ -13,7 +13,11 @@ import net.modcrafters.minecraft.barnyardromance.eggs.Laying;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Familiarity;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityCare;
 import net.modcrafters.minecraft.barnyardromance.herd.api.Familiar;
+import net.modcrafters.minecraft.barnyardromance.milk.MilkActions;
+import net.modcrafters.minecraft.barnyardromance.milk.api.MilkStatus;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.Pregnancy;
+import net.modcrafters.minecraft.barnyardromance.shear.ShearActions;
+import net.modcrafters.minecraft.barnyardromance.shear.api.ShearState;
 import net.modcrafters.minecraft.barnyardromance.stats.api.AnimalFacts;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
 import org.jspecify.annotations.Nullable;
@@ -117,5 +121,15 @@ public final class LiveSubject implements Subject {
     @Override
     public Laying laying() {
         return traits.get(EggSlices.LAYING);
+    }
+
+    @Override
+    public Optional<MilkStatus> milk(long now, long clock) {
+        return MilkActions.status(animal, traits, now, clock);
+    }
+
+    @Override
+    public ShearState shear(long clock) {
+        return ShearActions.state(animal, traits, clock);
     }
 }

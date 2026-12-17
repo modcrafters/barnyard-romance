@@ -4,6 +4,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.EnumHand;
@@ -21,8 +22,10 @@ import net.modcrafters.minecraft.barnyardromance.eggs.EggSlices;
 import net.modcrafters.minecraft.barnyardromance.eggs.api.RoosterNear;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Familiarity;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityCare;
+import net.modcrafters.minecraft.barnyardromance.milk.MilkActions;
 import net.modcrafters.minecraft.barnyardromance.network.Channel;
 import net.modcrafters.minecraft.barnyardromance.network.ShowBookMessage;
+import net.modcrafters.minecraft.barnyardromance.shear.ShearActions;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
 import org.jspecify.annotations.Nullable;
 
@@ -261,7 +264,10 @@ public final class HerdBooks {
                 animal.getMaxHealth(),
                 traits.get().get(EggSlices.LAYING),
                 hen ? EggLaying.roosterNear(animal) : RoosterNear.NONE,
-                hen && EggLaying.boxWithRoomNear(animal)));
+                hen && EggLaying.boxWithRoomNear(animal),
+                MilkActions.givesMilk(animal),
+                ShearActions.tracksShearing(animal),
+                ShearActions.readyForShearing(animal, new ItemStack(Items.SHEARS))));
     }
 
     // A member whose species has been switched off keeps the record it had. Below the familiarity threshold the book

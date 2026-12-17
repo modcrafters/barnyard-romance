@@ -1,7 +1,5 @@
 package net.modcrafters.minecraft.barnyardromance.breeding;
 
-import net.modcrafters.minecraft.barnyardromance.eggs.EggLaying;
-import net.modcrafters.minecraft.barnyardromance.familiarity.Escapes;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
@@ -11,13 +9,16 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.modcrafters.minecraft.barnyardromance.core.age.AgeController;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.BodySize;
+import net.modcrafters.minecraft.barnyardromance.core.animal.Species;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalData;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalDataCapability;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggLaying;
+import net.modcrafters.minecraft.barnyardromance.familiarity.Escapes;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityCare;
+import net.modcrafters.minecraft.barnyardromance.milk.MilkActions;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyEvents;
-import net.modcrafters.minecraft.barnyardromance.core.animal.Species;
 
 // When the mod meets an animal: it gets its traits the first time it joins a world (spawned, bred or loaded from a
 // save made before the mod), its body follows its applied scale every tick, and a player starting to track it gets its
@@ -30,6 +31,8 @@ public final class TraitEvents {
     public static void joined(EntityJoinWorldEvent event) {
         if (!event.getWorld().isRemote && event.getEntity() instanceof EntityAnimal) {
             TraitSetup.rememberAndApply((EntityAnimal) event.getEntity(), true);
+            // A wild female, or one from before milk was kept, gets her first milk window.
+            MilkActions.onJoin((EntityAnimal) event.getEntity());
         }
     }
 

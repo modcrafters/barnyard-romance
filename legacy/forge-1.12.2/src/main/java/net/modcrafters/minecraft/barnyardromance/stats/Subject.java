@@ -5,8 +5,12 @@ import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.eggs.Laying;
 import net.modcrafters.minecraft.barnyardromance.eggs.api.EggOutlook;
 import net.modcrafters.minecraft.barnyardromance.herd.api.Familiar;
+import net.modcrafters.minecraft.barnyardromance.milk.api.MilkStatus;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.Pregnancy;
+import net.modcrafters.minecraft.barnyardromance.shear.api.ShearState;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Optional;
 
 // What the stat sheet is filled from on 1.12.2, as the newer versions' AnimalSubject: an animal loaded right now
 // (LiveSubject) or the herd book's record of one (herd.RecordSubject).
@@ -48,6 +52,12 @@ public interface Subject {
 
     // Its laying as last seen; only one from today counts.
     Laying laying();
+
+    // Her milk today: empty for an animal that gives none, a male, or one that's dry.
+    Optional<MilkStatus> milk(long now, long clock);
+
+    // Whether it can be sheared now; NONE for an animal that isn't sheared.
+    ShearState shear(long clock);
 
     // What a hen lays tomorrow, as far as the herd book can tell; null for a loaded animal, whose card doesn't say.
     default @Nullable EggOutlook eggsTomorrow() {

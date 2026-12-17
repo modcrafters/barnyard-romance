@@ -1,13 +1,23 @@
 package net.modcrafters.minecraft.barnyardromance.herd;
 
 import net.modcrafters.minecraft.barnyardromance.api.AgeStage;
+import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
+import net.modcrafters.minecraft.barnyardromance.core.animal.SizeClasses;
+import net.modcrafters.minecraft.barnyardromance.core.animal.SizeRanges;
 import net.modcrafters.minecraft.barnyardromance.eggs.Laying;
 import net.modcrafters.minecraft.barnyardromance.eggs.api.EggOutlook;
 import net.modcrafters.minecraft.barnyardromance.herd.api.Familiar;
+import net.modcrafters.minecraft.barnyardromance.milk.MilkActions;
+import net.modcrafters.minecraft.barnyardromance.milk.api.MilkStatus;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.Pregnancy;
+import net.modcrafters.minecraft.barnyardromance.shear.ShearRules;
+import net.modcrafters.minecraft.barnyardromance.shear.ShearSlices;
+import net.modcrafters.minecraft.barnyardromance.shear.api.ShearState;
 import net.modcrafters.minecraft.barnyardromance.stats.Subject;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Optional;
 
 // The animal as the book last saw it, with the meals it has missed since.
 final class RecordSubject implements Subject {
@@ -130,5 +140,21 @@ final class RecordSubject implements Subject {
     @Override
     public long diedDay() {
         return diedDay;
+    }
+
+    // Only a living female of a species that gives milk has any, as the record last saw her.
+    @Override
+    public Optional<MilkStatus> milk(long now, long clock) {
+        if (traits.sex() != Sex.FEMALE || !record.milkable() || !record.alive()) {
+            return Optional.empty();
+        }
+        return MilkActions.status(traits, SizeClasses.of(traits.sex(), traits.scale(), SizeRanges.rangeOf(traits, record.species())), now, clock);
+    }
+
+    @Override
+    public ShearState shear(long clock) {
+        return record.alive()
+                ? ShearRules.state(record.shearable(), record.woolly(), record.baby(), traits.get(ShearSlices.LAST_SHEARED), clock)
+                : ShearState.NONE;
     }
 }

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:bowl"
+    },
+    {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:superfood/grains"
+    },
+    {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:superfood/roots"
+    },
+    {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:milk_buckets"
+    }
+  ],
+  "result": {
+    "item": "barnyard_romance:dairy_mash",
+    "count": 1
+  }
+}

@@ -58,6 +58,9 @@
   "barnyard_romance:superfood/roots": {
     "items": ["minecraft:carrot", "minecraft:beetroot", "minecraft:potato"]
   },
+  "barnyard_romance:milk_buckets": {
+    "items": ["minecraft:milk_bucket", "barnyard_romance:sheep_milk_bucket"]
+  },
   "barnyard_romance:superfood/golden": {
     "items": ["minecraft:golden_carrot", "minecraft:speckled_melon"]
   }

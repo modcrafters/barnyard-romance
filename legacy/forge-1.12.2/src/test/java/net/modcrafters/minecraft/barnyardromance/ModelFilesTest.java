@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -75,6 +76,16 @@ class ModelFilesTest {
             }
         }
         assertTrue(missing.isEmpty(), "names 1.12.2 can't find:\n  " + String.join("\n  ", missing));
+    }
+
+    // The shared sheep milk bucket model layers vanilla's milk bucket under its own; 1.12.2 names that texture
+    // items/bucket_milk (build.gradle rewrites it).
+    @Test
+    void theSheepMilkBucketUsesVanillas1122MilkTexture() throws IOException, URISyntaxException {
+        URL url = ModelFilesTest.class.getResource("/assets/" + NAMESPACE + "/models/item/sheep_milk_bucket.json");
+        assertNotNull(url, "no sheep milk bucket model on the test classpath");
+        JsonObject textures = read(Paths.get(url.toURI())).getAsJsonObject("textures");
+        assertEquals("minecraft:items/bucket_milk", textures.get("layer0").getAsString());
     }
 
     private static void checkModels(Path assets, JsonElement models, String where, List<String> missing) {

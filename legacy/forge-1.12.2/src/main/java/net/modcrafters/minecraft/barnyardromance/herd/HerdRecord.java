@@ -31,10 +31,15 @@ public final class HerdRecord {
     private final Laying laying;
     private final RoosterNear rooster;
     private final boolean boxWithRoom;
+    // Whether its species gives milk, whether it's sheared, and whether it had wool to shear (as the newer versions'
+    // records keep them).
+    private final boolean milkable;
+    private final boolean shearable;
+    private final boolean woolly;
 
     public HerdRecord(String species, String name, AnimalTraits traits, @Nullable Pregnancy pregnancy, boolean baby, long refreshedAt,
                       long diedAt, long diedClock, boolean tamed, boolean needsTaming, float health, float maxHealth, Laying laying,
-                      RoosterNear rooster, boolean boxWithRoom) {
+                      RoosterNear rooster, boolean boxWithRoom, boolean milkable, boolean shearable, boolean woolly) {
         this.species = species;
         this.name = name;
         this.traits = traits;
@@ -50,6 +55,9 @@ public final class HerdRecord {
         this.laying = laying;
         this.rooster = rooster;
         this.boxWithRoom = boxWithRoom;
+        this.milkable = milkable;
+        this.shearable = shearable;
+        this.woolly = woolly;
     }
 
     public boolean alive() {
@@ -58,7 +66,7 @@ public final class HerdRecord {
 
     public HerdRecord died(long tick, long clock) {
         return new HerdRecord(species, name, traits, pregnancy, baby, refreshedAt, tick, clock, tamed, needsTaming, health, maxHealth,
-                laying, rooster, boxWithRoom);
+                laying, rooster, boxWithRoom, milkable, shearable, woolly);
     }
 
     // Below the familiarity threshold the book stops updating an animal: it keeps the old values and only takes the
@@ -66,7 +74,7 @@ public final class HerdRecord {
     public HerdRecord keptWith(AnimalTraits freshTraits, boolean freshTamed) {
         AnimalTraits kept = traits.with(CARE, traits.get(CARE).withFamiliarity(freshTraits.get(CARE).familiarity()));
         return new HerdRecord(species, name, kept, pregnancy, baby, refreshedAt, diedAt, diedClock, freshTamed, needsTaming, health,
-                maxHealth, laying, rooster, boxWithRoom);
+                maxHealth, laying, rooster, boxWithRoom, milkable, shearable, woolly);
     }
 
     public NBTTagCompound write() {
@@ -88,6 +96,9 @@ public final class HerdRecord {
         EggSlices.LAYING.write(laying, tag);
         tag.setString("rooster", rooster.name());
         tag.setBoolean("boxWithRoom", boxWithRoom);
+        tag.setBoolean("milkable", milkable);
+        tag.setBoolean("shearable", shearable);
+        tag.setBoolean("woolly", woolly);
         return tag;
     }
 
@@ -117,7 +128,10 @@ public final class HerdRecord {
                 tag.getFloat("maxHealth"),
                 EggSlices.LAYING.read(tag),
                 rooster,
-                tag.getBoolean("boxWithRoom"));
+                tag.getBoolean("boxWithRoom"),
+                tag.getBoolean("milkable"),
+                tag.getBoolean("shearable"),
+                tag.getBoolean("woolly"));
     }
 
     public String species() {
@@ -178,5 +192,17 @@ public final class HerdRecord {
 
     public boolean boxWithRoom() {
         return boxWithRoom;
+    }
+
+    public boolean milkable() {
+        return milkable;
+    }
+
+    public boolean shearable() {
+        return shearable;
+    }
+
+    public boolean woolly() {
+        return woolly;
     }
 }
