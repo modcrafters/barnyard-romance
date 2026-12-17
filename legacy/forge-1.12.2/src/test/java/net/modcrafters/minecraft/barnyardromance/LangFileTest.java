@@ -26,6 +26,8 @@ class LangFileTest {
         assertEquals("Herd Book", name(lang, "item.barnyard_romance.herd_book"));
         assertEquals("Herd Stick", name(lang, "item.barnyard_romance.herd_stick"));
         assertEquals("Fertilized Egg", name(lang, "item.barnyard_romance.fertilized_egg"));
+        assertEquals("Breeder's Mash", name(lang, "item.barnyard_romance.breeders_mash"));
+        assertEquals("Golden Bran", name(lang, "item.barnyard_romance.golden_bran"));
         assertEquals("Nesting Box", name(lang, "tile.barnyard_romance.nesting_box"));
     }
 

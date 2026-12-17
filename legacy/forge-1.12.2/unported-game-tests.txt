@@ -86,7 +86,7 @@ BreedingGameTests.anAnimalWithoutARangeKeepsItsSize
 BreedingGameTests.excludedMembersAreNotRefreshed
 BreedingGameTests.excludedSpeciesCannotJoinABook
 
-# CareGameTests: 12 of 60 ported. The rest need a later slice or haven't been ported
+# CareGameTests: 13 of 60 ported. The rest need a later slice or haven't been ported
 CareGameTests.aDispenserShearingAMooshroomCountsOnItsCow
 CareGameTests.aNeglectedPetEarnsItsOwnerTheSilentTreatment
 CareGameTests.aSnowGolemIsLeftAlone
@@ -128,7 +128,6 @@ CareGameTests.shearingSwitchedOffNeverAsksForFamiliarity
 CareGameTests.shearingSwitchedOffRollsNoRefusal
 CareGameTests.sneakingWithFoodCalmsAnUnfamiliarAnimal
 CareGameTests.sulkingWolfDoesNotFollow
-CareGameTests.superfoodCountsAsEating
 CareGameTests.tamedParrotIsNeverGrumpy
 CareGameTests.tamedWolfLastsAWeekUnfed
 CareGameTests.trackedGoatsDoNotLongJump
@@ -202,10 +201,9 @@ FightGameTests.theBiggerBullWins
 FightGameTests.twoBullsFightOverACowUntilOneDies
 FightGameTests.twoWildBullsFightAtRandom
 
-# FoodGameTests: 2 of 28 ported. The rest need a later slice or haven't been ported
+# FoodGameTests: 8 of 28 ported. The rest need a later slice or haven't been ported
 FoodGameTests.aKnownAnswerFollowsAConfigChange
 FoodGameTests.aKnownAnswerFollowsAFoodFileReload
-FoodGameTests.breedersMashSpeedsAPregnancy
 FoodGameTests.builtInDietsLoad
 FoodGameTests.carnivoresGetLittleFromSalad
 FoodGameTests.dairyMashIsRefusedByABull
@@ -214,21 +212,16 @@ FoodGameTests.dairyMashNeedsFamiliarity
 FoodGameTests.dairyMashStartsMilk
 FoodGameTests.everyRecipeUnlocksInTheRecipeBook
 FoodGameTests.foodScanReadsRealRecipes
-FoodGameTests.goldenBranFeedsTheLitter
 FoodGameTests.groupTagHoldsVanillaMeat
 FoodGameTests.horsesHealLikeVanilla
 FoodGameTests.hurtAnimalsHealFromFoodAnyTime
-FoodGameTests.oldPregnancyLoadsWithoutCare
 FoodGameTests.ordinaryFoodCanStartMilk
 FoodGameTests.ourCreativeTabHoldsEveryItem
-FoodGameTests.pregnancyCareSavesAndSyncs
 FoodGameTests.studMashDoesNotCountAsAMeal
 FoodGameTests.studMashIsRefusedByFemalesAndYoung
 FoodGameTests.studMashRestoresHalfTheVigour
 FoodGameTests.studMashSkipsTheDailyRule
 FoodGameTests.studMashTopsOutAtFull
-FoodGameTests.superfoodRecipesLoad
-FoodGameTests.superfoodsNeedAPregnantMother
 
 # FriendsAndFoesGameTests: other mods' animals, the compat slice
 FriendsAndFoesGameTests.aMoobloomMilksAndGivesStewByOurRules

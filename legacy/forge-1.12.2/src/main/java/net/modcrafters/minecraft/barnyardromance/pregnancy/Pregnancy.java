@@ -57,6 +57,12 @@ public final class Pregnancy {
                 fatherWeight, litter, care.withoutTicks(), fatherId, seen, breederId, fatherSizeRange);
     }
 
+    // With its care changed by food (PregnancyCareActions).
+    public Pregnancy withCare(PregnancyCare care) {
+        return new Pregnancy(conceivedAt, durationTicks, fatherSpecies, fatherScale, litterSize, motherFamiliarity, fatherGrowthTicks,
+                fatherWeight, litter, care, fatherId, seen, breederId, fatherSizeRange);
+    }
+
     // Moved on by ticks of skipped time: everything that was counting from a tick now counts from that much earlier.
     public Pregnancy skipped(long ticks, SkippedTime now) {
         return new Pregnancy(conceivedAt - ticks, durationTicks, fatherSpecies, fatherScale, litterSize, motherFamiliarity,

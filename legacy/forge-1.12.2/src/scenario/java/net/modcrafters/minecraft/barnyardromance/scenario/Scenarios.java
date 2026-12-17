@@ -17,7 +17,8 @@ final class Scenarios {
             EggScenarios.class,
             HerdScenarios.class,
             UpkeepScenarios.class,
-            FeederScenarios.class
+            FeederScenarios.class,
+            SuperfoodScenarios.class
     ));
 
     private Scenarios() {

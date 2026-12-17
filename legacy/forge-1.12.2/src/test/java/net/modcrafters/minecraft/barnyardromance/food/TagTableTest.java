@@ -51,6 +51,16 @@ class TagTableTest {
     }
 
     @Test
+    void aListingHoldsItsNestedTagsOnce() {
+        TagTable.Listing meat = TABLE.list("barnyard_romance:contains_meat");
+        assertEquals(Arrays.asList("minecraft:beef", "minecraft:fish"), meat.items());
+        TagTable.Listing crops = TABLE.list("c:crops");
+        assertEquals(Arrays.asList("minecraft:wheat", "minecraft:dye@3"), crops.items());
+        assertEquals(Collections.singletonList("crop*"), crops.ore());
+        assertTrue(TABLE.list("c:unknown").items().isEmpty());
+    }
+
+    @Test
     void anUnknownTagMatchesNothing() {
         assertFalse(TABLE.knows("c:foods/bread"));
         assertFalse(TABLE.matches("c:foods/bread", "minecraft:bread", 0, NO_ORES));

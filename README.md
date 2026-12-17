@@ -345,11 +345,11 @@ The 1.20.1 jar is for Forge 47.1 or newer, and it also loads on NeoForge 1.20.1.
 
 ### 1.12.2 differences
 
-The 1.12.2 jar is for Forge 14.23.5 on Java 8, with no other mod needed. It carries the core animal loop: sex, size and age; familiarity, diets and tempting; courtship, pregnancy and births; laying hens, roosters, the nesting box and hatching; the five feeding blocks, hunger damage and runaways; the herd book and herd sticks; and the cards above an animal. The rest of the mod comes to 1.12.2 in later releases, in this order: superfoods, milk and pails, Vigour and rival males, drops by size, seasons, advancements, then other mods' animals.
+The 1.12.2 jar is for Forge 14.23.5 on Java 8, with no other mod needed. It carries the core animal loop: sex, size and age; familiarity, diets and tempting; courtship, pregnancy and births; laying hens, roosters, the nesting box and hatching; the five feeding blocks, hunger damage and runaways; Breeder's Mash and Golden Bran; the herd book and herd sticks; and the cards above an animal. The rest of the mod comes to 1.12.2 in later releases, in this order: milk and pails, Vigour and rival males, drops by size, seasons, advancements, then other mods' animals.
 
 Until then, 1.12.2 doesn't have:
 
-- Superfoods, Stud Mash and Warming Tonic.
+- The other superfoods. Dairy Mash comes with milk, Stud Mash with Vigour and Warming Tonic with seasons.
 - Milk by the day (dry cows, milk starting at a birth), pails and milk fluids, and once-a-day shearing.
 - Vigour, rival fights, and the health a hungry male or a rooster pays.
 - Seasons, including winter love refusals, winter laying days and the season's effect on hatching.

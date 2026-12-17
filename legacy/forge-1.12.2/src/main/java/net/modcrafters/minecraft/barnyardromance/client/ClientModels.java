@@ -8,6 +8,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggsContent;
 import net.modcrafters.minecraft.barnyardromance.feed.FeedContent;
 import net.modcrafters.minecraft.barnyardromance.herd.HerdContent;
+import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyContent;
 
 // The items' models: the newer versions' item model files, which 1.12.2 finds under models/item by name.
 public final class ClientModels {
@@ -23,6 +24,8 @@ public final class ClientModels {
         for (Item item : FeedContent.ITEMS.values()) {
             inventory(item);
         }
+        inventory(PregnancyContent.BREEDERS_MASH);
+        inventory(PregnancyContent.GOLDEN_BRAN);
     }
 
     private static void inventory(Item item) {

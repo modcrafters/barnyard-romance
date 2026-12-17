@@ -30,6 +30,7 @@ import net.modcrafters.minecraft.barnyardromance.core.data.Tracked;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Refusable;
 import net.modcrafters.minecraft.barnyardromance.food.FoodData;
 import net.modcrafters.minecraft.barnyardromance.food.api.Feed;
+import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyCareActions;
 import net.modcrafters.minecraft.barnyardromance.rivalry.Courtship;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
@@ -89,8 +90,7 @@ public final class FamiliarityActions {
         }
         Feed.Eaten eaten = (Feed.Eaten) feed;
         if (eaten.superfood()) {
-            // Superfoods come with their own slice; until then none of their items exist on 1.12.2.
-            return false;
+            return PregnancyCareActions.feed(animal, player, stack, eaten);
         }
         // Hungry days are taken off first, so the animal is fed as it is today.
         AnimalTraits current = FamiliarityCare.settle(animal).orElse(traits.get());
@@ -129,6 +129,7 @@ public final class FamiliarityActions {
             FamiliarityCare.markEaten(animal);
             return true;
         }
+        PregnancyCareActions.applyIfPregnant(animal, eaten.effects(), eaten.factor());
         double amount = eaten.effects().familiarity().orElseGet(Familiarity::gain) * eaten.factor();
         AnimalTraits fed = FamiliarityCare.raise(animal, current, Familiarity.gain(current.get(CARE).familiarity(), amount), now);
         double gained = fed.get(CARE).familiarity();

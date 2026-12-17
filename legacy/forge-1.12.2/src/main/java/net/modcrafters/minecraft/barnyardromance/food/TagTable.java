@@ -102,6 +102,48 @@ public final class TagTable {
         return false;
     }
 
+    // What a tag holds, its nested tags' contents included: items as written ("ns:path" or "ns:path@meta"), then
+    // ore names or patterns. For showing a tag's items, as a recipe does; matches says whether a stack is in it.
+    public Listing list(String tag) {
+        Listing listing = new Listing();
+        list(tag, listing, new HashSet<String>());
+        return listing;
+    }
+
+    private void list(String tag, Listing listing, Set<String> seen) {
+        Entry entry = tags.get(tag);
+        if (entry == null || !seen.add(tag)) {
+            return;
+        }
+        for (ItemKey key : entry.items) {
+            String item = key.meta < 0 ? key.id : key.id + "@" + key.meta;
+            if (!listing.items.contains(item)) {
+                listing.items.add(item);
+            }
+        }
+        for (String ore : entry.ore) {
+            if (!listing.ore.contains(ore)) {
+                listing.ore.add(ore);
+            }
+        }
+        for (String other : entry.tags) {
+            list(other, listing, seen);
+        }
+    }
+
+    public static final class Listing {
+        private final List<String> items = new ArrayList<>();
+        private final List<String> ore = new ArrayList<>();
+
+        public List<String> items() {
+            return Collections.unmodifiableList(items);
+        }
+
+        public List<String> ore() {
+            return Collections.unmodifiableList(ore);
+        }
+    }
+
     // Tags this table's tags name that it doesn't hold.
     public Set<String> missingNested() {
         Set<String> missing = new HashSet<>();

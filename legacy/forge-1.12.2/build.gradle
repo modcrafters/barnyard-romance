@@ -129,6 +129,10 @@ task generateFoodIndex {
 // The nesting box's and the fertilized egg's models, block state and textures, which 1.12.2 reads as they are.
 def sharedAssets = file('../../src/main/resources/assets/barnyard_romance')
 def sharedFeedsFrom = file('../../src/main/resources/data/barnyard_romance/tags/entity_type/feeds_from')
+// The superfoods' item models and textures.
+def superfoodAssets = ['breeders_mash', 'golden_bran'].collectMany { id ->
+    ["models/item/${id}.json", "textures/item/${id}.png"]*.toString()
+}
 // The five feeding blocks' block states, models and textures.
 def feederAssets = ['bird_feeder', 'trough', 'feeder', 'manger', 'pet_bowl'].collectMany { id ->
     ["blockstates/${id}.json", "models/block/${id}.json", "models/block/${id}_*.json", "models/item/${id}.json", "textures/block/${id}_*.png"]*.toString()
@@ -142,6 +146,7 @@ processResources {
                 'textures/gui/container/nesting_box.png', 'textures/gui/sprites/nesting_box/*.png',
                 'textures/gui/sprites/herd_book/*.png', 'textures/gui/sprites/inspector/*.png', 'textures/particle/*.png'
         include feederAssets
+        include superfoodAssets
         into 'assets/barnyard_romance'
         // A 1.12.2 block state names its model without the block/ folder, which it adds itself (ModelFilesTest).
         filesMatching('blockstates/*.json') {
