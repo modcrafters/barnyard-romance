@@ -4,7 +4,7 @@
 
 You need Java 25 for Minecraft 26.3, Java 21 for 1.21.1 and Java 17 for 1.20.1. In IntelliJ IDEA (2025.2 or newer), open the folder that contains `gradlew.bat`, set the Project SDK and the Gradle JVM to Java 25, and refresh the Gradle project. Then start the game with the **Fabric Client** or **NeoForge Client** run configuration. The **Forge** run configurations start on Gradle's Java 17 rather than the project SDK, since Forge 1.20.1 can't run on Java 25.
 
-Minecraft 1.12.2 is a Gradle build of its own in `legacy/forge-1.12.2`, on Gradle 5.6.4 and Java 8, so the sync doesn't import it. The sync writes two run configurations that start it through this build on its Java 8 toolchain: **Forge Client (1.12.2)** (`gradlew runClient1.12.2`), with the herd sticks in the creative tab, and **Forge Scenarios (1.12.2)** (`gradlew runScenarios1.12.2`), which plays every scenario on a dedicated server and so accepts [Mojang's EULA](https://aka.ms/MinecraftEULA). IntelliJ's debugger doesn't reach the game in these runs.
+Minecraft 1.12.2 is a Gradle build of its own in `legacy/forge-1.12.2`, on Gradle 5.6.4 and Java 8, so the sync doesn't import it. The sync writes run configurations that start it through this build on its Java 8 toolchain: **Forge Client (1.12.2)** (`gradlew runClient1.12.2`), with the herd sticks in the creative tab, and **Forge Scenarios (1.12.2)** (`gradlew runScenarios1.12.2`), which plays every scenario on a dedicated server and so accepts [Mojang's EULA](https://aka.ms/MinecraftEULA). A third, **Forge Client with Serene Seasons (1.12.2)** (`gradlew runClientSerene1.12.2`), is the client with the real seasons mod. In `legacy/forge-1.12.2`, `-Pserene=true` adds it to `runClient` and `runScenarios`. IntelliJ's debugger doesn't reach the game in these runs.
 
 `gradlew collectJars` builds every jar and copies them to `build/libs/<mod version>/`.
 
@@ -85,7 +85,7 @@ Seasons come from [Serene Seasons](https://modrinth.com/mod/serene-seasons) thro
 | --- | --- |
 | `gradlew :neoforge:1.21.1:runGameTestServerSereneSeasons`, `gradlew :neoforge:26.3:runGameTestServerSereneSeasons`, `gradlew :fabric:26.3:runGametestSereneSeasons` | Game tests with Serene Seasons and GlitchCore loaded |
 
-Forge 1.20.1 has no such run: Serene's 1.20.1 build and GlitchCore need Forge 47.3, and the runs are on 47.1.3. CI doesn't run these either, so run them before a pull request that touches seasons.
+Forge 1.20.1 has no such run: Serene's 1.20.1 build and GlitchCore need Forge 47.3, and the runs are on 47.1.3. On 1.12.2 the run is `./gradlew runScenarios -Pserene=true -Pminecraft.eula=true` in `legacy/forge-1.12.2`. CI doesn't run these either, so run them before a pull request that touches seasons.
 
 ### With Fresh Animations
 

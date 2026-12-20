@@ -2,6 +2,7 @@ package net.modcrafters.minecraft.barnyardromance.pregnancy;
 
 import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.passive.EntityAnimal;
+import net.minecraft.util.math.BlockPos;
 import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.breeding.TraitSetup;
@@ -10,6 +11,7 @@ import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Lineage;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Species;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonChill;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collections;
@@ -40,6 +42,8 @@ public final class VanillaBirth {
             mother = female(partner) && !female(parent) ? partner : parent;
             father = mother == parent ? partner : parent;
             AnimalStore.set(child, traits.get().withLineage(new Lineage(mother.getUniqueID(), father.getUniqueID())));
+            // Vanilla may not have put the baby beside its parents, or made it a baby, yet.
+            SeasonChill.born(child, new BlockPos(parent), true);
         } catch (RuntimeException exception) {
             Constants.LOG.warn("Failed to record a {} birth's parents", Species.id(parent), exception);
             return;

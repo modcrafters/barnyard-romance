@@ -37,6 +37,7 @@ import net.modcrafters.minecraft.barnyardromance.food.ItemMatch;
 import net.modcrafters.minecraft.barnyardromance.food.api.Feed;
 import net.modcrafters.minecraft.barnyardromance.milk.api.MilkStatus;
 import net.modcrafters.minecraft.barnyardromance.pail.PailMilking;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonFactors;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
@@ -253,9 +254,10 @@ public final class MilkActions {
         if (!remote && care.hunger().settledDay() < today) {
             return true;
         }
-        int perDay = MilkRules.perDay(sizeClass(animal, traits), tuning);
+        int basePerDay = MilkRules.perDay(sizeClass(animal, traits), tuning);
+        int perDay = perDay(animal, sizeClass(animal, traits), clock);
         MilkRules.Check check = MilkRules.check(traits.sex(), traits.get(LACTATION), now, clock, tuning,
-                care.hunger().hungryYesterday(today), perDay, perDay);
+                care.hunger().hungryYesterday(today), basePerDay, perDay);
         if (check != MilkRules.Check.OK) {
             tell(animal, player, MilkRules.text(check));
             return true;
@@ -374,14 +376,23 @@ public final class MilkActions {
         if (traits.sex() != Sex.FEMALE || !givesMilk(animal)) {
             return Optional.empty();
         }
-        return status(traits, sizeClass(animal, traits), now, clock);
+        return status(traits, now, clock, perDay(animal, sizeClass(animal, traits), clock));
+    }
+
+    // Her milkings today: her size's, by the season and a chill.
+    private static int perDay(EntityAnimal animal, SizeClass size, long clock) {
+        return MilkRules.perDay(size, BarnyardConfig.current().tuning(), SeasonFactors.milkFactor(animal), SeasonFactors.dailyRoll(animal, GameDay.of(clock)));
     }
 
     // The same for a female whose species gives milk, from her traits alone (the herd book's records).
     public static Optional<MilkStatus> status(AnimalTraits traits, SizeClass size, long now, long clock) {
+        return status(traits, now, clock, MilkRules.perDay(size, BarnyardConfig.current().tuning()));
+    }
+
+    private static Optional<MilkStatus> status(AnimalTraits traits, long now, long clock, int perDay) {
         Tuning tuning = BarnyardConfig.current().tuning();
         boolean hungry = traits.get(CARE).hunger().hungryYesterday(GameDay.of(clock));
-        return MilkRules.status(traits.get(LACTATION), now, clock, tuning, hungry, MilkRules.perDay(size, tuning));
+        return MilkRules.status(traits.get(LACTATION), now, clock, tuning, hungry, perDay);
     }
 
     // A refused milking gives nothing and costs no familiarity, but the animal's milking is over until midnight. A

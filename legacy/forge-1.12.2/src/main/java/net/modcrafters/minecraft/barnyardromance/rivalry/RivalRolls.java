@@ -11,6 +11,7 @@ import net.modcrafters.minecraft.barnyardromance.core.config.Tuning;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Familiarity;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityCare;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonFactors;
 import net.modcrafters.minecraft.hearthlib.path.Reach;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
@@ -81,7 +82,8 @@ public final class RivalRolls {
             if (!theirs.isPresent() || Fights.fighting(rival) || Fights.inTruce(male, rival, now)) {
                 continue;
             }
-            double chance = Math.min(1.0, FightRules.randomChance(rooster, wild, !Familiarity.ready(theirs.get().get(CARE).familiarity()), tuning));
+            double chance = Math.min(1.0, SeasonFactors.fightFactor(male)
+                    * FightRules.randomChance(rooster, wild, !Familiarity.ready(theirs.get().get(CARE).familiarity()), tuning));
             if (roll < chance && Reach.canWalk(male, rival, tuning.matingRange())) {
                 Fights.start(male, rival, null);
                 return;

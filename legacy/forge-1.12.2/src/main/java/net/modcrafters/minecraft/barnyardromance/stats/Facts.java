@@ -17,20 +17,21 @@ import net.modcrafters.minecraft.barnyardromance.pregnancy.BreedingState;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.FertilityRules;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.Pregnancy;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyTime;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonFactors;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonRules;
 import net.modcrafters.minecraft.barnyardromance.stats.api.AnimalFacts;
 import net.modcrafters.minecraft.barnyardromance.vigour.VigourRules;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
 
-import java.util.Collections;
-
 import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices.CARE;
 import static net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancySlices.BREEDING;
+import static net.modcrafters.minecraft.barnyardromance.seasons.SeasonSlices.CONSTITUTION;
+import static net.modcrafters.minecraft.barnyardromance.seasons.SeasonSlices.SEASONS;
 import static net.modcrafters.minecraft.barnyardromance.vigour.VigourSlices.VIGOUR;
 
 // Works out every row of the stat sheet from a subject, as the newer versions' FactSheet does, so a loaded animal's
-// card and its herd book page agree. now is the game time, clock the overworld clock. Rows for what 1.12.2 doesn't
-// have (seasons) are left out.
+// card and its herd book page agree. now is the game time, clock the overworld clock.
 public final class Facts {
     private Facts() {
     }
@@ -52,9 +53,10 @@ public final class Facts {
         long lastHandFed = care.lastFedTick();
         long lastAteDay = care.hunger().lastAteDay();
         // The traits are as last synced or saved, so Vigour is settled here the way the server would.
-        double vigour = VigourRules.settle(traits.get(VIGOUR), lastAteDay, today).value();
+        double vigour = VigourRules.settle(traits.get(VIGOUR), lastAteDay, today, traits.get(CONSTITUTION)).value();
         boolean hungryMale = male && VigourRules.hungry(lastAteDay, today);
-        double fertility = FertilityRules.current(breeding, traits.bornTick(), age, at, 1.0, BarnyardConfig.current().tuning());
+        double fertility = FertilityRules.current(breeding, traits.bornTick(), age, at, SeasonFactors.fertilityRecoveryFactor(traits),
+                BarnyardConfig.current().tuning());
         Pregnancy pregnancy = subject.pregnancy();
         Text breedingText = StatText.breeding(
                 subject.needsTaming(),
@@ -98,7 +100,7 @@ public final class Facts {
                         SizeClasses.of(Sex.MALE, pregnancy.fatherScale(), SizeRanges.orCurrent(pregnancy.fatherSizeRange(), pregnancy.fatherSpecies())).name(),
                         pregnancy.fatherSpecies()))
                 .lastBirth(StatText.lastBirth(offspring(breeding.lastBirthSpecies()), breeding.lastBirthTick(), now))
-                .seasonNotes(Collections.<Text>emptyList())
+                .seasonNotes(SeasonRules.notes(traits.get(SEASONS), BarnyardConfig.current().seasons()))
                 .build();
     }
 

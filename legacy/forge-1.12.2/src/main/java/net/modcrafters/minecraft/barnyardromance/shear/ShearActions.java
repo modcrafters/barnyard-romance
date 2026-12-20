@@ -6,8 +6,10 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntitySheep;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
 import net.minecraft.init.Bootstrap;
 import net.minecraft.init.Items;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemShears;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHand;
@@ -21,11 +23,14 @@ import net.modcrafters.minecraft.barnyardromance.core.animal.Species;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
 import net.modcrafters.minecraft.barnyardromance.core.data.Tracked;
+import net.modcrafters.minecraft.barnyardromance.drops.Yield;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityActions;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityCare;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityState;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Refusal;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Refusable;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonChill;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonFactors;
 import net.modcrafters.minecraft.barnyardromance.shear.api.ShearState;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
@@ -33,6 +38,8 @@ import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices.CARE;
@@ -71,12 +78,51 @@ public final class ShearActions {
             refuseShearing(animal, player);
             return true;
         }
-        if (!stack.interactWithEntity(player, animal, hand)) {
+        if (!(animal instanceof EntitySheep ? shearSheep((EntitySheep) animal, player, stack, hand) : stack.interactWithEntity(player, animal, hand))) {
             return false;
         }
         record(animal);
         BarnyardAdvancements.sheared(animal, player);
         return true;
+    }
+
+    // The shears shear a sheep as they always do, but the wool is caught on its way out, so it can be more or less of it
+    // by the season and a chill. Nothing else the shears or another mod made it drop changes.
+    private static boolean shearSheep(EntitySheep sheep, EntityPlayer player, ItemStack stack, EnumHand hand) {
+        boolean capturing = sheep.captureDrops;
+        List<EntityItem> before = new ArrayList<>(sheep.capturedDrops);
+        sheep.capturedDrops.clear();
+        sheep.captureDrops = true;
+        List<EntityItem> drops;
+        boolean shorn;
+        try {
+            shorn = stack.interactWithEntity(player, sheep, hand);
+        } finally {
+            drops = new ArrayList<>(sheep.capturedDrops);
+            sheep.capturedDrops.clear();
+            sheep.capturedDrops.addAll(before);
+            sheep.captureDrops = capturing;
+        }
+        int wool = drops.stream().filter(ShearActions::isWool).mapToInt(drop -> drop.getItem().getCount()).sum();
+        int wanted = shorn ? Yield.round(wool * SeasonFactors.shearWool(sheep), sheep.getRNG().nextDouble()) : wool;
+        int extra = Math.max(0, wanted - wool);
+        for (EntityItem drop : drops) {
+            if (isWool(drop)) {
+                int count = Math.min(drop.getItem().getCount(), wanted);
+                wanted -= count;
+                if (count + extra == 0) {
+                    continue;
+                }
+                drop.getItem().setCount(count + extra);
+                extra = 0;
+            }
+            sheep.world.spawnEntity(drop);
+        }
+        return shorn;
+    }
+
+    private static boolean isWool(EntityItem drop) {
+        return drop.getItem().getItem() == Item.getItemFromBlock(Blocks.WOOL);
     }
 
     public static boolean shearedToday(EntityAnimal animal) {
@@ -125,6 +171,7 @@ public final class ShearActions {
         tracked(animal).ifPresent(traits -> {
             AnimalStore.set(animal, traits.with(LAST_SHEARED, WorldClock.overworld(animal.world)));
             FamiliarityCare.spend(animal, BarnyardConfig.current().tuning().familiarityShearingCost());
+            SeasonChill.afterShearing(animal);
         });
     }
 
@@ -175,9 +222,9 @@ public final class ShearActions {
                     continue;
                 }
                 sheep.setSheared(true);
-                int count = 1 + world.rand.nextInt(3);
+                int count = Yield.round((1 + world.rand.nextInt(3)) * SeasonFactors.shearWool(sheep), world.rand.nextDouble());
                 for (int i = 0; i < count; i++) {
-                    EntityItem wool = sheep.entityDropItem(new ItemStack(net.minecraft.init.Blocks.WOOL, 1, sheep.getFleeceColor().getMetadata()), 1.0F);
+                    EntityItem wool = sheep.entityDropItem(new ItemStack(Blocks.WOOL, 1, sheep.getFleeceColor().getMetadata()), 1.0F);
                     if (wool != null) {
                         wool.motionY += world.rand.nextFloat() * 0.05F;
                         wool.motionX += (world.rand.nextFloat() - world.rand.nextFloat()) * 0.1F;

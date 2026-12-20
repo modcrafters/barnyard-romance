@@ -203,6 +203,10 @@ val legacyRuns = mapOf(
         description = "Starts the 1.12.2 game with the mod, in legacy/forge-1.12.2/run/client."
         args("runClient")
     },
+    "Forge Client with Serene Seasons (1.12.2)" to tasks.register<Exec>("runClientSerene1.12.2") {
+        description = "Starts the 1.12.2 game with the mod and Serene Seasons, in legacy/forge-1.12.2/run/client."
+        args("runClient", "-Pserene=true")
+    },
     "Forge Scenarios (1.12.2)" to tasks.register<Exec>("runScenarios1.12.2") {
         description = "Plays every 1.12.2 scenario on a dedicated server, accepting Mojang's EULA."
         args("runScenarios", "-Pminecraft.eula=true")

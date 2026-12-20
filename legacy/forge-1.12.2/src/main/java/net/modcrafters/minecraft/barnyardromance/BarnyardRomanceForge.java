@@ -31,17 +31,20 @@ import net.modcrafters.minecraft.barnyardromance.pail.PailContent;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyContent;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyEvents;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancySlices;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonContent;
 import net.modcrafters.minecraft.barnyardromance.shear.ShearActions;
 import net.modcrafters.minecraft.barnyardromance.shear.ShearSlices;
 import net.modcrafters.minecraft.barnyardromance.vigour.VigourContent;
 import net.modcrafters.minecraft.barnyardromance.vigour.VigourSlices;
+import net.modcrafters.minecraft.hearthlib.compat.SeasonMods;
 import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
 
 import java.nio.file.Path;
 
 // Barnyard Romance on Minecraft 1.12.2. This class wires every part of the mod, in order; the client's own wiring is
 // in ClientProxy, which a dedicated server never loads.
-@Mod(modid = Constants.MOD_ID, name = Constants.MOD_NAME, useMetadata = true, acceptedMinecraftVersions = "[1.12.2]")
+@Mod(modid = Constants.MOD_ID, name = Constants.MOD_NAME, useMetadata = true, acceptedMinecraftVersions = "[1.12.2]",
+        dependencies = "after:" + SeasonMods.SERENE_SEASONS)
 public final class BarnyardRomanceForge {
     @SidedProxy(clientSide = "net.modcrafters.minecraft.barnyardromance.client.ClientProxy",
             serverSide = "net.modcrafters.minecraft.barnyardromance.CommonProxy")
@@ -65,6 +68,7 @@ public final class BarnyardRomanceForge {
         MilkSlices.register();
         ShearSlices.register();
         VigourSlices.register();
+        SeasonContent.preInit();
         MilkFluids.register();
         AnimalDataCapability.register();
         MinecraftForge.EVENT_BUS.register(AnimalDataCapability.class);
@@ -79,6 +83,7 @@ public final class BarnyardRomanceForge {
         MinecraftForge.EVENT_BUS.register(MilkContent.class);
         MinecraftForge.EVENT_BUS.register(PailContent.class);
         MinecraftForge.EVENT_BUS.register(VigourContent.class);
+        MinecraftForge.EVENT_BUS.register(SeasonContent.class);
         MinecraftForge.EVENT_BUS.register(HerdContent.class);
         MinecraftForge.EVENT_BUS.register(PackRecipes.class);
         MinecraftForge.EVENT_BUS.register(HerdEvents.class);

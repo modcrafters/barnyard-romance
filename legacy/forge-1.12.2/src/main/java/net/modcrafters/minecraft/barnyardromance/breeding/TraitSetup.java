@@ -19,12 +19,15 @@ import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.UUID;
 
+import static net.modcrafters.minecraft.barnyardromance.seasons.SeasonSlices.CONSTITUTION;
+
 // An animal's traits on the server, as on the newer versions (TraitSetup there): rolled the first time it joins a
 // world, settled into the config's current size range, and put on its body: its hitbox and drawn size by its applied
 // scale, and a grown wolf's bite and health by its size.
 public final class TraitSetup {
     private static final UUID WOLF_ATTACK = uuid("wolf_size_attack");
     private static final UUID WOLF_HEALTH = uuid("wolf_size_health");
+    private static final UUID CONSTITUTION_HEALTH = uuid("constitution_health");
 
     private TraitSetup() {
     }
@@ -53,6 +56,20 @@ public final class TraitSetup {
         if (animal instanceof EntityWolf) {
             applyWolfStrength(animal, settled, size);
         }
+        applyConstitution(animal, settled);
+    }
+
+    // A Frail or Hardy animal's maximum health, by its constitution. Most animals have none, and get no modifier at all.
+    // A new maximum keeps the same share of health.
+    private static void applyConstitution(EntityAnimal animal, AnimalTraits traits) {
+        double factor = traits.get(CONSTITUTION);
+        keepHealthShare(animal, () -> {
+            if (factor == 1.0) {
+                remove(animal, SharedMonsterAttributes.MAX_HEALTH, CONSTITUTION_HEALTH);
+            } else {
+                multiply(animal, SharedMonsterAttributes.MAX_HEALTH, CONSTITUTION_HEALTH, "constitution_health", factor);
+            }
+        });
     }
 
     // What the body is sized and drawn at: the animal's scale once grown, vanilla's for a baby, and vanilla's for all
@@ -66,6 +83,8 @@ public final class TraitSetup {
     private static void leaveVanilla(EntityAnimal animal) {
         AnimalStore.setAppliedScale(animal, 1.0);
         BodySize.keep(animal, 1.0);
+        // Its constitution's health goes too, and comes back with the species.
+        keepHealthShare(animal, () -> remove(animal, SharedMonsterAttributes.MAX_HEALTH, CONSTITUTION_HEALTH));
         if (animal instanceof EntityWolf) {
             keepHealthShare(animal, () -> {
                 remove(animal, SharedMonsterAttributes.ATTACK_DAMAGE, WOLF_ATTACK);

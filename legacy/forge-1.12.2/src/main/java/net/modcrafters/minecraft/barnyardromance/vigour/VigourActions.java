@@ -19,11 +19,11 @@ import net.modcrafters.minecraft.hearthlib.world.WorldClock;
 import java.util.Optional;
 
 import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices.CARE;
+import static net.modcrafters.minecraft.barnyardromance.seasons.SeasonSlices.CONSTITUTION;
 import static net.modcrafters.minecraft.barnyardromance.vigour.VigourSlices.VIGOUR;
 
 // A male's Vigour in the world, as the newer versions' VigourActions: read it settled, check what he can afford, and
-// take the payment. clock is an overworld clock time; the overloads without one use the animal's world. 1.12.2 has
-// no seasons, so every male's constitution is 1.
+// take the payment. clock is an overworld clock time; the overloads without one use the animal's world.
 public final class VigourActions {
     public static final Text NEEDS_MALE = Text.of("message.barnyard_romance.superfood.needs_male");
     // The same words pregnancy has for a mother who can't eat any more.
@@ -86,7 +86,7 @@ public final class VigourActions {
             return false;
         }
         boolean hungry = VigourRules.hungry(traits.get().get(CARE).hunger().lastAteDay(), GameDay.of(clock));
-        return VigourRules.canPay(traits.get().get(VIGOUR).value(), cost, hungry, male.getHealth(), healthCost);
+        return VigourRules.canPay(traits.get().get(VIGOUR).value(), VigourRules.cost(cost, traits.get().get(CONSTITUTION)), hungry, male.getHealth(), healthCost);
     }
 
     public static void pay(EntityAnimal male, double cost, double healthCost) {
@@ -100,7 +100,7 @@ public final class VigourActions {
         if (!traits.isPresent()) {
             return;
         }
-        AnimalStore.set(male, traits.get().with(VIGOUR, VigourRules.pay(traits.get().get(VIGOUR), cost)));
+        AnimalStore.set(male, traits.get().with(VIGOUR, VigourRules.pay(traits.get().get(VIGOUR), cost, traits.get().get(CONSTITUTION))));
         if (VigourRules.hungry(traits.get().get(CARE).hunger().lastAteDay(), GameDay.of(clock)) && healthCost > 0.0) {
             male.setHealth(Math.max(1.0F, male.getHealth() - (float) healthCost));
         }

@@ -5,6 +5,7 @@ import net.minecraft.entity.projectile.EntityEgg;
 import net.minecraft.entity.projectile.EntityThrowable;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
@@ -22,6 +23,8 @@ import net.modcrafters.minecraft.barnyardromance.core.animal.SizeRanges;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonChill;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonFactors;
 
 import java.util.Optional;
 import java.util.Random;
@@ -61,7 +64,9 @@ public final class ThrownEggs {
             return;
         }
         try {
-            if (random.nextDouble() < BarnyardConfig.current().eggsFor(species).thrownHatchChance()) {
+            double chance = BarnyardConfig.current().eggsFor(species).thrownHatchChance()
+                    * SeasonFactors.thrownHatchFactor(world, new BlockPos(x, y, z), species);
+            if (random.nextDouble() < chance) {
                 Lineage parents = data == null ? null : new Lineage(data.mother(), data.father());
                 Optional<EntityAnimal> chick;
                 if (data != null) {
@@ -99,6 +104,7 @@ public final class ThrownEggs {
                 .withSizeRange(size));
         Hatching.place(chick, growth, x, y, z);
         world.spawnEntity(chick);
+        SeasonChill.born(chick, new BlockPos(chick), chick.isChild());
         return Optional.of(chick);
     }
 }

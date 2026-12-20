@@ -27,6 +27,7 @@ import net.modcrafters.minecraft.barnyardromance.familiarity.Familiarity;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityCare;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityState;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.LitterRoll;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonFactors;
 import net.modcrafters.minecraft.barnyardromance.vigour.VigourActions;
 import net.modcrafters.minecraft.hearthlib.path.Reach;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
@@ -114,6 +115,11 @@ public final class EggLaying {
         SizeClass size = SizeClasses.of(traits.sex(), traits.scale(), SizeRanges.rangeOf(traits, species));
         FamiliarityState care = traits.get(CARE);
         int count = EggRules.perDay(size, care.hunger().hungryYesterday(today), Familiarity.ready(care.familiarity()), settings(hen));
+        List<BlockPos> boxes = new ArrayList<>();
+        NestingBoxes.nearby(hen.world, new BlockPos(hen), settings(hen).boxRange()).forEach(box -> boxes.add(box.getPos()));
+        if (SeasonFactors.skipsLayingDay(hen, today, boxes)) {
+            count = 0;
+        }
         return new Laying(today, EggSchedule.plan(sinceMidnight, count, hen.getRNG().nextDouble()), 0, 0);
     }
 
@@ -208,7 +214,8 @@ public final class EggLaying {
         }
         fathered.merge(father.getUniqueID(), 1, Integer::sum);
         AnimalTraits motherTraits = mother.get();
-        long hatchTicks = Math.max(1L, LitterRoll.pickTicks(settings.hatchTicks(), motherTraits.weight(), hen.getRNG().nextDouble()));
+        long hatchTicks = Math.max(1L, Math.round(SeasonFactors.hatchFactor(hen)
+                * LitterRoll.pickTicks(settings.hatchTicks(), motherTraits.weight(), hen.getRNG().nextDouble())));
         return Optional.of(FertilizedEggItem.create(new EggData(
                 species,
                 hen.getUniqueID(),

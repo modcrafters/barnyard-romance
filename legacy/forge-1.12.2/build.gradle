@@ -47,9 +47,15 @@ sourceSets {
 sourceSets.main.output.resourcesDir = compileJava.destinationDir
 sourceSets.scenario.output.resourcesDir = compileScenarioJava.destinationDir
 
+// -Pserene=true: see the runs below.
+def withSerene = findProperty('serene') == 'true'
+
 minecraft {
     mappings channel: 'snapshot', version: '20171003-1.12'
     accessTransformer = file('src/main/resources/META-INF/barnyard_romance_at.cfg')
+    if (withSerene) {
+        accessTransformer file('dev/serene_seasons_at.cfg')
+    }
     runs {
         // The newer versions' dev client: a big window and the herd sticks in the creative tab.
         client {
@@ -65,12 +71,22 @@ minecraft {
     }
 }
 
-repositories { mavenCentral() }
+def sereneSeasons = 'BMsrDMPq'
+repositories {
+    mavenCentral()
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2864'
     implementation project(':core')
     compileOnly 'org.jspecify:jspecify:1.0.0'
+    // Serene Seasons 1.2.18, by its Modrinth version id; only its season and config classes are used (SereneSeasonsProvider).
+    compileOnly "maven.modrinth:serene-seasons:$sereneSeasons"
     testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.12.2'
 }
@@ -81,6 +97,22 @@ configurations { devSideMarkers }
 dependencies { devSideMarkers 'net.minecraftforge:mergetool:0.2.3.3:forge@jar' }
 tasks.withType(JavaExec).matching { it.name in ['runClient', 'runServer'] }.configureEach {
     doFirst { classpath = configurations.devSideMarkers + classpath }
+}
+
+// -Pserene=true plays with the real Serene Seasons: in runClient, and in runScenarios, where SeasonScenarios then asks it
+// for each of its seasons. Its core mod has to be named, as FML looks for core mods in the mods folder only.
+configurations { sereneMod }
+if (withSerene) {
+    dependencies { sereneMod fg.deobf("maven.modrinth:serene-seasons:$sereneSeasons") }
+}
+tasks.withType(JavaExec).matching { it.name in ['runClient', 'runServer', 'runScenarios'] }.configureEach {
+    if (withSerene) {
+        doFirst {
+            classpath = classpath + configurations.sereneMod
+            systemProperty 'fml.coreMods.load', 'sereneseasons.asm.SSLoadingPlugin'
+            systemProperty 'barnyard_romance.expect_serene_seasons', 'true'
+        }
+    }
 }
 
 // The runs load core from its jar, which compiling alone doesn't bring up to date.
@@ -148,6 +180,8 @@ def ingredientsOn1122 = [
         '#minecraft:planks': [ore('plankWood')],
         'minecraft:copper_ingot': [ore('ingotCopper')],
         '#barnyard_romance:milk_buckets': [[item: 'minecraft:milk_bucket'], [item: 'barnyard_romance:sheep_milk_bucket']],
+        // 1.12.2 has no honey, so the tonic is sweetened with sugar.
+        'minecraft:honey_bottle': [[item: 'minecraft:sugar']],
         '#barnyard_romance:superfood/grains': [[item: 'minecraft:wheat']],
         '#barnyard_romance:superfood/golden': [[item: 'minecraft:golden_carrot'], [item: 'minecraft:speckled_melon']]
 ]
@@ -351,7 +385,7 @@ task runScenarios(type: JavaExec) {
         }
         def server = tasks.runServer
         main = server.main
-        classpath = configurations.devSideMarkers + server.classpath + files(sourceSets.scenario.output.classesDirs)
+        classpath = configurations.devSideMarkers + server.classpath + files(sourceSets.scenario.output.classesDirs) + configurations.sereneMod
         environment server.environment
         // No server window: closing it stops the server partway through the scenarios.
         args 'nogui'

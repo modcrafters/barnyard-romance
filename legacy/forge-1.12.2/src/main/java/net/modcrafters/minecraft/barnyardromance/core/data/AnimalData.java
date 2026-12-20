@@ -16,6 +16,7 @@ public final class AnimalData {
     private @Nullable AnimalTraits traits;
     private @Nullable Pregnancy pregnancy;
     private double appliedScale = 1.0;
+    private boolean wasBaby;
 
     public Optional<AnimalTraits> traits() {
         return Optional.ofNullable(traits);
@@ -32,6 +33,16 @@ public final class AnimalData {
 
     public void setAppliedScale(double appliedScale) {
         this.appliedScale = appliedScale;
+    }
+
+    // Whether it was a baby when it was last looked at, so the server sees it grow up. Not saved: it's set again as the
+    // animal joins a world.
+    public boolean wasBaby() {
+        return wasBaby;
+    }
+
+    public void setWasBaby(boolean wasBaby) {
+        this.wasBaby = wasBaby;
     }
 
     public Optional<Pregnancy> pregnancy() {
