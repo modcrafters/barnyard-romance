@@ -49,6 +49,15 @@ public class BarnyardRomanceFabricClient implements ClientModInitializer {
                 BarnyardParticles.OLD_HEART,
                 OldHeartParticle.Provider::new
         );
+        // The seasons' hearts rise and fade like an old animal's.
+        ParticleProviderRegistry.getInstance().register(
+                BarnyardParticles.FROZEN_HEART,
+                OldHeartParticle.Provider::new
+        );
+        ParticleProviderRegistry.getInstance().register(
+                BarnyardParticles.GOLDEN_HEART,
+                OldHeartParticle.Provider::new
+        );
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath(Constants.MOD_ID, "animal_tooltip"),
                 AnimalHoverTooltip::render

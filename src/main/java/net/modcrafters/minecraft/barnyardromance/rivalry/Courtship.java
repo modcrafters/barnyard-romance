@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.rivalry;
 
+import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
 import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
@@ -81,7 +82,8 @@ public final class Courtship {
             int range = tuning.matingRange();
             boolean fights = !state.rolled && BarnyardConfig.current().fightsFor(AnimalSex.speciesId(female));
             CourtshipRules.Outcome<Animal> outcome = CourtshipRules.decide(candidates(female, tuning),
-                    male -> Reach.canWalk(male, female, range), fights, rolls, tuning.rivalFightChance());
+                    male -> Reach.canWalk(male, female, range), fights, rolls,
+                    Math.min(1.0, tuning.rivalFightChance() * FeaturesRepository.get(SeasonsApi.class).fightFactor(female)));
             state.rolled |= outcome.rolled();
             for (CourtshipRules.Pair<Animal> pair : outcome.fights()) {
                 fightStarted(female, pair.a(), pair.b());
@@ -136,7 +138,7 @@ public final class Courtship {
             }
             end(female.getUUID());
             Tuning tuning = BarnyardConfig.current().tuning();
-            FeaturesRepository.get(VigourApi.class).pay(male, tuning.vigourPerMating(), tuning.hungryMatingHealth());
+            FeaturesRepository.get(VigourApi.class).pay(male, matingCost(male, tuning), tuning.hungryMatingHealth());
         } catch (RuntimeException exception) {
             Constants.LOG.error("Failed to charge a {} for mating", AnimalSex.speciesId(self), exception);
         }
@@ -197,7 +199,7 @@ public final class Courtship {
         if (taken != null && !taken.equals(female.getUUID())) {
             return false;
         }
-        return !Fights.fighting(male) && FeaturesRepository.get(VigourApi.class).canPay(male, tuning.vigourPerMating(), tuning.hungryMatingHealth());
+        return !Fights.fighting(male) && FeaturesRepository.get(VigourApi.class).canPay(male, matingCost(male, tuning), tuning.hungryMatingHealth());
     }
 
     private static void choose(Animal female, State state, Animal male) {
@@ -243,5 +245,10 @@ public final class Courtship {
 
     private static boolean isTracked(Animal animal, Sex sex) {
         return Tracked.traits(animal).map(traits -> traits.sex() == sex).orElse(false);
+    }
+
+    // A mating's Vigour cost, less in the autumn rut (see SeasonsApi.matingCostFactor).
+    private static double matingCost(Animal male, Tuning tuning) {
+        return tuning.vigourPerMating() * FeaturesRepository.get(SeasonsApi.class).matingCostFactor(male);
     }
 }

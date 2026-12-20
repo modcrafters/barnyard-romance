@@ -28,6 +28,8 @@ public final class BarnyardRegistrations {
         sink.register(Registries.CREATIVE_MODE_TAB, BarnyardTab.ID.identifier(), tab);
         sink.register(Registries.PARTICLE_TYPE, id("pregnancy_heart"), () -> BarnyardParticles.PREGNANCY_HEART);
         sink.register(Registries.PARTICLE_TYPE, id("old_heart"), () -> BarnyardParticles.OLD_HEART);
+        sink.register(Registries.PARTICLE_TYPE, id("frozen_heart"), () -> BarnyardParticles.FROZEN_HEART);
+        sink.register(Registries.PARTICLE_TYPE, id("golden_heart"), () -> BarnyardParticles.GOLDEN_HEART);
         for (Consumer<Sink> content : FeaturesRepository.features().content()) {
             content.accept(sink);
         }

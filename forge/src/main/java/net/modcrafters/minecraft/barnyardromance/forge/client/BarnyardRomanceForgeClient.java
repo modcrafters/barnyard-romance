@@ -101,5 +101,8 @@ public final class BarnyardRomanceForgeClient {
     private static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(BarnyardParticles.PREGNANCY_HEART, PregnancyHeartParticle.Provider::new);
         event.registerSpriteSet(BarnyardParticles.OLD_HEART, OldHeartParticle.Provider::new);
+        // The seasons' hearts rise and fade like an old animal's.
+        event.registerSpriteSet(BarnyardParticles.FROZEN_HEART, OldHeartParticle.Provider::new);
+        event.registerSpriteSet(BarnyardParticles.GOLDEN_HEART, OldHeartParticle.Provider::new);
     }
 }

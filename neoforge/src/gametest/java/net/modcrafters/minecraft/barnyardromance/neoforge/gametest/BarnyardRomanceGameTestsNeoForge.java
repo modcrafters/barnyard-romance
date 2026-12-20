@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.neoforge.gametest;
 
+import net.modcrafters.minecraft.barnyardromance.gametest.SeasonModsGameTests;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 
@@ -10,5 +11,6 @@ public class BarnyardRomanceGameTestsNeoForge {
 
     public BarnyardRomanceGameTestsNeoForge(IEventBus modBus) {
         NeoForgeBreedingGameTests.register(modBus);
+        SeasonModsGameTests.noSeasonByDefault();
     }
 }

@@ -135,4 +135,20 @@ class VigourRulesTest {
         }
         assertFalse(VigourRules.canPay(vigour.value(), 0.15, false, 10.0, 1.0));
     }
+
+    @Test
+    void settle_frailRefillsTo08() {
+        assertEquals(new Vigour(0.8, 6L, -1L), VigourRules.settle(new Vigour(0.1, 5L, -1L), 5L, 6L, 0.8));
+    }
+
+    @Test
+    void settle_hardyRefillCapsAtFull() {
+        assertEquals(new Vigour(1.0, 6L, -1L), VigourRules.settle(new Vigour(0.1, 5L, -1L), 5L, 6L, 1.15));
+    }
+
+    @Test
+    void pay_hardyCostsLess() {
+        assertEquals(1.0 - 0.3 / 1.15, VigourRules.pay(new Vigour(1.0, 6L, -1L), 0.3, 1.15).value(), EPSILON);
+        assertEquals(1.0 - 0.3 / 0.8, VigourRules.pay(new Vigour(1.0, 6L, -1L), 0.3, 0.8).value(), EPSILON);
+    }
 }

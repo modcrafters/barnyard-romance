@@ -31,6 +31,11 @@ dependencies {
     // Jade's API, for compat/jade only. Optional: nothing ships with Jade or needs it.
     // Forge 1.20.1's Jade is published with SRG names, so the legacy plugin remaps it.
     add(legacy ? 'modCompileOnly' : 'compileOnly', "maven.modrinth:jade:${jade_version}")
+    // Serene Seasons' API, for hearthlib.compat.sereneseasons only. Optional: nothing ships with it or needs it.
+    add(legacy ? 'modCompileOnly' : 'compileOnly', "maven.modrinth:serene-seasons:${serene_seasons_version}")
+    add(legacy ? 'modCompileOnly' : 'compileOnly', "maven.modrinth:glitchcore:${glitchcore_version}")
+    // GlitchCore's config is NightConfig's, which the plain Minecraft classpath doesn't have.
+    compileOnly 'com.electronwill.night-config:core:3.6.7'
     // Fabric and NeoForge both bundle Fabric Mixin, so it is safe to use it in common
     // If you need to update, check what version they are using to see what is compatible
     // https://github.com/neoforged/NeoForge/blob/26.3.x/gradle.properties#L37

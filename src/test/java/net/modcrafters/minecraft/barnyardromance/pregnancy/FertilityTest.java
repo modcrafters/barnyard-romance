@@ -59,4 +59,10 @@ class FertilityTest {
         assertEquals(0.25, Fertility.current(old, age, 824_000L), 1.0e-9);
         assertEquals(0.3, Fertility.current(old, age, 848_000L), 1.0e-9);
     }
+
+    @Test
+    void current_recoveryFactorScalesRecovery() {
+        assertEquals(0.55, Fertility.current(0.5, 0L, 24_000L, Long.MAX_VALUE, 0.5), 1.0e-9);
+        assertEquals(0.6, Fertility.current(0.5, 0L, 24_000L, Long.MAX_VALUE, 1.0), 1.0e-9);
+    }
 }

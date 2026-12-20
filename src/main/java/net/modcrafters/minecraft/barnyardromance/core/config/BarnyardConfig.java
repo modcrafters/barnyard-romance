@@ -64,6 +64,7 @@ public final class BarnyardConfig {
     private final List<String> exclude;
     private final HungerSettings hunger;
     private final Tuning tuning;
+    private final SeasonSettings seasons;
     // eggsFor runs several times per chicken per tick, so each species' eggs block is read once.
     private final Map<String, EggSettings> eggs = new ConcurrentHashMap<>();
     // Every item that milks something, for the bucket checks on every right-click; found on first use.
@@ -87,7 +88,8 @@ public final class BarnyardConfig {
             Map<String, SpeciesSettings> species,
             List<String> exclude,
             HungerSettings hunger,
-            Tuning tuning
+            Tuning tuning,
+            SeasonSettings seasons
     ) {
         this.enabled = enabled;
         this.herdSticks = herdSticks;
@@ -107,10 +109,11 @@ public final class BarnyardConfig {
         this.exclude = exclude;
         this.hunger = hunger;
         this.tuning = tuning;
+        this.seasons = seasons;
     }
 
     public static BarnyardConfig defaults() {
-        return new BarnyardConfig(true, herdSticksByDefault(), false, false, false, false, true, 0.5, DEFAULT_SIZE, true, DEFAULT_PREGNANCY_TICKS, DEFAULT_LITTER, AgeSettings.DEFAULTS, BellySettings.DEFAULTS, Map.of(), List.of(), HungerSettings.DEFAULTS, Tuning.DEFAULTS);
+        return new BarnyardConfig(true, herdSticksByDefault(), false, false, false, false, true, 0.5, DEFAULT_SIZE, true, DEFAULT_PREGNANCY_TICKS, DEFAULT_LITTER, AgeSettings.DEFAULTS, BellySettings.DEFAULTS, Map.of(), List.of(), HungerSettings.DEFAULTS, Tuning.DEFAULTS, SeasonSettings.DEFAULTS);
     }
 
     // The dev client runs set -Dbarnyard_romance.herd_sticks=true; a config file's own herdSticks wins over it.
@@ -219,7 +222,8 @@ public final class BarnyardConfig {
                 Collections.unmodifiableMap(species),
                 exclude(object),
                 object.get("hunger") instanceof JsonObject hunger ? HungerSettings.from(hunger) : HungerSettings.DEFAULTS,
-                object.get("tuning") instanceof JsonObject tuning ? Tuning.from(tuning) : Tuning.DEFAULTS
+                object.get("tuning") instanceof JsonObject tuning ? Tuning.from(tuning) : Tuning.DEFAULTS,
+                object.get("seasons") instanceof JsonObject seasons ? SeasonSettings.from(seasons) : SeasonSettings.DEFAULTS
         );
     }
 
@@ -267,6 +271,7 @@ public final class BarnyardConfig {
         object.add("exclude", excludeArray);
         object.add("hunger", hunger.toJson());
         object.add("tuning", tuning.toJson());
+        object.add("seasons", seasons.toJson());
         StringWriter writer = new StringWriter();
         JsonWriter jsonWriter = new JsonWriter(writer);
         jsonWriter.setIndent("  ");
@@ -313,6 +318,21 @@ public final class BarnyardConfig {
 
     public HungerSettings hunger() {
         return hunger;
+    }
+
+    // What seasons do to animals when a seasons mod is installed.
+    public SeasonSettings seasons() {
+        return seasons;
+    }
+
+    // Whether seasons touch this species at all: the feature is on, the species is tracked, and its entry doesn't say
+    // "seasons": false.
+    public boolean seasonsFor(String speciesId) {
+        if (!seasons.enabled() || !speciesEnabled(speciesId)) {
+            return false;
+        }
+        SpeciesSettings settings = species.get(speciesId);
+        return settings == null || settings.seasons() == null || settings.seasons();
     }
 
     public Tuning tuning() {
@@ -694,7 +714,8 @@ public final class BarnyardConfig {
             Boolean fights,
             List<MilkEntry> milk,
             Boolean stew,
-            Boolean shearing
+            Boolean shearing,
+            Boolean seasons
     ) {
         static SpeciesSettings from(JsonObject object) {
             Long pregnancyTicks = optionalLong(object, "pregnancyTicks");
@@ -722,7 +743,8 @@ public final class BarnyardConfig {
                     object.has("fights") ? bool(object, "fights", false) : null,
                     milk(object),
                     object.has("stew") ? bool(object, "stew", false) : null,
-                    object.has("shearing") ? bool(object, "shearing", true) : null
+                    object.has("shearing") ? bool(object, "shearing", true) : null,
+                    object.has("seasons") ? bool(object, "seasons", true) : null
             );
         }
 
@@ -828,6 +850,9 @@ public final class BarnyardConfig {
             }
             if (shearing != null) {
                 object.addProperty("shearing", shearing);
+            }
+            if (seasons != null) {
+                object.addProperty("seasons", seasons);
             }
             return object;
         }

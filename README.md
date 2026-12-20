@@ -129,6 +129,22 @@ In the herd book, each adult hen has an egg icon for tomorrow: speckled for fert
 
 Each species entry can have an `eggs` block: `enabled`, `plainEgg` (an item id), `hatchTicksMin`, `hatchTicksMax`, `smallPerDay`, `largePerDay`, `happyBonus`, `boxRange`, `roosterRange` and `thrownHatchChance`. Chickens lay by default. Another bird lays once its entry has `"eggs": { "enabled": true, "plainEgg": "somemod:duck_egg" }`.
 
+## Seasons
+
+With [Serene Seasons](https://modrinth.com/mod/serene-seasons) installed, animals feel the year. Seasons nudge the farm, never stop it: every winter rule is a chance, or something you can prevent or cure. Without a seasons mod nothing here happens. Tropical biomes (Serene Seasons' wet and dry seasons) and dimensions without seasons have none.
+
+- **Warm spots:** a spot is warm when it's near a light: block light of at least 9, about five blocks from a torch. A lit barn or coop shelters your animals from the cold.
+- **Winter:** a female fed into love may refuse for the day (one time in four); she still eats, and you can try again after midnight. A kid born, or an animal sheared, somewhere that isn't warm is **Chilled**. A hen that isn't warm, with no warm nesting box in reach, lays nothing on half her winter days.
+- **Chilled:** the animal moves a lot slower and shows frozen hearts. A Chilled kid grows more slowly, and a Chilled adult gives less milk and wool and recovers fertility more slowly. A shearing chill ends when the wool grows back.
+- **Warming Tonic:** a honey bottle, sweet berries and a grain make one. Feed it to a Chilled animal once a day; three days of it (on any days) cure the chill. A dose counts as the day's meal and hands back the glass bottle.
+- **Frail:** a kid that grows up still Chilled is Frail for life: one size letter smaller, with less health, fertility and Vigour. Its size is passed on to its young the usual way; the rest isn't.
+- **Hardy:** a kid born in early summer grows faster, shows golden hearts, and grows up Hardy: more health, fertility and Vigour for life, at the same size.
+- **The rest of the year:** in autumn males are in rut, fighting more often and spending less Vigour on a mating. Spring's first shearing gives half again as much wool, and summer's a quarter less. Milk flows more in spring and early summer, and less in winter. In spring fertilized eggs hatch sooner and thrown ones more often.
+
+The herd book, the card and Jade say when an animal was born in early summer or winter, whether it's Chilled (with its tonic days) and whether it's Frail or Hardy.
+
+The config's `seasons` block has an on/off switch for the feature and for each rule (`refusal`, `chill`, `eggs`, `summerBorn`, `rut`, `wool`, `milk`, `hatching`), each rule's numbers, and `warmLight`. A species entry's `"seasons": false` keeps the seasons away from that species.
+
 ## Feeding blocks
 
 Five blocks feed your animals when you can't:

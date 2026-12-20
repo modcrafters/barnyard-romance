@@ -267,4 +267,18 @@ class StatSheetTest {
         assertEquals(List.of(SIZE, NOTE, FAMILIARITY, FERTILITY),
                 kinds(bull().fertility(0.9).diedDay(42L).breeding(StatText.READY).vigour(0.7)));
     }
+
+    @Test
+    void seasonLinesShowAfterHealth() {
+        AnimalFacts.Builder calf = AnimalFacts.builder("S", AgeStage.BABY).ageTicks(500L).familiarity(0.9)
+                .seasonNotes(List.of(Text.of("gui.barnyard_romance.season.born_winter"), Text.of("gui.barnyard_romance.season.chilled", 1, 3)));
+
+        List<String> lines = english(calf);
+        assertEquals(List.of("Winter-born", "Chilled (tonic 1/3)"), lines.subList(lines.size() - 2, lines.size()));
+    }
+
+    @Test
+    void noSeasonLinesWithoutSeasons() {
+        assertEquals(english(cow()), english(cow().seasonNotes(List.of())));
+    }
 }

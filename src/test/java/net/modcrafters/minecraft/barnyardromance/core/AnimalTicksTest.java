@@ -16,12 +16,12 @@ class AnimalTicksTest {
     // features registered them. Changing it changes the game.
     @Test
     void orderIsPinned() {
-        assertEquals(List.of("pregnancy.catch_up", "pregnancy.hearts", "core.age", "familiarity.care", "eggs.laying"),
+        assertEquals(List.of("pregnancy.catch_up", "pregnancy.hearts", "core.age", "seasons.condition", "familiarity.care", "eggs.laying"),
                 AnimalTicks.order(AnimalPhase.SERVER_AI_STEP));
         assertEquals(List.of("rivalry.courtship", "rivalry.fights", "rivalry.rival_rolls", "familiarity.escapes"),
                 AnimalTicks.order(AnimalPhase.AI_STEP_SERVER));
         assertEquals(List.of("breeding.traits", "pregnancy.joined", "milk.joined"), AnimalTicks.order(AnimalPhase.JOINED));
-        assertEquals(List.of("breeding.scale"), AnimalTicks.order(AnimalPhase.AGE_BOUNDARY));
+        assertEquals(List.of("seasons.grow_up", "breeding.scale"), AnimalTicks.order(AnimalPhase.AGE_BOUNDARY));
     }
 
     // core.age is AnimalTicks' own hook and needs a real animal, so it's only checked by its place.

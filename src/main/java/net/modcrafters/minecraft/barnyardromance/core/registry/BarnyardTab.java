@@ -42,7 +42,7 @@ public final class BarnyardTab {
 
     // The superfoods the loaders add to vanilla's Food & Drinks tab, as well as to ours.
     public static List<Item> foodAndDrinks() {
-        return List.of(item("breeders_mash"), item("golden_bran"), item("dairy_mash"), item("stud_mash"));
+        return List.of(item("breeders_mash"), item("golden_bran"), item("dairy_mash"), item("stud_mash"), item("warming_tonic"));
     }
 
     // The loaders call this each time the tab is built, so an entry that follows the config (the Herd Sticks, there
@@ -61,6 +61,7 @@ public final class BarnyardTab {
         contents.add(new ItemStack(item("golden_bran")));
         contents.add(new ItemStack(item("dairy_mash")));
         contents.add(new ItemStack(item("stud_mash")));
+        contents.add(new ItemStack(item("warming_tonic")));
         contents.add(new ItemStack(item("sheep_milk_bucket")));
         contents.add(new ItemStack(item("goat_milk_bucket")));
         contents.add(new ItemStack(item("wooden_pail")));

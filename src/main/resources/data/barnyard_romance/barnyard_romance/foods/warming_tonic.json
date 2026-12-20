@@ -1,0 +1,19 @@
+{
+  "diets": [
+    "barnyard_romance:carnivore",
+    "barnyard_romance:feline",
+    "barnyard_romance:grazer",
+    "barnyard_romance:herbivore",
+    "barnyard_romance:hoglin",
+    "barnyard_romance:omnivore",
+    "barnyard_romance:panda"
+  ],
+  "species": [
+    "minecraft:chicken"
+  ],
+  "items": "barnyard_romance:warming_tonic",
+  "superfood": true,
+  "effects": {
+    "warms": true
+  }
+}

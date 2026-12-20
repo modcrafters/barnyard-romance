@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.vigour;
 
+import net.modcrafters.minecraft.barnyardromance.core.animal.Constitution;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
@@ -33,13 +34,13 @@ final class VigourApiImpl implements VigourApi {
 
     @Override
     public AnimalTraits settle(AnimalTraits traits, long lastAteDay, long today) {
-        Vigour vigour = VigourRules.settle(traits.get(VIGOUR), lastAteDay, today);
+        Vigour vigour = VigourRules.settle(traits.get(VIGOUR), lastAteDay, today, traits.get(Constitution.SLICE).factor());
         return vigour.equals(traits.get(VIGOUR)) ? traits : traits.with(VIGOUR, vigour);
     }
 
     @Override
     public AnimalTraits afterMeal(AnimalTraits traits, long lastAteDayBefore, long today) {
-        return traits.with(VIGOUR, VigourRules.onMeal(traits.get(VIGOUR), lastAteDayBefore, today));
+        return traits.with(VIGOUR, VigourRules.onMeal(traits.get(VIGOUR), lastAteDayBefore, today, traits.get(Constitution.SLICE).factor()));
     }
 
     @Override
@@ -54,7 +55,7 @@ final class VigourApiImpl implements VigourApi {
 
     @Override
     public double vigour(AnimalTraits traits, long lastAteDay, long today) {
-        return VigourRules.settle(traits.get(VIGOUR), lastAteDay, today).value();
+        return VigourRules.settle(traits.get(VIGOUR), lastAteDay, today, traits.get(Constitution.SLICE).factor()).value();
     }
 
     @Override

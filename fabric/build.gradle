@@ -6,6 +6,7 @@ plugins {
 apply from: rootProject.file('gradle/naturalist-runs.gradle')
 apply from: rootProject.file('gradle/farm-mods-runs.gradle')
 apply from: rootProject.file('gradle/jade-runs.gradle')
+apply from: rootProject.file('gradle/serene-seasons-runs.gradle')
 apply from: rootProject.file('gradle/fresh-animations-runs.gradle')
 
 dependencies {
@@ -14,6 +15,10 @@ dependencies {
     implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
     // The common sources are compiled again here, compat/jade with them. Optional: nothing ships with Jade or needs it.
     compileOnly("maven.modrinth:jade:${jade_loader_version}")
+    // Serene Seasons, for hearthlib.compat.sereneseasons, compiled again here with the common sources.
+    compileOnly("maven.modrinth:serene-seasons:${serene_seasons_loader_version}")
+    compileOnly("maven.modrinth:glitchcore:${glitchcore_loader_version}")
+    compileOnly('com.electronwill.night-config:core:3.6.7')
 }
 
 loom {
@@ -98,6 +103,16 @@ loom {
             vmArg("-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get().asFile}/gametest-farm-mods/junit.xml")
             runDir('runs/farm-mods-gametest')
         }
+        // Seasons from Serene Seasons, see gradle/serene-seasons-runs.gradle.
+        gametestSereneSeasons {
+            server()
+            setConfigName('Fabric Game Test (Serene Seasons)')
+            source sourceSets.gametest
+            vmArg('-Dfabric-api.gametest')
+            vmArg('-Dbarnyard_romance.expect_serene_seasons=true')
+            vmArg("-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get().asFile}/gametest-serene-seasons/junit.xml")
+            runDir('runs/serene-seasons-gametest')
+        }
         // Our stats in Jade's tooltip, see gradle/jade-runs.gradle.
         clientJade {
             client()
@@ -122,12 +137,13 @@ naturalistInRun('gametestNaturalist', 'runs/naturalist-gametest')
 farmModsInRun('clientFarmMods', 'runs/farm-mods-client')
 farmModsInRun('gametestFarmMods', 'runs/farm-mods-gametest')
 jadeInRun('clientJade', 'runs/jade-client')
+sereneSeasonsInRun('gametestSereneSeasons', 'runs/serene-seasons-gametest')
 freshAnimationsInRun('clientFreshAnimations', 'runs/fresh-animations-client')
 
 // Game tests start from a fresh world, as on CI. A saved world keeps its clock, so a later run could cross
 // midnight partway through and hunger or Vigour refills would hit unrelated tests.
 ['gametest': 'runs/gametest', 'gametestNaturalist': 'runs/naturalist-gametest',
- 'gametestFarmMods': 'runs/farm-mods-gametest'].each { runName, runDir ->
+ 'gametestFarmMods': 'runs/farm-mods-gametest', 'gametestSereneSeasons': 'runs/serene-seasons-gametest'].each { runName, runDir ->
     def clean = tasks.register("clean${runName.capitalize()}World", Delete) {
         description = "Deletes the ${runDir} world so the run starts fresh."
         delete file("${runDir}/world")

@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.familiarity;
 
+import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
 import net.modcrafters.minecraft.barnyardromance.api.BarnyardEvents;
 import net.modcrafters.minecraft.barnyardromance.api.event.FamiliarityChange;
 import net.modcrafters.minecraft.barnyardromance.api.event.Taming;
@@ -89,6 +90,9 @@ public final class FamiliarityActions {
             return null;
         }
         if (eaten.superfood()) {
+            if (eaten.effects().warms()) {
+                return FeaturesRepository.get(SeasonsApi.class).feedTonic(animal, player, stack);
+            }
             if (eaten.effects().startsMilk()) {
                 return FeaturesRepository.get(MilkApi.class).startMilk(animal, player, hand, eaten);
             }
@@ -151,7 +155,12 @@ public final class FamiliarityActions {
         }
         tameIfFamiliar(animal, player, gained);
         if (!animal.isBaby() && Familiarity.allowsLove(gained, FeaturesRepository.get(PregnancyApi.class).isPregnant(animal))) {
-            animal.setInLove(player);
+            // In winter she may refuse for the day; the meal still counts.
+            if (FeaturesRepository.get(SeasonsApi.class).refusesLove(animal)) {
+                refusalCue(animal);
+            } else {
+                animal.setInLove(player);
+            }
         }
         return VersionCompat.SUCCESS_SERVER;
     }

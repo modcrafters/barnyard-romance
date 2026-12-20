@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.stats.api;
 
+import java.util.List;
 import net.modcrafters.minecraft.barnyardromance.api.AgeStage;
 import net.modcrafters.minecraft.barnyardromance.eggs.api.EggOutlook;
 import net.modcrafters.minecraft.barnyardromance.herd.api.Familiar;
@@ -60,7 +61,9 @@ public record AnimalFacts(
         // The value only; empty hides the row.
         Text breeding,
         Text father,
-        Text lastBirth
+        Text lastBirth,
+        // What the seasons did to it, one note each (born in early summer or winter, Chilled, Frail or Hardy); empty for none.
+        List<Text> seasonNotes
 ) {
     public static Builder builder(String sizeLetter, AgeStage stage) {
         return new Builder(sizeLetter, stage);
@@ -99,6 +102,7 @@ public record AnimalFacts(
         private Text breeding = Text.EMPTY;
         private Text father = Text.EMPTY;
         private Text lastBirth = Text.EMPTY;
+        private List<Text> seasonNotes = List.of();
 
         private Builder(String sizeLetter, AgeStage stage) {
             this.sizeLetter = sizeLetter;
@@ -255,6 +259,11 @@ public record AnimalFacts(
             return this;
         }
 
+        public Builder seasonNotes(List<Text> seasonNotes) {
+            this.seasonNotes = List.copyOf(seasonNotes);
+            return this;
+        }
+
         public AnimalFacts build() {
             return new AnimalFacts(sizeLetter, stage,
                     ageTicks,
@@ -286,7 +295,8 @@ public record AnimalFacts(
                     eggsToday,
                     breeding,
                     father,
-                    lastBirth);
+                    lastBirth,
+                    seasonNotes);
         }
     }
 }

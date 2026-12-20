@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.rivalry;
 
+import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
@@ -80,7 +81,8 @@ public final class RivalRolls {
             if (theirs.isEmpty() || Fights.fighting(rival) || Fights.inTruce(male, rival, now)) {
                 continue;
             }
-            double chance = FightRules.randomChance(rooster, wild, !familiarityApi.isFamiliar(theirs.get()), tuning);
+            double chance = Math.min(1.0, FightRules.randomChance(rooster, wild, !familiarityApi.isFamiliar(theirs.get()), tuning)
+                    * FeaturesRepository.get(SeasonsApi.class).fightFactor(male));
             if (roll < chance && Reach.canWalk(male, rival, tuning.matingRange())) {
                 Fights.start(male, rival, null);
                 return;

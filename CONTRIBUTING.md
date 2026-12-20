@@ -71,6 +71,16 @@ NeoForge 1.21.1 and Forge 1.20.1 load all five mods. Only Untitled Duck Mod and 
 
 Untitled Duck Mod needs a newer NeoForge on 26.3 than the mod builds against, so add `-Pneoforge_version=26.3.0.103` to the `:neoforge:26.3` versions of these commands.
 
+### With Serene Seasons
+
+Seasons come from [Serene Seasons](https://modrinth.com/mod/serene-seasons) through Hearth Lib's `Seasons` (`hearthlib.compat.sereneseasons`). The mod compiles against Serene's API and GlitchCore (`compileOnly`, pinned by Modrinth version id in each `gradle.properties`) but never ships them. The season game tests use a test season instead, so they run in every game test run; these runs also load the real mod and check that its season reaches Hearth Lib.
+
+| Command | What it runs |
+| --- | --- |
+| `gradlew :neoforge:1.21.1:runGameTestServerSereneSeasons`, `gradlew :neoforge:26.3:runGameTestServerSereneSeasons`, `gradlew :fabric:26.3:runGametestSereneSeasons` | Game tests with Serene Seasons and GlitchCore loaded |
+
+Forge 1.20.1 has no such run: Serene's 1.20.1 build and GlitchCore need Forge 47.3, and the runs are on 47.1.3. CI doesn't run these either, so run them before a pull request that touches seasons.
+
 ### With Fresh Animations
 
 `gradlew :fabric:26.3:runClientFreshAnimations`, `gradlew :neoforge:26.3:runClientFreshAnimations`, `gradlew :neoforge:1.21.1:runClientFreshAnimations` or `gradlew :forge:1.20.1:runClientFreshAnimations` starts the game with [Fresh Animations](https://modrinth.com/resourcepack/fresh-animations) and the two mods it needs, Entity Texture Features and Entity Model Features. The run has its own game folder, `runs/fresh-animations-client`. Gradle copies the two jars into its `mods` and the pack into its `resourcepacks`, and switches the pack on in its `options.txt`. On NeoForge and Forge the IntelliJ run config does the same after a Gradle sync.

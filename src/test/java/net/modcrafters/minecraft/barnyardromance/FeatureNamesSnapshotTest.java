@@ -13,7 +13,7 @@ class FeatureNamesSnapshotTest {
     @Test
     void everyFeatureKeepsItsNameAndPlace() {
         assertEquals(List.of("familiarity", "breeding", "pregnancy", "eggs", "feed", "food", "milk", "pail", "shear",
-                        "vigour", "rivalry", "drops", "herd", "stats", "advancement", "naturalist", "untitled_duck_mod",
+                        "vigour", "rivalry", "drops", "herd", "stats", "seasons", "advancement", "naturalist", "untitled_duck_mod",
                         "friends_and_foes", "meadow", "autumnity", "environmental"),
                 BarnyardFeatures.all().stream().map(Feature::name).toList());
     }

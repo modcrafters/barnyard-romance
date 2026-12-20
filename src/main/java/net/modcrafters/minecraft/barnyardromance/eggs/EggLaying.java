@@ -1,5 +1,8 @@
 package net.modcrafters.minecraft.barnyardromance.eggs;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
 import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.barnyardromance.core.config.Tuning;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeClasses;
@@ -116,6 +119,13 @@ public final class EggLaying {
         SizeClass size = SizeClasses.of(traits.sex(), traits.scale(), SizeRanges.rangeOf(traits, AnimalSex.speciesId(hen)));
         FamiliarityApi familiarityApi = FeaturesRepository.get(FamiliarityApi.class);
         int count = EggRules.perDay(size, familiarityApi.wasHungryYesterday(traits, today), familiarityApi.isFamiliar(traits), settings(hen));
+        // A winter day in the cold may bring no eggs at all, unless she or a box she would lay in is warm.
+        if (count > 0 && hen.level() instanceof ServerLevel level) {
+            List<BlockPos> boxes = NestingBoxes.nearby(level, hen.blockPosition(), settings(hen).boxRange()).stream().map(BlockEntity::getBlockPos).toList();
+            if (FeaturesRepository.get(SeasonsApi.class).skipsLayingDay(hen, today, boxes)) {
+                count = 0;
+            }
+        }
         return new Laying(today, EggSchedule.plan(sinceMidnight, count, hen.getRandom().nextDouble()), 0);
     }
 
@@ -240,7 +250,8 @@ public final class EggLaying {
         }
         fathered.merge(father.getUUID(), 1, Integer::sum);
         AnimalTraits motherTraits = mother.get();
-        long hatchTicks = FeaturesRepository.get(PregnancyApi.class).pickDuration(settings.hatchTicks(), motherTraits.weight(), hen.getRandom().nextDouble());
+        long hatchTicks = Math.max(1L, Math.round(FeaturesRepository.get(PregnancyApi.class).pickDuration(settings.hatchTicks(), motherTraits.weight(), hen.getRandom().nextDouble())
+                * FeaturesRepository.get(SeasonsApi.class).hatchFactor(hen)));
         return Optional.of(FertilizedEggItem.create(new EggData(
                 AnimalSex.speciesId(hen),
                 hen.getUUID(),

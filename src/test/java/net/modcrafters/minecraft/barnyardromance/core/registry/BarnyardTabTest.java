@@ -40,6 +40,7 @@ class BarnyardTabTest {
                 "new ItemStack(item(\"golden_bran\"))",
                 "new ItemStack(item(\"dairy_mash\"))",
                 "new ItemStack(item(\"stud_mash\"))",
+                "new ItemStack(item(\"warming_tonic\"))",
                 "new ItemStack(item(\"sheep_milk_bucket\"))",
                 "new ItemStack(item(\"goat_milk_bucket\"))",
                 "new ItemStack(item(\"wooden_pail\"))",

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:honey_bottle",
+    "minecraft:sweet_berries",
+    "#barnyard_romance:superfood/grains"
+  ],
+  "result": {
+    "id": "barnyard_romance:warming_tonic",
+    "count": 1
+  }
+}

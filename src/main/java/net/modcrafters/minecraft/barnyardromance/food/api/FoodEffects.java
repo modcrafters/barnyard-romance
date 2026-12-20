@@ -12,9 +12,16 @@ public record FoodEffects(
         // Starts a dry female's milk for the keep-flowing window (Dairy Mash).
         boolean startsMilk,
         // Vigour given back to a grown male (Stud Mash); 0 for none.
-        double vigour
+        double vigour,
+        // A day's dose against a chill (Warming Tonic, see seasons).
+        boolean warms
 ) {
-    public static final FoodEffects NONE = new FoodEffects(Optional.empty(), Optional.empty(), Optional.empty(), 0.0, 0.0, false, 0.0);
+    public static final FoodEffects NONE = new FoodEffects(Optional.empty(), Optional.empty(), Optional.empty(), 0.0, 0.0, false, 0.0, false);
+
+    public FoodEffects(Optional<Double> familiarity, Optional<Double> heal, Optional<PregnancySpeed> pregnancySpeed, double pregnancyProgress, double babyImprove,
+                       boolean startsMilk, double vigour) {
+        this(familiarity, heal, pregnancySpeed, pregnancyProgress, babyImprove, startsMilk, vigour, false);
+    }
 
     public FoodEffects(Optional<Double> familiarity, Optional<Double> heal, Optional<PregnancySpeed> pregnancySpeed, double pregnancyProgress, double babyImprove,
                        boolean startsMilk) {
