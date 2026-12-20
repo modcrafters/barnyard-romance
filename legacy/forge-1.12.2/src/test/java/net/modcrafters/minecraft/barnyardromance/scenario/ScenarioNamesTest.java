@@ -9,9 +9,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -33,32 +31,36 @@ class ScenarioNamesTest {
 
     @Test
     void everySharedGameTestHasItsScenarioOrIsListedAsUnported() throws IOException {
-        Map<String, String> shared = sharedGameTests();
+        Set<String> shared = sharedGameTests();
         Set<String> scenarios = scenarioNames();
         Set<String> listed = unported();
         assertTrue(shared.size() > 100, "found only " + shared.size() + " shared game tests in " + GAME_TESTS.toAbsolutePath());
 
         List<String> missing = new ArrayList<>();
-        shared.forEach((name, owner) -> {
-            if (!scenarios.contains(name) && !listed.contains(owner + "." + name)) {
-                missing.add(owner + "." + name);
+        for (String test : shared) {
+            if (!scenarios.contains(method(test)) && !listed.contains(test)) {
+                missing.add(test);
             }
-        });
+        }
         assertTrue(missing.isEmpty(), "shared game tests with no 1.12.2 scenario, not in " + UNPORTED + ": " + missing);
 
         List<String> stale = new ArrayList<>();
         for (String entry : listed) {
-            String name = entry.substring(entry.indexOf('.') + 1);
-            if (!entry.equals(shared.get(name) + "." + name) || scenarios.contains(name)) {
+            if (!shared.contains(entry) || scenarios.contains(method(entry))) {
                 stale.add(entry);
             }
         }
         assertTrue(stale.isEmpty(), "entries in " + UNPORTED + " that have a scenario now, or no shared game test: " + stale);
     }
 
-    // Each test's name with its class. Lines commented out are tests switched off on every version.
-    private static Map<String, String> sharedGameTests() throws IOException {
-        Map<String, String> tests = new TreeMap<>();
+    private static String method(String test) {
+        return test.substring(test.indexOf('.') + 1);
+    }
+
+    // Each test as Class.name, as two classes may have one of the same name. Lines commented out are tests switched off
+    // on every version.
+    private static Set<String> sharedGameTests() throws IOException {
+        Set<String> tests = new TreeSet<>();
         try (Stream<Path> files = Files.list(GAME_TESTS)) {
             for (Path file : files.filter(path -> path.toString().endsWith(".java")).collect(Collectors.toList())) {
                 for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
@@ -67,7 +69,7 @@ class ScenarioNamesTest {
                     }
                     Matcher matcher = CASE.matcher(line);
                     while (matcher.find()) {
-                        tests.put(matcher.group(2), matcher.group(1));
+                        tests.add(matcher.group(1) + "." + matcher.group(2));
                     }
                 }
             }
