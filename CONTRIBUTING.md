@@ -53,6 +53,12 @@ Game tests live in `src/gametest` (shared), `fabric/src/gametest`, `neoforge/src
 
 A new shared game test also needs a `@GameTest` wrapper in `fabric/src/gametest/.../fabric/gametest/`. Without one, it's silently skipped on Fabric. It also goes in the hand-kept lists in `ForgeSharedGameTests` (forge) and `NeoForgeBreedingGameTests` (neoforge), or it's skipped there.
 
+Game tests that work differently on 1.20.1:
+
+- The creative tab: Forge 1.20.1 fills a tab only on the client, so the server test checks the list of items the tab is given, and the tab itself is checked by hand.
+- The herd book over the network: 1.20.1 sends text as chat JSON, which turns numbers in a translation into text. The book reads the same on screen, so the test checks that what comes back encodes to the same bytes instead of being equal.
+- An untracked fox's size: 1.20.1's body size is the mod's own, so no other mod can scale an animal, and the test skips the fox another mod scaled.
+
 ### With Naturalist
 
 These runs test compatibility with [Naturalist](https://modrinth.com/mod/naturalist). Each has its own game folder under `runs/naturalist-*`, and Gradle copies the jar into that folder's `mods`, so the mod doesn't compile against Naturalist or ship it. On NeoForge and Forge the IntelliJ run configs copy it too, after a Gradle sync. Fabric's runs start from Gradle only.

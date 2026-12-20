@@ -95,7 +95,7 @@ CareGameTests.unknownAdultAboveTheCapDropsOnNextFeed
 CareGameTests.unloadedMemberShowsProjectedFamiliarity
 CareGameTests.wildAdultWolfStopsAtEightyPercent
 
-# ConversionGameTests: a sheared mooshroom isn't followed (README, 1.12.2 differences)
+# ConversionGameTests: a sheared mooshroom isn't followed (GUIDE.md, 1.12.2 differences)
 ConversionGameTests.aShearedMooshroomBecomesACowWithItsRecord
 
 # CourtshipGameTests: 9 of 11 ported. The rest need a later slice or haven't been ported
