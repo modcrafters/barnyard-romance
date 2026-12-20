@@ -23,14 +23,13 @@ import net.modcrafters.minecraft.barnyardromance.core.animal.Species;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
 import net.modcrafters.minecraft.barnyardromance.core.data.Tracked;
-import net.modcrafters.minecraft.barnyardromance.drops.Yield;
+import net.modcrafters.minecraft.barnyardromance.drops.ProductDrops;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityActions;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityCare;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityState;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Refusal;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Refusable;
 import net.modcrafters.minecraft.barnyardromance.seasons.SeasonChill;
-import net.modcrafters.minecraft.barnyardromance.seasons.SeasonFactors;
 import net.modcrafters.minecraft.barnyardromance.shear.api.ShearState;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
@@ -87,7 +86,7 @@ public final class ShearActions {
     }
 
     // The shears shear a sheep as they always do, but the wool is caught on its way out, so it can be more or less of it
-    // by the season and a chill. Nothing else the shears or another mod made it drop changes.
+    // by the sheep's size, sex and age, the season and a chill. Nothing else the shears or another mod made it drop changes.
     private static boolean shearSheep(EntitySheep sheep, EntityPlayer player, ItemStack stack, EnumHand hand) {
         boolean capturing = sheep.captureDrops;
         List<EntityItem> before = new ArrayList<>(sheep.capturedDrops);
@@ -104,7 +103,7 @@ public final class ShearActions {
             sheep.captureDrops = capturing;
         }
         int wool = drops.stream().filter(ShearActions::isWool).mapToInt(drop -> drop.getItem().getCount()).sum();
-        int wanted = shorn ? Yield.round(wool * SeasonFactors.shearWool(sheep), sheep.getRNG().nextDouble()) : wool;
+        int wanted = shorn ? ProductDrops.wool(sheep, wool) : wool;
         int extra = Math.max(0, wanted - wool);
         for (EntityItem drop : drops) {
             if (isWool(drop)) {
@@ -222,7 +221,7 @@ public final class ShearActions {
                     continue;
                 }
                 sheep.setSheared(true);
-                int count = Yield.round((1 + world.rand.nextInt(3)) * SeasonFactors.shearWool(sheep), world.rand.nextDouble());
+                int count = ProductDrops.wool(sheep, 1 + world.rand.nextInt(3));
                 for (int i = 0; i < count; i++) {
                     EntityItem wool = sheep.entityDropItem(new ItemStack(Blocks.WOOL, 1, sheep.getFleeceColor().getMetadata()), 1.0F);
                     if (wool != null) {

@@ -20,6 +20,7 @@ final class Scenarios {
             FeederScenarios.class,
             SuperfoodScenarios.class,
             MilkScenarios.class,
+            DropScenarios.class,
             PailScenarios.class,
             VigourScenarios.class,
             FightScenarios.class,

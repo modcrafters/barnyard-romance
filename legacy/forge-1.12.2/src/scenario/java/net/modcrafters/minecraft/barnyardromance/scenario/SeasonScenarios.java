@@ -266,11 +266,11 @@ public final class SeasonScenarios {
     public static void springWoolIsAddedToTheDrops(ScenarioHelper helper) {
         helper.useConfig("{\"seasons\": {\"springWoolFactor\": 4}}");
         season(helper, SubSeason.MID_SPRING, true);
-        shear(helper, female(helper, EntitySheep.class));
+        shear(helper, DropScenarios.sized(female(helper, EntitySheep.class), "minecraft:sheep", Sex.FEMALE, 1.0));
         int spring = wool(helper);
         helper.check(spring >= 4 && spring <= 12 && spring % 4 == 0, "four times a shearing's wool dropped " + spring);
         season(helper, SubSeason.MID_SUMMER, true);
-        shear(helper, withSex(helper, helper.spawn(EntitySheep.class, 6.5, 6.5), Sex.FEMALE));
+        shear(helper, DropScenarios.sized(helper.spawn(EntitySheep.class, 6.5, 6.5), "minecraft:sheep", Sex.FEMALE, 1.0));
         int summer = wool(helper) - spring;
         helper.check(summer >= 1 && summer <= 3, "a summer shearing dropped " + summer);
         helper.succeed();

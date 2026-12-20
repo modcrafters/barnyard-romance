@@ -11,7 +11,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.text.ITextComponent;
-import net.minecraftforge.oredict.OreDictionary;
 import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.api.SizeClass;
@@ -33,7 +32,6 @@ import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityState;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Refusal;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Refusable;
 import net.modcrafters.minecraft.barnyardromance.food.FoodData;
-import net.modcrafters.minecraft.barnyardromance.food.ItemMatch;
 import net.modcrafters.minecraft.barnyardromance.food.api.Feed;
 import net.modcrafters.minecraft.barnyardromance.milk.api.MilkStatus;
 import net.modcrafters.minecraft.barnyardromance.pail.PailMilking;
@@ -44,8 +42,6 @@ import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -171,14 +167,7 @@ public final class MilkActions {
 
     // A milk list's #tag is one of the tag table's (tags.json).
     private static boolean inTag(String bucket, ItemStack held) {
-        if (!bucket.startsWith(MilkEntry.TAG_PREFIX) || held.isEmpty()) {
-            return false;
-        }
-        List<String> ores = new ArrayList<>();
-        for (int ore : OreDictionary.getOreIDs(held)) {
-            ores.add(OreDictionary.getOreName(ore));
-        }
-        return FoodData.sources().tags().matches(ItemMatch.id(bucket.substring(MilkEntry.TAG_PREFIX.length())), id(held), held.getMetadata(), ores);
+        return bucket.startsWith(MilkEntry.TAG_PREFIX) && FoodData.inTag(bucket.substring(MilkEntry.TAG_PREFIX.length()), held);
     }
 
     private static String id(ItemStack stack) {

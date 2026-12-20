@@ -217,12 +217,11 @@ PailGameTests.aCancelledMilkingLeavesThePail
 PailGameTests.aListenerResultWithoutAFluidMilksNothing
 PailGameTests.ourMilksAreInCMilk
 
-# ProductGameTests: 12 of 37 ported. The rest need a later slice or haven't been ported
+# ProductGameTests: 15 of 37 ported. The rest need a later slice or haven't been ported
 ProductGameTests.aBowlMilkEntryElsewhereLeavesTheMooshroomStew
 ProductGameTests.aConfigMilkEntryWithANonBucketItemMilksAPig
 ProductGameTests.aWaterBucketWashesASheepWhite
 ProductGameTests.befriendedFelinesStayAround
-ProductGameTests.bigSheepShearMoreWool
 ProductGameTests.bigTamedWolvesKeepTheirHealth
 ProductGameTests.bonesNoLongerTameWolves
 ProductGameTests.catTamedByFamiliarity
@@ -230,13 +229,11 @@ ProductGameTests.felinesEatMeatForLess
 ProductGameTests.goatGivesGoatMilk
 ProductGameTests.goatMilkClearsEffects
 ProductGameTests.lambsAreWhiteWithoutColouredSheep
-ProductGameTests.meatKeepsItsCurve
 ProductGameTests.mooshroomBowlStaysVanilla
 ProductGameTests.ocelotTrustsByFamiliarity
 ProductGameTests.oldTraitsLoadWithUnknownOrigin
 ProductGameTests.oldTraitsLoadWithoutHunger
 ProductGameTests.oldTraitsLoadWithoutUpkeep
-ProductGameTests.sizedDropsFollowTheRule
 ProductGameTests.trackedSheepCannotBeDyed
 ProductGameTests.trackedSheepSpawnWhite
 ProductGameTests.unfamiliarAnimalsKeepTheirProducts

@@ -345,7 +345,7 @@ The 1.20.1 jar is for Forge 47.1 or newer, and it also loads on NeoForge 1.20.1.
 
 ### 1.12.2 differences
 
-The 1.12.2 jar is for Forge 14.23.5 on Java 8, with no other mod needed. It carries the core animal loop: sex, size and age; familiarity, diets and tempting; courtship, pregnancy and births; laying hens, roosters, the nesting box and hatching; the five feeding blocks, hunger damage and runaways; Vigour, with Stud Mash, and rival males' fights; Breeder's Mash and Golden Bran; milk by the day, sheep milk, Dairy Mash and once-a-day shearing; the three pails and their window; the herd book and herd sticks; the cards above an animal; the advancements; and, with Serene Seasons installed, the [seasons](#seasons) and the Warming Tonic. The rest of the mod comes to 1.12.2 in later releases: drops by size, then other mods' animals.
+The 1.12.2 jar is for Forge 14.23.5 on Java 8, with no other mod needed. It carries the core animal loop: sex, size and age; familiarity, diets and tempting; courtship, pregnancy and births; laying hens, roosters, the nesting box and hatching; the five feeding blocks, hunger damage and runaways; Vigour, with Stud Mash, and rival males' fights; Breeder's Mash and Golden Bran; milk by the day, sheep milk, Dairy Mash and once-a-day shearing; the three pails and their window; the herd book and herd sticks; the cards above an animal; the advancements; drops by size; and, with Serene Seasons installed, the [seasons](#seasons) and the Warming Tonic. The rest of the mod comes to 1.12.2 in later releases, other mods' animals first.
 
 Until then, 1.12.2 doesn't have:
 
@@ -360,6 +360,7 @@ What 1.12.2 has works as on the newer versions, apart from these:
 - 1.12.2 has no honey, so a Warming Tonic is sugar, a glass bottle, one of Stud Mash's berries (an apple will do) and wheat.
 - Seasons come from Serene Seasons 1.2.18, its last version for 1.12.2. Set the season there with `/ss setseason mid_winter`. Seasons, as Serene Seasons has them, are in the overworld only, unless its config whitelists more dimensions.
 - Sheep milk is `listAllmilk` in the ore dictionary, as Pam's HarvestCraft names milk, and the mod's cake recipe takes any bucket in the `barnyard_romance:milk_buckets` tag of `tags.json`.
+- Besides meat, the drops that go by size are listed in the `barnyard_romance:sized_drops` tag of `tags.json`: leather, rabbit hide and wool.
 - A dispenser shears only sheep, as vanilla's does on 1.12.2.
 - Forge 1.12.2 has no milk fluid of its own. Barnyard Romance registers the fluids `milk` and `sheep_milk`, unless another mod already has, and vanilla's milk bucket holds `milk`, as Forge has it whenever some mod registers one. A pail takes the fluids listed under `fluids` in the `barnyard_romance:pail_fluids` tag of `tags.json`, by their Forge names; there's no `c:milk`.
 - 1.12.2 has no copper, so the Copper Pail's recipe takes `ingotCopper` from the ore dictionary: another mod's copper makes it. Wooden Pails take any `plankWood`.

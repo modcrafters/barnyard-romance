@@ -12,6 +12,7 @@ import net.modcrafters.minecraft.barnyardromance.breeding.TraitEvents;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalDataCapability;
+import net.modcrafters.minecraft.barnyardromance.drops.ProductDrops;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggEvents;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggSlices;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggsContent;
@@ -84,6 +85,7 @@ public final class BarnyardRomanceForge {
         MinecraftForge.EVENT_BUS.register(PailContent.class);
         MinecraftForge.EVENT_BUS.register(VigourContent.class);
         MinecraftForge.EVENT_BUS.register(SeasonContent.class);
+        MinecraftForge.EVENT_BUS.register(ProductDrops.class);
         MinecraftForge.EVENT_BUS.register(HerdContent.class);
         MinecraftForge.EVENT_BUS.register(PackRecipes.class);
         MinecraftForge.EVENT_BUS.register(HerdEvents.class);

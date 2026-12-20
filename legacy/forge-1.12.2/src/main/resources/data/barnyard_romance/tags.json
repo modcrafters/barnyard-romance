@@ -58,6 +58,12 @@
   "barnyard_romance:superfood/roots": {
     "items": ["minecraft:carrot", "minecraft:beetroot", "minecraft:potato"]
   },
+  "minecraft:wool": {
+    "items": ["minecraft:wool"]
+  },
+  "barnyard_romance:sized_drops": {
+    "items": ["minecraft:leather", "minecraft:rabbit_hide", "#minecraft:wool"]
+  },
   "barnyard_romance:milk_buckets": {
     "items": ["minecraft:milk_bucket", "barnyard_romance:sheep_milk_bucket"]
   },
