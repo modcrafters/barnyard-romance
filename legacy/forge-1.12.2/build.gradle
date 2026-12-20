@@ -332,6 +332,14 @@ build.dependsOn checkReleaseJar, scenarioJar
 // The report is build/scenarios/report.txt. A Minecraft server needs Mojang's EULA accepted: running this with
 // -Pminecraft.eula=true accepts it (https://aka.ms/MinecraftEULA). -Pscenarios.only=a,b and -Pscenarios.repeat=N pick
 // and repeat scenarios.
+// A server has no use for the game's sounds and languages, and ForgeGradle's download of them fails at random on an empty
+// cache, as CI's is: it fetches files in parallel, and minecraft.icns is listed twice, so two downloads write one file.
+gradle.taskGraph.whenReady { graph ->
+    if (graph.hasTask(':runScenarios') && !graph.hasTask(':prepareRunClient')) {
+        tasks.downloadAssets.enabled = false
+    }
+}
+
 task runScenarios(type: JavaExec) {
     dependsOn 'prepareRunServer', 'scenarioClasses', 'classes'
     def serverDir = file('run/scenarios')
