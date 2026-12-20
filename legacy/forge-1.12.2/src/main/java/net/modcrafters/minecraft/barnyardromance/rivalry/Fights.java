@@ -6,6 +6,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
+import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Species;
@@ -66,6 +67,7 @@ public final class Fights {
         Fight fight = new Fight(a.getUniqueID(), b.getUniqueID(), female, foodNear);
         FIGHTS.put(a.getUniqueID(), fight);
         FIGHTS.put(b.getUniqueID(), fight);
+        BarnyardAdvancements.fightStarted(a);
     }
 
     public static boolean fighting(EntityAnimal animal) {

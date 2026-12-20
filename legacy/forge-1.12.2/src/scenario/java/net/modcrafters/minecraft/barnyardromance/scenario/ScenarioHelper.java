@@ -1,13 +1,21 @@
 package net.modcrafters.minecraft.barnyardromance.scenario;
 
 import com.mojang.authlib.GameProfile;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelOutboundHandlerAdapter;
+import io.netty.channel.ChannelPromise;
+import io.netty.channel.embedded.EmbeddedChannel;
+import io.netty.util.ReferenceCountUtil;
 import net.minecraft.network.EnumPacketDirection;
 import net.minecraft.network.NetHandlerPlayServer;
 import net.minecraft.network.NetworkManager;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.management.PlayerInteractionManager;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -16,6 +24,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
+import net.minecraftforge.fml.common.FMLCommonHandler;
 
 import java.util.Objects;
 import java.util.List;
@@ -86,6 +95,41 @@ public final class ScenarioHelper {
         world.playerEntities.add(player);
         run.cleanUp(() -> world.playerEntities.remove(player));
         return player;
+    }
+
+    // A real player, logged in the way the server does it, for the rest of the scenario: what the game gives only to real
+    // players, such as an advancement, never reaches a fake one. What's sent to it goes nowhere.
+    public EntityPlayerMP onlinePlayer(double x, double z) {
+        UUID id = UUID.randomUUID();
+        return logIn(new GameProfile(id, "p" + id.toString().substring(0, 8)), x, z);
+    }
+
+    public EntityPlayerMP logIn(GameProfile profile, double x, double z) {
+        EntityPlayerMP player = new EntityPlayerMP(server(), world, profile, new PlayerInteractionManager(world));
+        player.setLocationAndAngles(origin.getX() + x, origin.getY(), origin.getZ() + z, 0.0F, 0.0F);
+        NetworkManager network = new NetworkManager(EnumPacketDirection.SERVERBOUND);
+        new EmbeddedChannel(new ChannelOutboundHandlerAdapter() {
+            @Override
+            public void write(ChannelHandlerContext context, Object message, ChannelPromise promise) {
+                ReferenceCountUtil.release(message);
+                promise.setSuccess();
+            }
+        }, network);
+        new NetHandlerPlayServer(server(), network, player);
+        server().getPlayerList().playerLoggedIn(player);
+        FMLCommonHandler.instance().firePlayerLoggedIn(player);
+        cleanUp(() -> logOut(player));
+        return player;
+    }
+
+    public void logOut(EntityPlayerMP player) {
+        if (server().getPlayerList().getPlayers().contains(player)) {
+            server().getPlayerList().playerLoggedOut(player);
+        }
+    }
+
+    public MinecraftServer server() {
+        return world.getMinecraftServer();
     }
 
     // Puts stack in the player's main hand, then right-clicks target with it, as a player would.

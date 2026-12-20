@@ -5,6 +5,7 @@ import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntityOcelot;
 import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.passive.EntityWolf;
+import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.age.AgeController;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
@@ -118,6 +119,7 @@ public final class FamiliarityCare {
         }
         updated = withCare(updated, upkeep, cared);
         AnimalStore.set(animal, updated);
+        BarnyardAdvancements.familiarityFell(animal, care.familiarity(), updated.get(CARE).familiarity());
         toll(animal, damage, escaped, days > 1L);
         return escaped ? AnimalStore.get(animal) : Optional.of(updated);
     }
@@ -143,6 +145,7 @@ public final class FamiliarityCare {
         }
         AnimalTraits updated = withCare(traits.with(CARE, care.withFamiliarity(outcome.familiarity()).withHunger(next)), upkeep, outcome.cared());
         AnimalStore.set(animal, updated);
+        BarnyardAdvancements.familiarityFell(animal, care.familiarity(), updated.get(CARE).familiarity());
         return outcome;
     }
 

@@ -5,6 +5,7 @@ import net.minecraft.entity.EntityList;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
+import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.breeding.OffspringRules;
 import net.modcrafters.minecraft.barnyardromance.breeding.ScaleRoll;
@@ -66,6 +67,7 @@ public final class Hatching {
                 return Optional.empty();
             }
             HerdBooks.born(world, data.mother(), Collections.singletonList(chick));
+            BarnyardAdvancements.hatched(world, chick, new Lineage(data.mother(), data.father()));
             return Optional.of(chick);
         } catch (RuntimeException exception) {
             Constants.LOG.error("Failed to hatch a {} egg", data.species(), exception);
@@ -94,6 +96,7 @@ public final class Hatching {
                 Constants.LOG.warn("Couldn't hatch a wild {} egg: the world refused the chick", egg.species());
                 return Optional.empty();
             }
+            BarnyardAdvancements.hatched(world, chick, null);
             return Optional.of(chick);
         } catch (RuntimeException exception) {
             Constants.LOG.error("Failed to hatch a wild {} egg", egg.species(), exception);

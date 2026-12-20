@@ -22,7 +22,7 @@ final class Scenarios {
             MilkScenarios.class,
             PailScenarios.class,
             VigourScenarios.class,
-            FightScenarios.class
+            FightScenarios.class, AdvancementScenarios.class
     ));
 
     private Scenarios() {

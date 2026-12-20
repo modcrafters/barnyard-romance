@@ -8,6 +8,7 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
+import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.api.SizeClass;
 import net.modcrafters.minecraft.barnyardromance.breeding.ScaleRoll;
@@ -15,6 +16,7 @@ import net.modcrafters.minecraft.barnyardromance.breeding.SexRoll;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
+import net.modcrafters.minecraft.barnyardromance.core.animal.Lineage;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeClasses;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeRanges;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
@@ -60,14 +62,18 @@ public final class ThrownEggs {
         }
         try {
             if (random.nextDouble() < BarnyardConfig.current().eggsFor(species).thrownHatchChance()) {
+                Lineage parents = data == null ? null : new Lineage(data.mother(), data.father());
+                Optional<EntityAnimal> chick;
                 if (data != null) {
                     SizeSettings size = SizeRanges.orCurrent(data.sizeRange(), data.species());
-                    hatchTainted(world, x, y, z, species, SizeClasses.of(Sex.FEMALE, data.motherScale(), size),
+                    chick = hatchTainted(world, x, y, z, species, SizeClasses.of(Sex.FEMALE, data.motherScale(), size),
                             SizeClasses.of(Sex.MALE, data.fatherScale(), size), random);
                 } else {
                     // A wild egg's parents are unknown, so its chick is sized as if both were average.
-                    hatchTainted(world, x, y, z, species, SizeClass.M, SizeClass.M, random);
+                    chick = hatchTainted(world, x, y, z, species, SizeClass.M, SizeClass.M, random);
                 }
+                // Its chick forgets its parents, but the egg knew them, so it counts as bred.
+                chick.ifPresent(hatched -> BarnyardAdvancements.hatched(world, hatched, parents));
             }
         } catch (RuntimeException exception) {
             Constants.LOG.error("Failed to hatch a thrown {} egg", species, exception);

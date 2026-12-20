@@ -345,13 +345,13 @@ The 1.20.1 jar is for Forge 47.1 or newer, and it also loads on NeoForge 1.20.1.
 
 ### 1.12.2 differences
 
-The 1.12.2 jar is for Forge 14.23.5 on Java 8, with no other mod needed. It carries the core animal loop: sex, size and age; familiarity, diets and tempting; courtship, pregnancy and births; laying hens, roosters, the nesting box and hatching; the five feeding blocks, hunger damage and runaways; Vigour, with Stud Mash, and rival males' fights; Breeder's Mash and Golden Bran; milk by the day, sheep milk, Dairy Mash and once-a-day shearing; the three pails and their window; the herd book and herd sticks; and the cards above an animal. The rest of the mod comes to 1.12.2 in later releases, in this order: drops by size, seasons, advancements, then other mods' animals.
+The 1.12.2 jar is for Forge 14.23.5 on Java 8, with no other mod needed. It carries the core animal loop: sex, size and age; familiarity, diets and tempting; courtship, pregnancy and births; laying hens, roosters, the nesting box and hatching; the five feeding blocks, hunger damage and runaways; Vigour, with Stud Mash, and rival males' fights; Breeder's Mash and Golden Bran; milk by the day, sheep milk, Dairy Mash and once-a-day shearing; the three pails and their window; the herd book and herd sticks; the cards above an animal; and the advancements. The rest of the mod comes to 1.12.2 in later releases, in this order: drops by size, seasons, then other mods' animals.
 
 Until then, 1.12.2 doesn't have:
 
 - Warming Tonic, which comes with seasons.
 - Seasons, including winter love refusals, winter laying days and the season's effect on hatching.
-- Advancements, and other mods' animals (Naturalist and the farm-animal mods). There's no Jade: The One Probe or HWYLA support comes with the compat mods.
+- Other mods' animals (Naturalist and the farm-animal mods). There's no Jade: The One Probe or HWYLA support comes with the compat mods.
 - The public API and its events.
 
 What 1.12.2 has works as on the newer versions, apart from these:
@@ -366,6 +366,8 @@ What 1.12.2 has works as on the newer versions, apart from these:
 - 1.12.2 has no data packs, so a pack's recipes, custom metal pails among them, go in `config/barnyard_romance/recipes/` as JSON files, written as a mod's own recipes are: any recipe type, with `conditions` if wanted, items as objects such as `{ "item": "minecraft:stick" }` and ore dictionary entries as `{ "type": "forge:ore_dict", "ore": "ingotLead" }`. Each becomes `barnyard_romance:<file name>`, so `copper_pail.json` or `iron_pail.json` there replaces the mod's own. The file needs to be on the server; players without it can still craft it there, but only those who have it see it in the recipe book and JEI. A pail keeps its material and tint in its tag as `Metal: {Material: "minecraft:lead", Tint: 4547960}`, so `/give` or another mod's recipe can make one too, and renaming one in an anvil and clearing the name gives back its material's name.
 - Vanilla's empty bucket takes only water, lava and milk from a tank, so it takes sheep milk only in the pail's window, where it becomes a sheep milk bucket. Milk conversion turns a sheep milk bucket into a milk bucket.
 - A hen sitting in a nesting box isn't drawn in it. The box's window shows her in her nest.
+- The advancement tab has breeding ladders only for animals 1.12.2 has, so none for goats or camels, and Locking Horns shows a sword, as 1.12.2 has no goat horn.
+- Two by Two counts a pair when they mate, as vanilla does on 1.12.2, and their young at birth.
 - The herd book has no head close-ups, as on 1.21.1, and its not-fed tooltips don't list what the animal eats.
 - The herd book doesn't follow a mooshroom sheared into a cow. It keeps the mooshroom's last page, and the cow isn't in the book.
 - The herd book and herd sticks use vanilla's knowledge book and stick textures. The sticks are only in the creative tab: there are no `/barnyard` commands.

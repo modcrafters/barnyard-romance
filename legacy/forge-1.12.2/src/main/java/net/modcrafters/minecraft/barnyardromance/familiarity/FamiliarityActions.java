@@ -16,6 +16,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.IShearable;
 import net.minecraftforge.event.ForgeEventFactory;
+import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.age.AgeController;
@@ -140,6 +141,9 @@ public final class FamiliarityActions {
         FamiliarityCare.markEaten(animal);
         if (eaten.effects().startsMilk()) {
             MilkActions.startMilkWithMeal(animal);
+        }
+        if (!familiar && Familiarity.ready(gained)) {
+            BarnyardAdvancements.befriended(animal, player);
         }
         tameIfFamiliar(animal, player, gained);
         if (!animal.isChild() && allowsLove(animal)) {

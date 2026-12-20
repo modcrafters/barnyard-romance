@@ -7,6 +7,7 @@ import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
+import net.modcrafters.minecraft.barnyardromance.advancement.AdvancementEvents;
 import net.modcrafters.minecraft.barnyardromance.breeding.TraitEvents;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
@@ -81,6 +82,7 @@ public final class BarnyardRomanceForge {
         MinecraftForge.EVENT_BUS.register(HerdContent.class);
         MinecraftForge.EVENT_BUS.register(PackRecipes.class);
         MinecraftForge.EVENT_BUS.register(HerdEvents.class);
+        MinecraftForge.EVENT_BUS.register(AdvancementEvents.class);
         ShearActions.registerDispenser();
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new GuiHandler());
         proxy.preInit(configDir);

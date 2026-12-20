@@ -6,6 +6,7 @@ import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
+import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
 
 import java.util.ArrayList;
@@ -56,6 +57,7 @@ public final class MorningFeeding {
                     ItemStack food = FeederMeal.eat(animal, feeder, clock);
                     if (!food.isEmpty()) {
                         FeederMeal.crumbs(animal, food, SITTING_CRUMBS);
+                        BarnyardAdvancements.feederMeal(animal);
                         if (feeder.food() == 0) {
                             return;
                         }

@@ -2,36 +2,8 @@
 # of the same name, is written. Whole classes wait for slices 1.12.2 doesn't have yet. In the others, a test either
 # needs such a feature or hasn't been ported.
 
-# AdvancementGameTests: advancements, a later slice
-AdvancementGameTests.aBirthEarnsSpecialDeliveryForTheBreeder
-AdvancementGameTests.aBredEggHatchingCreditsPlayersNearby
-AdvancementGameTests.aBreederWhoLeftBeforeMatingIsRemembered
-AdvancementGameTests.aCalfOfWildParentsIsNoFamilyTree
-AdvancementGameTests.aCowBurningToDeathAfterAHitIsDinner
-AdvancementGameTests.aDonkeyFoalCountsForTheHorseLadder
-AdvancementGameTests.aFightStartingEarnsLockingHorns
-AdvancementGameTests.aGrandchildEarnsFamilyTree
-AdvancementGameTests.aPregnancyWithoutABreederCreditsNobody
-AdvancementGameTests.aThrownBredEggCounts
-AdvancementGameTests.aWildEggEarnsWhichCameFirstButNoLadder
-AdvancementGameTests.befriendingAWildAnimalEarnsTheRoot
-AdvancementGameTests.dispenserShearingCreditsNobody
-AdvancementGameTests.feedingAnAlreadyFamiliarAnimalDoesNotEarnTheRoot
-AdvancementGameTests.grantingToAnOfflinePlayerHoldsIt
-AdvancementGameTests.handShearingEarnsFleeceNavidad
-AdvancementGameTests.heldGrantsAreGivenAtLogin
-AdvancementGameTests.killingAFamiliarCowIsDinner
+# AdvancementGameTests: 1.12.2 has no foxes
 AdvancementGameTests.killingAFamiliarFoxIsNotDinner
-AdvancementGameTests.killingATamedPetIsNotDinner
-AdvancementGameTests.laddersLoadForTrackedSpecies
-AdvancementGameTests.matingEarnsABunInTheOven
-AdvancementGameTests.milkingAFamiliarCowEarnsUdderTrust
-AdvancementGameTests.offlineBreederIsCreditedAtLogin
-AdvancementGameTests.pregnancyOffStillEarnsBoth
-AdvancementGameTests.tenPigletsEarnTheFirstPigStep
-AdvancementGameTests.theConditionFollowsTheConfig
-AdvancementGameTests.twoByTwoCountsACalfBornFromAPregnancy
-AdvancementGameTests.writingAnAnimalIntoAHerdBookEarnsPaperTrail
 
 # ApiGameTests: the public API, which 1.12.2 doesn't have yet
 ApiGameTests.aHugeDeathDropSplitsIntoStacks
@@ -86,9 +58,8 @@ BreedingGameTests.anAnimalWithoutARangeKeepsItsSize
 BreedingGameTests.excludedMembersAreNotRefreshed
 BreedingGameTests.excludedSpeciesCannotJoinABook
 
-# CareGameTests: 28 of 60 ported. The rest need a later slice or haven't been ported
+# CareGameTests: 29 of 60 ported. The rest need a later slice or haven't been ported
 CareGameTests.aDispenserShearingAMooshroomCountsOnItsCow
-CareGameTests.aNeglectedPetEarnsItsOwnerTheSilentTreatment
 CareGameTests.aSnowGolemIsLeftAlone
 CareGameTests.animalStillRunsFromAnotherPlayer
 CareGameTests.calfDoesNotGoHungry
@@ -155,9 +126,6 @@ EggGameTests.warmHenLaysBrownEggs
 FarmModsGameTests.compatMixinsApply
 FarmModsGameTests.expectedFarmModsAreLoaded
 FarmModsGameTests.farmModLaddersLoad
-
-# FeederGameTests: 22 of 23 ported. Self-Service needs advancements
-FeederGameTests.aMorningFeederMealEarnsSelfService
 
 # FightGameTests: 16 of 17 ported. 1.12.2 has no goats
 FightGameTests.goatsFightToTheEnd

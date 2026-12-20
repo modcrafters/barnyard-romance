@@ -15,6 +15,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.hearthlib.path.Reach;
 import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
@@ -258,6 +259,7 @@ public class EatAtFeederTask extends EntityAIBase {
         if (eaten.isEmpty()) {
             return false;
         }
+        BarnyardAdvancements.feederMeal(animal);
         food = eaten;
         eatingUntil = now + FeederRules.EAT_TICKS;
         stepping = 0L;

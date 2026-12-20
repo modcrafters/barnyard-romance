@@ -10,6 +10,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.stats.StatList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
+import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.breeding.OffspringRules;
 import net.modcrafters.minecraft.barnyardromance.breeding.SexRoll;
@@ -32,8 +33,6 @@ import net.modcrafters.minecraft.barnyardromance.pregnancy.api.SkippedTime;
 import net.modcrafters.minecraft.barnyardromance.rivalry.Courtship;
 import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
-import org.jspecify.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -138,7 +137,7 @@ public final class PregnancyController {
             double weight = motherTraits.weight();
             int litterSize = (int) LitterRoll.pick(config.litterRange(speciesId), weight, world.rand.nextDouble());
             long durationTicks = LitterRoll.pickTicks(config.pregnancyRange(speciesId), weight, world.rand.nextDouble());
-            UUID breeder = breeder(mother, father);
+            UUID breeder = BarnyardAdvancements.breeder(mother, father);
             Optional<List<NBTTagCompound>> litter = Litter.conceive(mother, father, Math.max(1, litterSize));
             if (!litter.isPresent()) {
                 if (finish) {
@@ -150,6 +149,7 @@ public final class PregnancyController {
                     motherTraits.get(CARE).familiarity(),
                     fatherTraits.growthTicks(), fatherTraits.weight(), litter.get(), PregnancyCare.NONE, father.getUniqueID(),
                     SkippedTime.UNSEEN, breeder, SizeRanges.rangeOf(fatherTraits, Species.id(father))));
+            BarnyardAdvancements.conceived(mother, breeder);
         }
         if (finish) {
             finishMating(self, partner);
@@ -179,12 +179,6 @@ public final class PregnancyController {
         partner.resetInLove();
         BreedingStatus.resting(self);
         BreedingStatus.resting(partner);
-    }
-
-    // The player who put either in love, as vanilla credits a breeding, if they're still online.
-    private static @Nullable UUID breeder(EntityAnimal mother, EntityAnimal father) {
-        EntityPlayerMP player = mother.getLoveCause() != null ? mother.getLoveCause() : father.getLoveCause();
-        return player == null ? null : player.getUniqueID();
     }
 
     private static void giveBirth(EntityAnimal mother, Pregnancy pregnancy) {
@@ -218,6 +212,10 @@ public final class PregnancyController {
             }
         }
         HerdBooks.born(mother.world, mother.getUniqueID(), young);
+        BarnyardAdvancements.born(mother, young, pregnancy.breederId());
+        for (EntityAnimal baby : young) {
+            BarnyardAdvancements.twoByTwo(mother.world.getMinecraftServer(), pregnancy.breederId(), mother, baby);
+        }
         if (bornSpecies != null) {
             String species = bornSpecies;
             long now = mother.world.getTotalWorldTime();

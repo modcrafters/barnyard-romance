@@ -12,6 +12,7 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraftforge.oredict.OreDictionary;
+import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.api.SizeClass;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
@@ -281,6 +282,7 @@ public final class MilkActions {
         animal.world.playSound(null, animal.posX, animal.posY, animal.posZ, milk.get().sound(), SoundCategory.PLAYERS, 1.0F, 1.0F);
         AnimalStore.set(animal, traits.with(LACTATION, traits.get(LACTATION).milked(now, clock, tuning.milkKeepsFlowingTicks())));
         FamiliarityCare.spend(animal, tuning.familiarityMilkingCost());
+        BarnyardAdvancements.milked(animal, player);
         return true;
     }
 

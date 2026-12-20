@@ -509,7 +509,7 @@ public final class MilkScenarios {
     }
 
     // A dispenser beside the animal, facing it, fires shears once.
-    private static void dispenseShears(ScenarioHelper helper, EntityAnimal animal) {
+    static void dispenseShears(ScenarioHelper helper, EntityAnimal animal) {
         BlockPos target = new BlockPos(animal);
         BlockPos at = target.west();
         helper.world().setBlockState(at, Blocks.DISPENSER.getDefaultState().withProperty(BlockDispenser.FACING, EnumFacing.EAST));

@@ -17,6 +17,7 @@ import net.minecraft.entity.passive.EntityRabbit;
 import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.passive.EntityWolf;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.Container;
@@ -37,6 +38,7 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
+import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
@@ -896,6 +898,24 @@ public final class FeederScenarios {
                     }
                     helper.check(now <= stocked[0] + 200L, "the cows hadn't all eaten 200 ticks after the Manger was filled");
                     return false;
+                });
+    }
+
+    // The player watching is above the pen: in range, but out of the cow's way.
+    @Scenario(timeoutTicks = MORNING)
+    public static void aMorningFeederMealEarnsSelfService(ScenarioHelper helper) {
+        EntityPlayerMP watching = helper.onlinePlayer(4.5, 4.5);
+        watching.setPosition(watching.posX, watching.posY + 5.0, watching.posZ);
+        morning(helper, EntityCow.class, new int[][]{{7, 4}}, FeederKind.MANGER, new int[]{1, 4},
+                m -> m.feeder.setInventorySlotContents(0, new ItemStack(Items.WHEAT, 1)),
+                m -> {
+                    boolean earned = AdvancementScenarios.earned(helper, watching, BarnyardAdvancements.SELF_SERVICE);
+                    if (!ateOn(helper, m.animals.get(0), DAY)) {
+                        helper.check(!earned, "Self-Service came before the meal");
+                        return false;
+                    }
+                    helper.check(earned, "a morning meal at a Manger didn't earn Self-Service nearby");
+                    return true;
                 });
     }
 

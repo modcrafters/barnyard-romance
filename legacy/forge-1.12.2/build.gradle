@@ -83,6 +83,11 @@ tasks.withType(JavaExec).matching { it.name in ['runClient', 'runServer'] }.conf
     doFirst { classpath = configurations.devSideMarkers + classpath }
 }
 
+// The runs load core from its jar, which compiling alone doesn't bring up to date.
+tasks.matching { it.name == 'prepareRuns' }.configureEach {
+    dependsOn ':core:jar'
+}
+
 // The shared English, as the .lang file 1.12.2 reads. #PARSE_ESCAPES makes Forge read \n and the like in values.
 def sharedLang = file('../../src/main/resources/assets/barnyard_romance/lang/en_us.json')
 def generatedResources = file("$buildDir/generated/resources")
@@ -126,6 +131,86 @@ task generateFoodIndex {
     }
 }
 
+// The newer versions' advancements, as 1.12.2 reads them: icons by 1.12.2's item names, the background by its texture
+// file, the ladders' condition in Forge's form, and no item tags, so a tag becomes the items or ore names the 1.12.2
+// recipe takes. Forge loads them from assets/<mod id>/advancements.
+def sharedAdvancements = file('../../src/main/resources/data/barnyard_romance/advancement')
+def ownRecipes = file('src/main/resources/assets/barnyard_romance/recipes')
+// Ladders for animals 1.12.2 has; other mods' come with their compat.
+def laddersOn1122 = ['cow', 'mooshroom', 'sheep', 'pig', 'horse', 'llama', 'rabbit', 'chicken']
+// 1.12.2 has no goat horn, so Locking Horns shows a sword.
+def iconsOn1122 = ['minecraft:oak_sapling': 'minecraft:sapling', 'minecraft:goat_horn': 'minecraft:iron_sword']
+def ore = { name -> [type: 'forge:ore_dict', ore: name] }
+def ingredientsOn1122 = [
+        '#c:seeds': ['wheat_seeds', 'pumpkin_seeds', 'melon_seeds', 'beetroot_seeds'].collect { [item: "minecraft:$it".toString()] },
+        '#minecraft:eggs': [ore('egg')],
+        '#minecraft:wooden_slabs': [ore('slabWood')],
+        '#minecraft:planks': [ore('plankWood')],
+        'minecraft:copper_ingot': [ore('ingotCopper')],
+        '#barnyard_romance:milk_buckets': [[item: 'minecraft:milk_bucket'], [item: 'barnyard_romance:sheep_milk_bucket']],
+        '#barnyard_romance:superfood/grains': [[item: 'minecraft:wheat']],
+        '#barnyard_romance:superfood/golden': [[item: 'minecraft:golden_carrot'], [item: 'minecraft:speckled_melon']]
+]
+task generateAdvancements {
+    inputs.dir sharedAdvancements
+    inputs.dir ownRecipes
+    def outputDir = new File(generatedResources, 'assets/barnyard_romance/advancements')
+    outputs.dir outputDir
+    doLast {
+        delete outputDir
+        def write = { String path, Map json ->
+            def out = new File(outputDir, path)
+            out.parentFile.mkdirs()
+            out.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)) + '\n', 'UTF-8')
+        }
+        write('_factories.json', [conditions: [species_tracked: 'net.modcrafters.minecraft.barnyardromance.advancement.SpeciesTrackedCondition']])
+        fileTree(sharedAdvancements).include('**/*.json').files.sort().each { file ->
+            def path = sharedAdvancements.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+            def json = new groovy.json.JsonSlurper().parse(file, 'UTF-8')
+            def ladder = path =~ /^barnyard\/ladder\/([a-z_]+)_\d+\.json$/
+            if (ladder.matches() && !(ladder.group(1) in laddersOn1122)) {
+                return
+            }
+            if (path.startsWith('recipes/')) {
+                if (!new File(ownRecipes, file.name).exists()) {
+                    return
+                }
+                // One criterion for each item that will do, any of which unlocks the recipe.
+                def criteria = [:]
+                def any = []
+                json.criteria.each { name, criterion ->
+                    def given = criterion.conditions
+                    def all = given.recipes ? [[recipe: given.recipes]] : given.items.collectMany {
+                        (ingredientsOn1122[it.items] ?: [[item: it.items]]).collect { item -> [items: [item]] }
+                    }
+                    all.eachWithIndex { conditions, i ->
+                        def key = i == 0 ? name : "${name}_${i + 1}".toString()
+                        criteria[key] = [trigger: criterion.trigger, conditions: conditions]
+                        any << key
+                    }
+                }
+                json.criteria = criteria
+                json.requirements = [any]
+            } else {
+                def species = json.remove('neoforge:conditions')?.collectMany { it.species }
+                json.remove('fabric:load_conditions')
+                if (species) {
+                    json.conditions = [[type: 'barnyard_romance:species_tracked', species: species]]
+                }
+                def icon = json.display.icon.id
+                def egg = icon =~ /^minecraft:([a-z_]+)_spawn_egg$/
+                json.display.icon = egg.matches()
+                        ? [item: 'minecraft:spawn_egg', nbt: "{EntityTag:{id:\"minecraft:${egg.group(1)}\"}}".toString()]
+                        : [item: iconsOn1122[icon] ?: icon]
+                if (json.display.background) {
+                    json.display.background = 'minecraft:textures/' + (json.display.background - 'minecraft:').replace('block/', 'blocks/') + '.png'
+                }
+            }
+            write(path, json)
+        }
+    }
+}
+
 // The nesting box's and the fertilized egg's models, block state and textures, which 1.12.2 reads as they are.
 def sharedAssets = file('../../src/main/resources/assets/barnyard_romance')
 def sharedFeedsFrom = file('../../src/main/resources/data/barnyard_romance/tags/entity_type/feeds_from')
@@ -143,7 +228,7 @@ def feederAssets = ['bird_feeder', 'trough', 'feeder', 'manger', 'pet_bowl'].col
 }
 
 processResources {
-    dependsOn generateLang, generateFoodIndex
+    dependsOn generateLang, generateFoodIndex, generateAdvancements
     from(sharedAssets) {
         include 'blockstates/nesting_box.json', 'models/block/nesting_box.json', 'models/item/nesting_box.json',
                 'models/item/fertilized_egg.json', 'textures/block/nesting_box_*.png', 'textures/item/fertilized_egg.png',

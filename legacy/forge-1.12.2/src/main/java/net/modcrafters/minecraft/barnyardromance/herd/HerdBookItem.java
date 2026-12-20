@@ -15,6 +15,7 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardTab;
 import org.jspecify.annotations.Nullable;
@@ -91,6 +92,7 @@ public class HerdBookItem extends Item {
         ItemStack held = player.getHeldItem(hand);
         switch (HerdBooks.register(held, animal)) {
             case ADDED:
+                BarnyardAdvancements.registered(animal, player);
                 player.sendStatusMessage(new TextComponentTranslation("message.barnyard_romance.herd_book.added", animal.getDisplayName()), true);
                 HerdBooks.show((EntityPlayerMP) player, held, true, animal.getUniqueID());
                 break;
