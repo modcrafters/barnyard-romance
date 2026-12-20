@@ -261,7 +261,7 @@ public final class SeasonScenarios {
         helper.succeed();
     }
 
-    // Vanilla drops one to three, so four times that is four to twelve; outside spring it's vanilla's own.
+    // Vanilla drops one to three, so four times that is four to twelve; in autumn it's vanilla's own.
     @Scenario
     public static void springWoolIsAddedToTheDrops(ScenarioHelper helper) {
         helper.useConfig("{\"seasons\": {\"springWoolFactor\": 4}}");
@@ -269,10 +269,10 @@ public final class SeasonScenarios {
         shear(helper, DropScenarios.sized(female(helper, EntitySheep.class), "minecraft:sheep", Sex.FEMALE, 1.0));
         int spring = wool(helper);
         helper.check(spring >= 4 && spring <= 12 && spring % 4 == 0, "four times a shearing's wool dropped " + spring);
-        season(helper, SubSeason.MID_SUMMER, true);
+        season(helper, SubSeason.MID_AUTUMN, true);
         shear(helper, DropScenarios.sized(helper.spawn(EntitySheep.class, 6.5, 6.5), "minecraft:sheep", Sex.FEMALE, 1.0));
-        int summer = wool(helper) - spring;
-        helper.check(summer >= 1 && summer <= 3, "a summer shearing dropped " + summer);
+        int autumn = wool(helper) - spring;
+        helper.check(autumn >= 1 && autumn <= 3, "an autumn shearing dropped " + autumn);
         helper.succeed();
     }
 
