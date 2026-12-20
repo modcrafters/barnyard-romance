@@ -28,10 +28,8 @@ final class SeasonBirths {
             return;
         }
         SeasonSettings settings = BarnyardConfig.current().seasons();
-        SeasonState state = traits.get().get(SeasonSlices.SEASONS).withBornIn(season);
-        if (settings.chill() && SeasonRules.winter(season.get()) && !Warmth.isWarm(level, young.blockPosition())) {
-            state = state.withChill(new SeasonState.Chill(SeasonState.Cause.BIRTH, level.getGameTime(), 0, -1L));
-        }
+        SeasonState state = SeasonRules.born(traits.get().get(SeasonSlices.SEASONS), season.get(), young.isBaby(),
+                () -> Warmth.isWarm(level, young.blockPosition()), level.getGameTime(), settings);
         Services.DATA.set(young, traits.get().with(SeasonSlices.SEASONS, state));
     }
 }

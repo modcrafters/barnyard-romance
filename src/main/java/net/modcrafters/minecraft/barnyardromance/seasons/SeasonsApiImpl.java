@@ -14,7 +14,6 @@ import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSex;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Constitution;
 import net.modcrafters.minecraft.barnyardromance.core.config.SeasonSettings;
 import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
-import net.modcrafters.minecraft.hearthlib.season.Season;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.animal.Tracked;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
@@ -24,7 +23,6 @@ import net.modcrafters.minecraft.hearthlib.season.SubSeason;
 
 import net.modcrafters.minecraft.hearthlib.text.Text;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -79,10 +77,9 @@ final class SeasonsApiImpl implements SeasonsApi {
         boolean chilledBefore = state.chilled() && state.chill().since() != animal.level().getGameTime();
         long now = animal.level().getGameTime();
         double factor = SeasonRules.woolFactor(season, state.shornThisSpring(now), chilledBefore, BarnyardConfig.current().seasons());
-        boolean spring = season.map(s -> s.season() == Season.SPRING).orElse(false);
-        long next = spring ? (state.shornThisSpring() ? state.springShearTick() : now) : -1L;
-        if (next != state.springShearTick()) {
-            Services.DATA.set(animal, traits.get().with(SeasonSlices.SEASONS, state.withSpringShearTick(next)));
+        SeasonState next = SeasonRules.woolTaken(state, season, now);
+        if (!next.equals(state)) {
+            Services.DATA.set(animal, traits.get().with(SeasonSlices.SEASONS, next));
         }
         return factor;
     }
@@ -165,25 +162,7 @@ final class SeasonsApiImpl implements SeasonsApi {
 
     @Override
     public List<Text> notes(AnimalTraits traits) {
-        SeasonState state = traits.get(SeasonSlices.SEASONS);
-        List<Text> notes = new ArrayList<>();
-        state.bornIn().ifPresent(season -> {
-            if (SeasonRules.earlySummer(season)) {
-                notes.add(Text.of("gui.barnyard_romance.season.born_early_summer"));
-            } else if (SeasonRules.winter(season)) {
-                notes.add(Text.of("gui.barnyard_romance.season.born_winter"));
-            }
-        });
-        if (state.chilled()) {
-            notes.add(Text.of("gui.barnyard_romance.season.chilled", state.chill().doses(), BarnyardConfig.current().seasons().tonicDoses()));
-        }
-        switch (state.mark()) {
-            case FRAIL -> notes.add(Text.of("gui.barnyard_romance.season.frail"));
-            case HARDY -> notes.add(Text.of("gui.barnyard_romance.season.hardy"));
-            case NONE -> {
-            }
-        }
-        return notes;
+        return SeasonRules.notes(traits.get(SeasonSlices.SEASONS), BarnyardConfig.current().seasons());
     }
 
     @Override

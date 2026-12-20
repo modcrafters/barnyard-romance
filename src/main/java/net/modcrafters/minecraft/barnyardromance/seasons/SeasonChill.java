@@ -14,7 +14,6 @@ import net.modcrafters.minecraft.barnyardromance.core.config.SeasonSettings;
 import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
 import net.modcrafters.minecraft.barnyardromance.shear.api.ShearApi;
-import net.modcrafters.minecraft.hearthlib.season.Season;
 import net.modcrafters.minecraft.hearthlib.season.SubSeason;
 import net.modcrafters.minecraft.hearthlib.warmth.Warmth;
 
@@ -39,8 +38,8 @@ final class SeasonChill {
         }
         SeasonSettings settings = BarnyardConfig.current().seasons();
         SeasonState state = traits.get().get(SeasonSlices.SEASONS);
-        if (settings.chill() && SeasonRules.winter(season.get()) && !state.chilled() && !Warmth.isWarm(level, animal.blockPosition())) {
-            SeasonState next = state.withChill(new SeasonState.Chill(SeasonState.Cause.SHEARING, level.getGameTime(), 0, -1L));
+        SeasonState next = SeasonRules.sheared(state, season.get(), () -> Warmth.isWarm(level, animal.blockPosition()), level.getGameTime(), settings);
+        if (!next.equals(state)) {
             Services.DATA.set(animal, traits.get().with(SeasonSlices.SEASONS, next));
         }
     }
@@ -50,11 +49,11 @@ final class SeasonChill {
         boolean seasonsApply = seasons.appliesTo(animal);
         boolean applies = seasonsApply && BarnyardConfig.current().seasons().chill();
         Optional<AnimalTraits> traits = seasonsApply ? Tracked.traits(animal) : Optional.empty();
-        // Once it stands outside spring, last spring's shearing is forgotten, so next spring's first gets the bonus again.
-        if (traits.isPresent() && traits.get().get(SeasonSlices.SEASONS).springShearTick() >= 0L) {
-            Optional<SubSeason> season = seasons.seasonAt(animal);
-            if (season.isPresent() && season.get().season() != Season.SPRING) {
-                traits = Optional.of(traits.get().with(SeasonSlices.SEASONS, traits.get().get(SeasonSlices.SEASONS).withSpringShearTick(-1L)));
+        if (traits.isPresent() && traits.get().get(SeasonSlices.SEASONS).shornThisSpring()) {
+            SeasonState before = traits.get().get(SeasonSlices.SEASONS);
+            SeasonState after = SeasonRules.springOver(before, seasons.seasonAt(animal));
+            if (!after.equals(before)) {
+                traits = Optional.of(traits.get().with(SeasonSlices.SEASONS, after));
                 Services.DATA.set(animal, traits.get());
             }
         }

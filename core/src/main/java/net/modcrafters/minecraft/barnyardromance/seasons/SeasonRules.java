@@ -3,10 +3,14 @@ package net.modcrafters.minecraft.barnyardromance.seasons;
 import net.modcrafters.minecraft.barnyardromance.core.config.SeasonSettings;
 import net.modcrafters.minecraft.hearthlib.season.Season;
 import net.modcrafters.minecraft.hearthlib.season.SubSeason;
+import net.modcrafters.minecraft.hearthlib.text.Text;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 // The season rules as plain numbers, with no world: what a part of the year does to an amount, a time or a chance.
 // No season (no seasons mod, a tropical biome) always gives the plain amount.
@@ -90,6 +94,84 @@ public final class SeasonRules {
 
     private static boolean is(Optional<SubSeason> season, Season which) {
         return season.isPresent() && season.get().season() == which;
+    }
+
+    // An animal born or hatched in this part of the year: it keeps its birth season, and a baby born in the cold in winter
+    // is Chilled. One that hatched grown (its egg was due long before anyone came near) has no growing up left to turn a
+    // chill into anything, so it gets none. warm is only asked when the answer matters.
+    public static SeasonState born(SeasonState state, SubSeason season, boolean baby, BooleanSupplier warm, long now, SeasonSettings c) {
+        SeasonState born = state.withBornIn(Optional.of(season));
+        return baby && c.chill() && winter(season) && !warm.getAsBoolean()
+                ? born.withChill(new SeasonState.Chill(SeasonState.Cause.BIRTH, now, 0, -1L))
+                : born;
+    }
+
+    // An animal shorn in the cold in winter is Chilled; one that's Chilled already keeps the chill it has.
+    public static SeasonState sheared(SeasonState state, SubSeason season, BooleanSupplier warm, long now, SeasonSettings c) {
+        return c.chill() && winter(season) && !state.chilled() && !warm.getAsBoolean()
+                ? state.withChill(new SeasonState.Chill(SeasonState.Cause.SHEARING, now, 0, -1L))
+                : state;
+    }
+
+    // What a shearing at now is remembered as: the first of a spring by its time, any in another season by nothing.
+    public static SeasonState woolTaken(SeasonState state, Optional<SubSeason> season, long now) {
+        if (!is(season, Season.SPRING)) {
+            return state.withSpringShearTick(-1L);
+        }
+        return state.shornThisSpring() ? state : state.withSpringShearTick(now);
+    }
+
+    // Once an animal stands outside spring, last spring's shearing is forgotten, so next spring's first gets the bonus.
+    public static SeasonState springOver(SeasonState state, Optional<SubSeason> season) {
+        return state.shornThisSpring() && season.isPresent() && !is(season, Season.SPRING) ? state.withSpringShearTick(-1L) : state;
+    }
+
+    // Growing up marks an animal for life, once: a kid still Chilled from its birth is Frail, a Summer-born one Hardy.
+    // It ends a birth chill either way; only while seasons and the rule apply to the animal does it leave a mark.
+    public static SeasonState grownUp(SeasonState state, boolean applies, SeasonSettings c) {
+        boolean birthChill = state.chill().cause() == SeasonState.Cause.BIRTH;
+        if (!applies || birthChill && !c.chill()) {
+            return birthChill ? state.withChill(SeasonState.Chill.NONE) : state;
+        }
+        if (state.mark() != SeasonState.Mark.NONE) {
+            return state;
+        }
+        if (birthChill) {
+            return state.withChill(SeasonState.Chill.NONE).withMark(SeasonState.Mark.FRAIL);
+        }
+        return c.summerBorn() && state.bornIn().map(SeasonRules::earlySummer).orElse(false) ? state.withMark(SeasonState.Mark.HARDY) : state;
+    }
+
+    // A mark's lifelong factor on maximum health, fertility recovery and Vigour.
+    public static double constitution(SeasonState.Mark mark, SeasonSettings c) {
+        switch (mark) {
+            case FRAIL:
+                return c.frailFactor();
+            case HARDY:
+                return c.hardyFactor();
+            default:
+                return 1.0;
+        }
+    }
+
+    // What the seasons did to an animal, for its stat sheet: its birth season (early summer or winter only), its chill
+    // with the tonic days given, and its lifelong mark.
+    public static List<Text> notes(SeasonState state, SeasonSettings c) {
+        List<Text> notes = new ArrayList<>();
+        if (state.bornIn().map(SeasonRules::earlySummer).orElse(false)) {
+            notes.add(Text.of("gui.barnyard_romance.season.born_early_summer"));
+        } else if (state.bornIn().map(SeasonRules::winter).orElse(false)) {
+            notes.add(Text.of("gui.barnyard_romance.season.born_winter"));
+        }
+        if (state.chilled()) {
+            notes.add(Text.of("gui.barnyard_romance.season.chilled", state.chill().doses(), c.tonicDoses()));
+        }
+        if (state.mark() == SeasonState.Mark.FRAIL) {
+            notes.add(Text.of("gui.barnyard_romance.season.frail"));
+        } else if (state.mark() == SeasonState.Mark.HARDY) {
+            notes.add(Text.of("gui.barnyard_romance.season.hardy"));
+        }
+        return notes;
     }
 
     // How much longer (over 1) or shorter (under 1) a baby takes to grow up.
