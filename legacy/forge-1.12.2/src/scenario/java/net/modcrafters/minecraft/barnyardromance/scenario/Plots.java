@@ -70,7 +70,11 @@ final class Plots {
         }
         AxisAlignedBB box = new AxisAlignedBB(origin.add(-2, -1, -2), origin.add(size + 2, HEADROOM, size + 2));
         for (Entity entity : world.getEntitiesWithinAABB(Entity.class, box)) {
-            if (!(entity instanceof EntityPlayer)) {
+            if (entity instanceof EntityPlayer) {
+                // Its scenario is over and real ones have logged out, so this is a fake one left in the world's chunks, as
+                // riding something leaves it. The world never ticks it, so only this takes it out.
+                world.removeEntityDangerously(entity);
+            } else {
                 entity.setDead();
             }
         }
