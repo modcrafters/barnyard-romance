@@ -23,9 +23,6 @@ import java.util.Optional;
 // The Warming Tonic: one dose a day for a Chilled animal, and enough days of it (tonicDoses) cure the chill. A dose is the
 // day's meal. An animal that isn't Chilled, or has had today's dose, won't drink it, and the bottle stays full.
 final class SeasonTonic {
-    static final Text NOT_CHILLED = Text.of("message.barnyard_romance.tonic.not_chilled");
-    static final Text TOMORROW = Text.of("message.barnyard_romance.tonic.tomorrow");
-
     private SeasonTonic() {
     }
 
@@ -35,13 +32,10 @@ final class SeasonTonic {
         }
         Optional<AnimalTraits> traits = Tracked.traits(animal);
         SeasonState state = traits.map(t -> t.get(SeasonSlices.SEASONS)).orElse(SeasonState.NONE);
-        if (!state.chilled()) {
-            player.sendSystemMessage(TextComponents.of(NOT_CHILLED));
-            return InteractionResult.CONSUME;
-        }
         long today = GameDay.of(animal.level().getOverworldClockTime());
-        if (state.chill().lastDoseDay() == today) {
-            player.sendSystemMessage(TextComponents.of(TOMORROW));
+        Optional<Text> refusal = TonicRules.refusal(state, today);
+        if (refusal.isPresent()) {
+            player.sendSystemMessage(TextComponents.of(refusal.get()));
             return InteractionResult.CONSUME;
         }
         if (!player.hasInfiniteMaterials()) {
@@ -54,8 +48,7 @@ final class SeasonTonic {
                 //player.drop(bottle, false);
             }
         }
-        SeasonState.Chill dosed = state.chill().withDose(today);
-        SeasonState next = state.withChill(dosed.doses() >= BarnyardConfig.current().seasons().tonicDoses() ? SeasonState.Chill.NONE : dosed);
+        SeasonState next = TonicRules.dosed(state, today, BarnyardConfig.current().seasons());
         Services.DATA.set(animal, traits.get().with(SeasonSlices.SEASONS, next));
         FeaturesRepository.get(FamiliarityApi.class).recordMeal(animal);
         VersionCompat.playEatingSound(animal, stack);

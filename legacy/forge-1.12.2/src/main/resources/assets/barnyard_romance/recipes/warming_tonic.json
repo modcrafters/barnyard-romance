@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:superfood/vigour"
+    },
+    {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:superfood/grains"
+    }
+  ],
+  "result": {
+    "item": "barnyard_romance:warming_tonic"
+  }
+}

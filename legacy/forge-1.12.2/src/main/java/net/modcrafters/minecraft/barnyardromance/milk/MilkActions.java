@@ -11,7 +11,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.text.ITextComponent;
-import net.minecraftforge.oredict.OreDictionary;
 import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.api.SizeClass;
@@ -33,18 +32,16 @@ import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityState;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Refusal;
 import net.modcrafters.minecraft.barnyardromance.familiarity.api.Refusable;
 import net.modcrafters.minecraft.barnyardromance.food.FoodData;
-import net.modcrafters.minecraft.barnyardromance.food.ItemMatch;
 import net.modcrafters.minecraft.barnyardromance.food.api.Feed;
 import net.modcrafters.minecraft.barnyardromance.milk.api.MilkStatus;
 import net.modcrafters.minecraft.barnyardromance.pail.PailMilking;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonFactors;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -170,14 +167,7 @@ public final class MilkActions {
 
     // A milk list's #tag is one of the tag table's (tags.json).
     private static boolean inTag(String bucket, ItemStack held) {
-        if (!bucket.startsWith(MilkEntry.TAG_PREFIX) || held.isEmpty()) {
-            return false;
-        }
-        List<String> ores = new ArrayList<>();
-        for (int ore : OreDictionary.getOreIDs(held)) {
-            ores.add(OreDictionary.getOreName(ore));
-        }
-        return FoodData.sources().tags().matches(ItemMatch.id(bucket.substring(MilkEntry.TAG_PREFIX.length())), id(held), held.getMetadata(), ores);
+        return bucket.startsWith(MilkEntry.TAG_PREFIX) && FoodData.inTag(bucket.substring(MilkEntry.TAG_PREFIX.length()), held);
     }
 
     private static String id(ItemStack stack) {
@@ -253,9 +243,10 @@ public final class MilkActions {
         if (!remote && care.hunger().settledDay() < today) {
             return true;
         }
-        int perDay = MilkRules.perDay(sizeClass(animal, traits), tuning);
+        int basePerDay = MilkRules.perDay(sizeClass(animal, traits), tuning);
+        int perDay = perDay(animal, sizeClass(animal, traits), clock);
         MilkRules.Check check = MilkRules.check(traits.sex(), traits.get(LACTATION), now, clock, tuning,
-                care.hunger().hungryYesterday(today), perDay, perDay);
+                care.hunger().hungryYesterday(today), basePerDay, perDay);
         if (check != MilkRules.Check.OK) {
             tell(animal, player, MilkRules.text(check));
             return true;
@@ -374,14 +365,23 @@ public final class MilkActions {
         if (traits.sex() != Sex.FEMALE || !givesMilk(animal)) {
             return Optional.empty();
         }
-        return status(traits, sizeClass(animal, traits), now, clock);
+        return status(traits, now, clock, perDay(animal, sizeClass(animal, traits), clock));
+    }
+
+    // Her milkings today: her size's, by the season and a chill.
+    private static int perDay(EntityAnimal animal, SizeClass size, long clock) {
+        return MilkRules.perDay(size, BarnyardConfig.current().tuning(), SeasonFactors.milkFactor(animal), SeasonFactors.dailyRoll(animal, GameDay.of(clock)));
     }
 
     // The same for a female whose species gives milk, from her traits alone (the herd book's records).
     public static Optional<MilkStatus> status(AnimalTraits traits, SizeClass size, long now, long clock) {
+        return status(traits, now, clock, MilkRules.perDay(size, BarnyardConfig.current().tuning()));
+    }
+
+    private static Optional<MilkStatus> status(AnimalTraits traits, long now, long clock, int perDay) {
         Tuning tuning = BarnyardConfig.current().tuning();
         boolean hungry = traits.get(CARE).hunger().hungryYesterday(GameDay.of(clock));
-        return MilkRules.status(traits.get(LACTATION), now, clock, tuning, hungry, MilkRules.perDay(size, tuning));
+        return MilkRules.status(traits.get(LACTATION), now, clock, tuning, hungry, perDay);
     }
 
     // A refused milking gives nothing and costs no familiarity, but the animal's milking is over until midnight. A

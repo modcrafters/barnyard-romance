@@ -9,6 +9,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.stats.StatList;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
@@ -31,6 +32,8 @@ import net.modcrafters.minecraft.barnyardromance.milk.MilkActions;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.PregnancyCare;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.SkippedTime;
 import net.modcrafters.minecraft.barnyardromance.rivalry.Courtship;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonChill;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonFactors;
 import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
 import java.util.ArrayList;
@@ -125,7 +128,7 @@ public final class PregnancyController {
         if (!AnimalStore.pregnancy(mother).isPresent()) {
             String speciesId = Species.id(mother);
             double fertility = FertilityRules.current(motherTraits.get(BREEDING), motherTraits.bornTick(), config.ageFor(speciesId), now,
-                    1.0, config.tuning());
+                    SeasonFactors.fertilityRecoveryFactor(motherTraits), config.tuning());
             if (!FertilityRules.canConceive(fertility, config.tuning())) {
                 // Worn out: they mate, show hearts and rest, but nothing is conceived.
                 if (finish) {
@@ -211,6 +214,9 @@ public final class PregnancyController {
                 Constants.LOG.warn("Failed to birth a {} offspring", Species.id(mother), exception);
             }
         }
+        for (EntityAnimal baby : young) {
+            SeasonChill.born(baby, new BlockPos(baby), true);
+        }
         HerdBooks.born(mother.world, mother.getUniqueID(), young);
         BarnyardAdvancements.born(mother, young, pregnancy.breederId());
         for (EntityAnimal baby : young) {
@@ -224,7 +230,7 @@ public final class PregnancyController {
             // A birth starts the milk, and it keeps flowing while the young are babies.
             AnimalStore.get(mother).ifPresent(traits -> {
                 double fertility = FertilityRules.current(traits.get(BREEDING), traits.bornTick(), config.ageFor(Species.id(mother)), now,
-                        1.0, config.tuning());
+                        SeasonFactors.fertilityRecoveryFactor(traits), config.tuning());
                 AnimalStore.set(mother, MilkActions.inMilkAfterBirth(traits.with(BREEDING, traits.get(BREEDING).gaveBirth(now, species)
                         .withFertility(FertilityRules.afterBirth(fertility, config.tuning()), now)), now, youngUntil));
             });

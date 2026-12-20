@@ -32,31 +32,18 @@ final class SeasonGrowUp {
         }
         SeasonState state = traits.get().get(SeasonSlices.SEASONS);
         SeasonSettings settings = BarnyardConfig.current().seasons();
-        boolean birthChill = state.chill().cause() == SeasonState.Cause.BIRTH;
-        // Growing up ends a birth chill either way; only while seasons and the chill apply does it leave a mark.
-        if (!FeaturesRepository.get(SeasonsApi.class).appliesTo(animal) || birthChill && !settings.chill()) {
-            if (birthChill) {
-                Services.DATA.set(animal, traits.get().with(SeasonSlices.SEASONS, state.withChill(SeasonState.Chill.NONE)));
-            }
+        SeasonState grown = SeasonRules.grownUp(state, FeaturesRepository.get(SeasonsApi.class).appliesTo(animal), settings);
+        if (grown.equals(state)) {
             return;
         }
-        if (state.mark() != SeasonState.Mark.NONE) {
-            return;
+        AnimalTraits next = traits.get().with(SeasonSlices.SEASONS, grown);
+        if (grown.mark() != state.mark()) {
+            next = next.with(Constitution.SLICE, new Constitution(SeasonRules.constitution(grown.mark(), settings)));
         }
-        AnimalTraits next;
-        if (birthChill) {
+        if (grown.mark() != state.mark() && grown.mark() == SeasonState.Mark.FRAIL) {
             SizeSettings size = traits.get().sizeRange().orElseGet(() -> BarnyardConfig.current().sizeFor(AnimalSex.speciesId(animal)));
             double base = traits.get().sex() == Sex.FEMALE ? size.femaleScale() : size.maleScale();
-            next = traits.get()
-                    .withScale(SeasonRules.frailScale(traits.get().scale(), base, size.variation()))
-                    .with(Constitution.SLICE, new Constitution(settings.frailFactor()))
-                    .with(SeasonSlices.SEASONS, state.withChill(SeasonState.Chill.NONE).withMark(SeasonState.Mark.FRAIL));
-        } else if (settings.summerBorn() && state.bornIn().map(SeasonRules::earlySummer).orElse(false)) {
-            next = traits.get()
-                    .with(Constitution.SLICE, new Constitution(settings.hardyFactor()))
-                    .with(SeasonSlices.SEASONS, state.withMark(SeasonState.Mark.HARDY));
-        } else {
-            return;
+            next = next.withScale(SeasonRules.frailScale(traits.get().scale(), base, size.variation()));
         }
         Services.DATA.set(animal, next);
     }

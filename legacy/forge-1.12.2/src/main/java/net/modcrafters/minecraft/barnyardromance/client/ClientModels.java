@@ -16,6 +16,7 @@ import net.modcrafters.minecraft.barnyardromance.pail.MilkFluids;
 import net.modcrafters.minecraft.barnyardromance.pail.PailContent;
 import net.modcrafters.minecraft.barnyardromance.pail.PailTints;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyContent;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonContent;
 import net.modcrafters.minecraft.barnyardromance.vigour.VigourContent;
 
 // The items' models: the newer versions' item model files, which 1.12.2 finds under models/item by name.
@@ -36,6 +37,7 @@ public final class ClientModels {
         inventory(PregnancyContent.GOLDEN_BRAN);
         inventory(MilkContent.DAIRY_MASH);
         inventory(VigourContent.STUD_MASH);
+        inventory(SeasonContent.WARMING_TONIC);
         inventory(MilkContent.SHEEP_MILK_BUCKET);
         inventory(PailContent.WOODEN_PAIL);
         inventory(PailContent.COPPER_PAIL);
@@ -48,6 +50,12 @@ public final class ClientModels {
     public static void colours(ColorHandlerEvent.Item event) {
         event.getItemColors().registerItemColorHandler((stack, layer) -> layer == 0 ? MetalPail.tint(stack, PailTints.COPPER) : PailTints.NONE, PailContent.COPPER_PAIL);
         event.getItemColors().registerItemColorHandler((stack, layer) -> layer == 0 ? MetalPail.tint(stack, PailTints.IRON) : PailTints.NONE, PailContent.IRON_PAIL);
+    }
+
+    // Until the tonic has its own picture it's a vanilla potion bottle holding something honey-coloured.
+    @SubscribeEvent
+    public static void tonicColour(ColorHandlerEvent.Item event) {
+        event.getItemColors().registerItemColorHandler((stack, layer) -> layer == 0 ? 0xE8961E : -1, SeasonContent.WARMING_TONIC);
     }
 
     // The milks have no block, so nothing else asks for their texture.

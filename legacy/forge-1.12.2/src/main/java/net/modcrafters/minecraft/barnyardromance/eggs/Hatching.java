@@ -4,6 +4,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
@@ -20,6 +21,7 @@ import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Familiarity;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonChill;
 import net.modcrafters.minecraft.hearthlib.util.Jdk;
 
 import java.util.Collections;
@@ -66,6 +68,7 @@ public final class Hatching {
                 Constants.LOG.warn("Couldn't hatch a {} egg: the world refused the chick", data.species());
                 return Optional.empty();
             }
+            SeasonChill.born(chick, new BlockPos(chick), chick.isChild());
             HerdBooks.born(world, data.mother(), Collections.singletonList(chick));
             BarnyardAdvancements.hatched(world, chick, new Lineage(data.mother(), data.father()));
             return Optional.of(chick);
@@ -96,6 +99,7 @@ public final class Hatching {
                 Constants.LOG.warn("Couldn't hatch a wild {} egg: the world refused the chick", egg.species());
                 return Optional.empty();
             }
+            SeasonChill.born(chick, new BlockPos(chick), chick.isChild());
             BarnyardAdvancements.hatched(world, chick, null);
             return Optional.of(chick);
         } catch (RuntimeException exception) {

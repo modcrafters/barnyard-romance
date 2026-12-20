@@ -30,6 +30,8 @@ import net.modcrafters.minecraft.barnyardromance.food.api.Feed;
 import net.modcrafters.minecraft.barnyardromance.milk.MilkActions;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyCareActions;
 import net.modcrafters.minecraft.barnyardromance.rivalry.Courtship;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonFactors;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonTonic;
 import net.modcrafters.minecraft.barnyardromance.shear.ShearActions;
 import net.modcrafters.minecraft.barnyardromance.vigour.VigourActions;
 import net.modcrafters.minecraft.hearthlib.text.Text;
@@ -89,6 +91,9 @@ public final class FamiliarityActions {
         }
         Feed.Eaten eaten = (Feed.Eaten) feed;
         if (eaten.superfood()) {
+            if (eaten.effects().warms()) {
+                return SeasonTonic.feed(animal, player, stack);
+            }
             if (eaten.effects().startsMilk()) {
                 return MilkActions.startMilk(animal, player, hand, eaten);
             }
@@ -147,8 +152,12 @@ public final class FamiliarityActions {
         }
         tameIfFamiliar(animal, player, gained);
         if (!animal.isChild() && allowsLove(animal)) {
-            animal.setInLove(player);
-            Courtship.start(animal);
+            if (SeasonFactors.refusesLove(animal)) {
+                refusalCue(animal);
+            } else {
+                animal.setInLove(player);
+                Courtship.start(animal);
+            }
         }
         return true;
     }

@@ -23,6 +23,7 @@ public final class ScenarioMod {
         world.getGameRules().setOrCreateGameRule("doDaylightCycle", "false");
         world.getGameRules().setOrCreateGameRule("doMobSpawning", "false");
         world.getGameRules().setOrCreateGameRule("doWeatherCycle", "false");
+        SeasonScenarios.noSeasonByDefault();
         runner = new ScenarioRunner(world, ScenarioRunner.select(Scenarios.CLASSES));
         MinecraftForge.EVENT_BUS.register(this);
     }

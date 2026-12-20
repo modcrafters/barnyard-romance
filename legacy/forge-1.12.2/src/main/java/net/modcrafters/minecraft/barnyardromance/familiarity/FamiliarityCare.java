@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.OptionalLong;
 
 import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices.CARE;
+import static net.modcrafters.minecraft.barnyardromance.seasons.SeasonSlices.CONSTITUTION;
 import static net.modcrafters.minecraft.barnyardromance.vigour.VigourSlices.VIGOUR;
 
 // Looking after an animal day by day on 1.12.2, as FamiliarityCare does on the newer versions: each hungry day costs
@@ -228,7 +229,8 @@ public final class FamiliarityCare {
                 long today = GameDay.of(clock);
                 // A male who missed yesterday is filled by his first meal today.
                 FamiliarityState care = traits.get(CARE);
-                AnimalTraits refilled = traits.with(VIGOUR, VigourRules.onMeal(traits.get(VIGOUR), care.hunger().lastAteDay(), today));
+                AnimalTraits refilled = traits.with(VIGOUR, VigourRules.onMeal(traits.get(VIGOUR), care.hunger().lastAteDay(), today,
+                        traits.get(CONSTITUTION)));
                 AnimalStore.set(animal, refilled.with(CARE, care.withHunger(care.hunger().ate(today))));
             }
         });
@@ -236,7 +238,7 @@ public final class FamiliarityCare {
 
     // His Vigour settled to today, or the same traits when that changes nothing.
     private static AnimalTraits settleVigour(AnimalTraits traits, long lastAteDay, long today) {
-        Vigour vigour = VigourRules.settle(traits.get(VIGOUR), lastAteDay, today);
+        Vigour vigour = VigourRules.settle(traits.get(VIGOUR), lastAteDay, today, traits.get(CONSTITUTION));
         return vigour.equals(traits.get(VIGOUR)) ? traits : traits.with(VIGOUR, vigour);
     }
 

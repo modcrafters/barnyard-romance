@@ -31,6 +31,7 @@ import net.modcrafters.minecraft.barnyardromance.pregnancy.FertilityRules;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.Pregnancy;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyTime;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.PregnancyLines;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonFactors;
 import net.modcrafters.minecraft.barnyardromance.stats.Facts;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
@@ -189,7 +190,7 @@ public class HerdStick extends Item {
                 carried.fatherSpecies()));
         double familiarity = traits.map(value -> value.get(CARE).familiarity()).orElse(0.0);
         double fertility = traits.map(value -> FertilityRules.current(value.get(BREEDING), value.bornTick(),
-                BarnyardConfig.current().ageFor(species), now, 1.0, BarnyardConfig.current().tuning())).orElse(-1.0);
+                BarnyardConfig.current().ageFor(species), now, SeasonFactors.fertilityRecoveryFactor(value), BarnyardConfig.current().tuning())).orElse(-1.0);
         return InfoLine.format(animal.getName(), species, traits, AnimalDataCapability.get(animal).appliedScale(),
                 AgeController.stage(animal), pregnancy,
                 traits.map(value -> SizeRanges.rangeOf(value, species)).orElseGet(() -> BarnyardConfig.current().sizeFor(species)),

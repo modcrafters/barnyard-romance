@@ -61,6 +61,11 @@ public final class FoodData {
         return !stack.isEmpty() && resolve(animal, stack) instanceof Feed.Eaten;
     }
 
+    // Whether a stack is in one of the tag table's tags (tags.json), named without the #.
+    public static boolean inTag(String tag, ItemStack stack) {
+        return !stack.isEmpty() && new StackFacts(null, stack, sources().tags()).matches(ItemMatch.parse("#" + tag));
+    }
+
     // Something the animal's kind doesn't eat heals the default, at a factor of 1.
     public static float heals(EntityAnimal animal, ItemStack stack, Feed feed) {
         StackFacts facts = new StackFacts(animal, stack, sources().tags());

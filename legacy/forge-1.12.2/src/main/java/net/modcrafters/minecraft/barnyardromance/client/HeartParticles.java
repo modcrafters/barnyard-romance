@@ -14,17 +14,22 @@ import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.age.AgeController;
 import net.modcrafters.minecraft.barnyardromance.api.AgeStage;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
+import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.data.AnimalStore;
 import net.modcrafters.minecraft.barnyardromance.core.data.Tracked;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonFactors;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonRules;
+import net.modcrafters.minecraft.hearthlib.season.Seasons;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Optional;
 
 import static net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancySlices.BREEDING;
+import static net.modcrafters.minecraft.barnyardromance.seasons.SeasonSlices.SEASONS;
 
 // The client's hearts over an animal, as the newer versions' AnimalHearts: two pink hearts every two seconds over a
-// pregnant animal, and now and then a pale one over an old animal not in love. The hearts are the newer versions' art,
+// pregnant animal, and now and then a pale one over an old animal not in love or one for what a season did to it. The hearts are the newer versions' art,
 // stitched into the block atlas, moving as vanilla's love hearts do.
 public final class HeartParticles {
     private static final int PREGNANCY_INTERVAL = 40;
@@ -68,6 +73,7 @@ public final class HeartParticles {
         if (!traits.isPresent()) {
             return;
         }
+        seasonHeart(animal, traits.get());
         World world = animal.world;
         if (!AnimalStore.pregnancy(animal).isPresent()) {
             if (animal.getRNG().nextInt(OLD_CHANCE) != 0
@@ -83,6 +89,17 @@ public final class HeartParticles {
         }
         spawn(animal, pregnancySprite, 1.0);
         spawn(animal, pregnancySprite, 1.0);
+    }
+
+    // A heart over a Chilled animal and one over a Summer-born baby, as rarely as an old animal's, only while this game has
+    // seasons. The frozen and the golden heart aren't drawn yet, so both show the pregnancy's, as on the newer versions.
+    private static void seasonHeart(EntityAnimal animal, AnimalTraits traits) {
+        if (!Seasons.active() || animal.getRNG().nextInt(OLD_CHANCE) != 0) {
+            return;
+        }
+        if (SeasonRules.heart(traits.get(SEASONS), animal.isChild(), SeasonFactors.appliesTo(animal), BarnyardConfig.current().seasons()) != SeasonRules.Heart.NONE) {
+            spawn(animal, pregnancySprite, 0.6);
+        }
     }
 
     private static void spawn(EntityAnimal animal, @Nullable TextureAtlasSprite sprite, double spread) {

@@ -14,6 +14,7 @@ import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.config.Tuning;
 import net.modcrafters.minecraft.barnyardromance.core.data.Tracked;
 import net.modcrafters.minecraft.barnyardromance.familiarity.Familiarity;
+import net.modcrafters.minecraft.barnyardromance.seasons.SeasonFactors;
 import net.modcrafters.minecraft.barnyardromance.vigour.VigourActions;
 import net.modcrafters.minecraft.hearthlib.path.Reach;
 import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
@@ -88,7 +89,7 @@ public final class Courtship {
             int range = tuning.matingRange();
             boolean fights = !state.rolled && BarnyardConfig.current().fightsFor(Species.id(female));
             CourtshipRules.Outcome<EntityAnimal> outcome = CourtshipRules.decide(candidates(female, range),
-                    male -> Reach.canWalk(male, female, range), fights, rolls, Math.min(1.0, tuning.rivalFightChance()));
+                    male -> Reach.canWalk(male, female, range), fights, rolls, Math.min(1.0, tuning.rivalFightChance() * SeasonFactors.fightFactor(female)));
             state.rolled |= outcome.rolled();
             for (CourtshipRules.Pair<EntityAnimal> pair : outcome.fights()) {
                 fightStarted(female, pair.a(), pair.b());
@@ -153,7 +154,7 @@ public final class Courtship {
             }
             end(female.getUniqueID());
             Tuning tuning = BarnyardConfig.current().tuning();
-            VigourActions.pay(male, tuning.vigourPerMating(), tuning.hungryMatingHealth());
+            VigourActions.pay(male, tuning.vigourPerMating() * SeasonFactors.matingCostFactor(male), tuning.hungryMatingHealth());
         } catch (RuntimeException exception) {
             Constants.LOG.error("Failed to charge a {} for mating", Species.id(self), exception);
         }
@@ -222,7 +223,7 @@ public final class Courtship {
             return false;
         }
         Tuning tuning = BarnyardConfig.current().tuning();
-        return VigourActions.canPay(male, tuning.vigourPerMating(), tuning.hungryMatingHealth());
+        return VigourActions.canPay(male, tuning.vigourPerMating() * SeasonFactors.matingCostFactor(male), tuning.hungryMatingHealth());
     }
 
     private static void choose(EntityAnimal female, State state, EntityAnimal male) {
