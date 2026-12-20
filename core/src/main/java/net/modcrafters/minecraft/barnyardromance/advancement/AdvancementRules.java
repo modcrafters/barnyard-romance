@@ -3,10 +3,6 @@ package net.modcrafters.minecraft.barnyardromance.advancement;
 import net.modcrafters.minecraft.hearthlib.util.Jdk;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -18,19 +14,14 @@ public final class AdvancementRules {
     public static final String CRITERION = "done";
     // How close a player must be to see a hatching, a feeder meal or a fight.
     public static final double NEARBY = 16.0;
-    public static final List<Integer> STEPS = Jdk.copyOf(Arrays.asList(10, 100));
+    public static final List<Integer> STEPS = Jdk.listOf(10, 100);
 
     private static final String MINECRAFT = "minecraft:";
-    private static final Set<String> VANILLA = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "cow", "mooshroom", "sheep", "pig", "goat", "horse", "llama", "camel", "rabbit", "chicken")));
+    private static final Set<String> VANILLA = Jdk.setOf(
+            "cow", "mooshroom", "sheep", "pig", "goat", "horse", "llama", "camel", "rabbit", "chicken");
     // The horse family shares one ladder, and trader llamas count as llamas.
-    private static final Map<String, String> SHARED = new HashMap<>();
-
-    static {
-        SHARED.put("donkey", "horse");
-        SHARED.put("mule", "horse");
-        SHARED.put("trader_llama", "llama");
-    }
+    private static final Map<String, String> SHARED = Jdk.mapOfEntries(
+            Jdk.entry("donkey", "horse"), Jdk.entry("mule", "horse"), Jdk.entry("trader_llama", "llama"));
 
     private AdvancementRules() {
     }
