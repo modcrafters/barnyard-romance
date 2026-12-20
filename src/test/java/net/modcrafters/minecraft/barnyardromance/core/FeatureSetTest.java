@@ -5,7 +5,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.event.AnimalEvent;
-import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSlice;
+import net.modcrafters.minecraft.barnyardromance.core.animal.CodecSlice;
 import net.modcrafters.minecraft.barnyardromance.core.config.MilkEntry;
 import net.modcrafters.minecraft.barnyardromance.core.config.SpeciesDefaults;
 import org.junit.jupiter.api.Test;
@@ -114,8 +114,8 @@ class FeatureSetTest {
 
     @Test
     void slicesAreKeptInRegistrationOrder() {
-        AnimalSlice<Integer> care = slice("care", "familiarity");
-        AnimalSlice<Integer> lactation = slice("lactation", "lactation");
+        CodecSlice<Integer> care = slice("care", "familiarity");
+        CodecSlice<Integer> lactation = slice("lactation", "lactation");
         FeatureSet features = setOf(List.of(
                 feature("familiarity", registrar -> registrar.slice(care)),
                 feature("milk", registrar -> registrar.slice(lactation))));
@@ -214,8 +214,8 @@ class FeatureSetTest {
         return FeatureSet.of(QuietTickHooks.with(features));
     }
 
-    private static AnimalSlice<Integer> slice(String name, String field) {
-        return new AnimalSlice<>(name, 0, Codec.INT.optionalFieldOf(field, 0), ByteBufCodecs.VAR_INT);
+    private static CodecSlice<Integer> slice(String name, String field) {
+        return new CodecSlice<>(name, 0, Codec.INT.optionalFieldOf(field, 0), ByteBufCodecs.VAR_INT);
     }
 
     private static AttachmentKey<Integer> key(String id) {

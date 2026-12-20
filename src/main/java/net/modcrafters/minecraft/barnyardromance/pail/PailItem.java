@@ -13,7 +13,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.hearthlib.data.ItemData;
 //? if >=1.21.5 {
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -24,8 +23,6 @@ import java.util.function.Consumer;
 // A pail: stacks to one, holds one fluid up to its capacity in millilitres, and shows how full it is as an item bar.
 // Used where no animal or block takes it, it opens its window (PailMenu).
 public class PailItem extends Item {
-    private static final int BAR_WIDTH = 13;
-
     private final int capacity;
 
     public PailItem(Properties properties, int capacity) {
@@ -59,8 +56,7 @@ public class PailItem extends Item {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        // At least one pixel, so a nearly empty pail still shows its bar.
-        return Jdk.clamp(Math.round((float) contents(stack).amount() * BAR_WIDTH / capacity), 1, BAR_WIDTH);
+        return PailRules.barWidth(contents(stack).amount(), capacity);
     }
 
     @Override

@@ -21,10 +21,10 @@ import java.util.UUID;
 // orders and eats where it sits if it's close enough, in a burst of crumbs.
 public final class MorningFeeding {
     // A round a second, on the block's own tick of it.
-    public static final int ROUND_TICKS = 20;
-    public static final int MAX_WALKING = 4;
+    public static final int ROUND_TICKS = FeederRules.ROUND_TICKS;
+    public static final int MAX_WALKING = FeederRules.MAX_WALKING;
     // From a sitting pet to the block.
-    static final double SITTING_REACH = 2.0;
+    static final double SITTING_REACH = FeederRules.SITTING_REACH;
     // A sitting pet's meal is over in a moment: one burst of crumbs.
     private static final int SITTING_CRUMBS = 12;
 
@@ -72,7 +72,7 @@ public final class MorningFeeding {
             }
         }
         // No more walking than there is food for, either.
-        int room = Math.min(MAX_WALKING, feeder.food()) - walking;
+        int room = FeederRules.toSend(walking, feeder.food());
         if (room <= 0 || hungry.isEmpty()) {
             return;
         }

@@ -2,16 +2,13 @@ package net.modcrafters.minecraft.barnyardromance.pregnancy;
 
 import net.modcrafters.minecraft.barnyardromance.core.FeaturesRepository;
 import net.modcrafters.minecraft.barnyardromance.seasons.api.SeasonsApi;
-import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.barnyardromance.core.config.AgeSettings;
-import net.modcrafters.minecraft.barnyardromance.core.age.Aging;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 
-// Each birth wears a mother out a little. Fertility is stored with the tick it was set and recovers with the clock,
-// so nothing has to tick and the client can show it without a new sync.
+// A mother's fertility by the config's numbers and her season (the rules are core's FertilityRules).
 public final class Fertility {
-    public static final long DAY_TICKS = 24_000L;
+    public static final long DAY_TICKS = FertilityRules.DAY_TICKS;
 
     private Fertility() {
     }
@@ -27,28 +24,20 @@ public final class Fertility {
 
     // factor scales the whole recovery (a chill, her constitution: see SeasonsApi.fertilityRecoveryFactor).
     public static double current(double fertility, long since, long now, long oldFrom, double factor) {
-        if (since < 0L || now <= since) {
-            return Jdk.clamp(fertility, 0.0, 1.0);
-        }
-        long young = Math.max(0L, Math.min(now, oldFrom) - since);
-        long old = Math.max(0L, now - Math.max(since, oldFrom));
-        var tuning = BarnyardConfig.current().tuning();
-        double recovered = factor * tuning.fertilityRecoveryPerDay() * (young + old * tuning.oldFertilityFactor()) / DAY_TICKS;
-        return Jdk.clamp(fertility + recovered, 0.0, 1.0);
+        return FertilityRules.current(fertility, since, now, oldFrom, factor, BarnyardConfig.current().tuning());
     }
 
     public static double current(AnimalTraits traits, AgeSettings age, long now) {
-        BreedingState breeding = traits.get(PregnancySlices.BREEDING);
-        return current(breeding.fertility(), breeding.fertilityTick(), now, Aging.oldFrom(traits.bornTick(), age),
-                FeaturesRepository.get(SeasonsApi.class).fertilityRecoveryFactor(traits));
+        return FertilityRules.current(traits.get(PregnancySlices.BREEDING), traits.bornTick(), age, now,
+                FeaturesRepository.get(SeasonsApi.class).fertilityRecoveryFactor(traits), BarnyardConfig.current().tuning());
     }
 
     public static double afterBirth(double current) {
-        return Math.max(0.0, current - BarnyardConfig.current().tuning().fertilityCostPerBirth());
+        return FertilityRules.afterBirth(current, BarnyardConfig.current().tuning());
     }
 
     public static boolean canConceive(double current) {
-        return current >= BarnyardConfig.current().tuning().fertilityMinToConceive();
+        return FertilityRules.canConceive(current, BarnyardConfig.current().tuning());
     }
 
     public static boolean wornOut(AnimalTraits traits, AgeSettings age, long now) {

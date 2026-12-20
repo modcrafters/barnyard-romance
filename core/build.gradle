@@ -1,11 +1,12 @@
 // Core on its own: the plain Java the mod shares with every Minecraft version, built for Java 8 against the libraries
 // Minecraft 1.12.2 ships (the oldest it runs on), with its unit tests. Each version project also compiles these same
-// sources into its mod jar (multiloader-common.gradle), with the same dependencies.
+// sources into its mod jar (multiloader-common.gradle), with the same dependencies. The 1.12.2 build
+// (legacy/forge-1.12.2) includes this project too, under Gradle 5.6.4 on Java 8, so this file has to work there as well.
 plugins {
     id 'java-library'
 }
 
-group = "${rootProject.group}.core"
+group = "net.modcrafters.minecraft.barnyardromance.core"
 
 repositories {
     mavenCentral()
@@ -23,21 +24,28 @@ dependencies {
     testImplementation 'com.google.code.gson:gson:2.8.0'
     testImplementation 'com.google.guava:guava:21.0'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.12.2'
 }
 
-tasks.named('compileJava', JavaCompile) {
-    options.release = 8
-    // Java 8 is an obsolete target on newer JDKs; core keeps it on purpose.
-    options.compilerArgs << '-Xlint:-options'
+// Java 8 bytecode and API. A newer JDK checks the API with --release; Java 8's own javac has no such flag and needs none.
+if (JavaVersion.current().isJava9Compatible()) {
+    tasks.named('compileJava', JavaCompile) {
+        options.release = 8
+        // Java 8 is an obsolete target on newer JDKs; core keeps it on purpose.
+        options.compilerArgs << '-Xlint:-options'
+    }
+} else {
+    sourceCompatibility = targetCompatibility = JavaVersion.VERSION_1_8
 }
+// The sources are UTF-8 ("…"). Java 18+ reads them so anyway; Java 8, in the 1.12.2 build, uses the platform's encoding.
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 // Test helpers the version projects' unit tests share (English, which reads the mod's lang file), and that lang file.
 sourceSets {
     test {
         java.srcDir 'src/testFixtures/java'
         resources {
-            srcDir rootProject.file('src/main/resources')
+            srcDir file('../src/main/resources')
             include 'assets/barnyard_romance/lang/en_us.json'
         }
     }

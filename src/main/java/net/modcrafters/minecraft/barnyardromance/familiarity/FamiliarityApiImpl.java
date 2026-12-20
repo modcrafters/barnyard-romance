@@ -57,9 +57,7 @@ final class FamiliarityApiImpl implements FamiliarityApi {
 
     @Override
     public AnimalTraits withNewbornFamiliarity(AnimalTraits newborn, double nutrition) {
-        double familiarity = Familiarity.inherited(nutrition);
-        // Born into your care: farm-raised as soon as it has any familiarity at all.
-        return newborn.with(CARE, FamiliarityState.NONE.fed(familiarity, -1L).withOrigin(familiarity > 0.0 ? Origin.FARM : Origin.UNKNOWN));
+        return newborn.with(CARE, Familiarity.newborn(nutrition));
     }
 
     @Override
@@ -148,19 +146,15 @@ final class FamiliarityApiImpl implements FamiliarityApi {
 
     @Override
     public OptionalLong catchUpFrom(Animal animal, AnimalTraits traits, long today) {
-        long first = traits.get(CARE).hunger().settledDay();
-        if (first < 0L || first >= today) {
+        long settled = traits.get(CARE).hunger().settledDay();
+        long first = CatchUpStart.firstCountedDay(settled, today, BarnyardConfig.current().hunger().catchUp());
+        if (first == CatchUpStart.NONE) {
             return OptionalLong.empty();
         }
-        long counted = DailyUpkeep.daysToSettle(today - first, BarnyardConfig.current().hunger().catchUp());
-        if (counted < today - first) {
-            first = today - counted;
+        if (first > settled) {
             Services.DATA.set(animal, skippingDaysBefore(traits, first));
-            if (counted == 0L) {
-                return OptionalLong.empty();
-            }
         }
-        return OptionalLong.of(first);
+        return first < today ? OptionalLong.of(first) : OptionalLong.empty();
     }
 
     // The traits with the days before day passed over uncounted, as the catch-up mode passes them over.

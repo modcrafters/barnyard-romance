@@ -37,7 +37,7 @@ import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityS
 // midnight.
 public final class FamiliarityCare {
     // A pet that has just been tamed can miss a week of meals before it turns grumpy.
-    public static final int TAMING_GRACE_DAYS = 7;
+    public static final int TAMING_GRACE_DAYS = WildCaught.TAMING_GRACE_DAYS;
     // How long an animal in a herd waits after it loads for a block holding it to load too.
     public static final int HERD_WAIT_TICKS = 100;
 
@@ -269,7 +269,8 @@ public final class FamiliarityCare {
     // Every familiarity gain goes through here, so an animal won over as an adult stays a little wild (see WildCaught),
     // and other mods are asked about it, with reason saying why it rose.
     public static AnimalTraits raise(Animal animal, AnimalTraits traits, double familiarity, long lastFedTick, FamiliarityChange.Reason reason) {
-        AnimalTraits raised = WildCaught.raise(traits, familiarity, lastFedTick, grown(animal), pet(animal), BarnyardConfig.current().tuning());
+        AnimalTraits raised = traits.with(CARE, WildCaught.raise(traits.get(CARE), familiarity, lastFedTick, grown(animal), pet(animal),
+                BarnyardConfig.current().tuning()));
         return decided(animal, traits, raised, reason);
     }
 
@@ -305,7 +306,7 @@ public final class FamiliarityCare {
     }
 
     public static double tamingGrace() {
-        return Math.min(1.0, Familiarity.threshold() + TAMING_GRACE_DAYS * BarnyardConfig.current().tuning().familiarityHungerLoss());
+        return WildCaught.tamingGrace(BarnyardConfig.current().tuning());
     }
 
     // Tamed animals never go wild again; below the threshold they are grumpy instead and won't take orders.

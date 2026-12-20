@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class AnimalTraitsTest {
-    private static final AnimalSlice<Integer> COUNT = new AnimalSlice<>("count", 7, Codec.INT.optionalFieldOf("count", 7), ByteBufCodecs.VAR_INT);
+    private static final CodecSlice<Integer> COUNT = new CodecSlice<>("count", 7, Codec.INT.optionalFieldOf("count", 7), ByteBufCodecs.VAR_INT);
 
     @Test
     void unsetSliceReadsAsItsDefault() {
@@ -60,7 +60,7 @@ class AnimalTraitsTest {
     // Slices are keyed by identity, so a look-up never deep-hashes the default value.
     @Test
     void twoSlicesWithEqualPartsAreNotEqual() {
-        AnimalSlice<Integer> twin = new AnimalSlice<>(COUNT.name(), COUNT.defaultValue(), COUNT.codec(), COUNT.streamCodec());
+        CodecSlice<Integer> twin = new CodecSlice<>(COUNT.name(), COUNT.defaultValue(), COUNT.codec(), COUNT.streamCodec());
 
         assertNotEquals(COUNT, twin);
         assertEquals(7, AnimalTraits.of(Sex.FEMALE, 0.9).with(COUNT, 3).get(twin));

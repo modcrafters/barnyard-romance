@@ -118,10 +118,10 @@ public final class AnimalTraitCodecs {
 
     // The names the core fields are saved under; no slice may use them.
     public static Set<String> coreFields() {
-        return AnimalSlice.fieldsOf(CORE_MAP_CODEC);
+        return CodecSlice.fieldsOf(CORE_MAP_CODEC);
     }
 
-    static MapCodec<AnimalTraits> mapCodecOf(List<AnimalSlice<?>> slices) {
+    static MapCodec<AnimalTraits> mapCodecOf(List<CodecSlice<?>> slices) {
         return new MapCodec<>() {
             @Override
             public <T> Stream<T> keys(DynamicOps<T> ops) {
@@ -131,7 +131,7 @@ public final class AnimalTraitCodecs {
             @Override
             public <T> DataResult<AnimalTraits> decode(DynamicOps<T> ops, MapLike<T> input) {
                 DataResult<AnimalTraits> traits = CORE_MAP_CODEC.decode(ops, input);
-                for (AnimalSlice<?> slice : slices) {
+                for (CodecSlice<?> slice : slices) {
                     traits = decodeSlice(traits, slice, ops, input);
                 }
                 return traits;
@@ -140,7 +140,7 @@ public final class AnimalTraitCodecs {
             @Override
             public <T> RecordBuilder<T> encode(AnimalTraits input, DynamicOps<T> ops, RecordBuilder<T> prefix) {
                 RecordBuilder<T> builder = CORE_MAP_CODEC.encode(input, ops, prefix);
-                for (AnimalSlice<?> slice : slices) {
+                for (CodecSlice<?> slice : slices) {
                     builder = encodeSlice(slice, input, ops, builder);
                 }
                 return builder;
@@ -153,38 +153,38 @@ public final class AnimalTraitCodecs {
         };
     }
 
-    static StreamCodec<ByteBuf, AnimalTraits> streamCodecOf(List<AnimalSlice<?>> slices) {
+    static StreamCodec<ByteBuf, AnimalTraits> streamCodecOf(List<CodecSlice<?>> slices) {
         return StreamCodec.of(
                 (buf, traits) -> {
                     CORE_STREAM_CODEC.encode(buf, traits);
                     SIZE_RANGE_STREAM_CODEC.encode(buf, traits.sizeRange());
-                    for (AnimalSlice<?> slice : slices) {
+                    for (CodecSlice<?> slice : slices) {
                         writeSlice(buf, slice, traits);
                     }
                 },
                 buf -> {
                     AnimalTraits core = CORE_STREAM_CODEC.decode(buf);
                     AnimalTraits traits = SIZE_RANGE_STREAM_CODEC.decode(buf).map(core::withSizeRange).orElse(core);
-                    for (AnimalSlice<?> slice : slices) {
+                    for (CodecSlice<?> slice : slices) {
                         traits = readSlice(buf, slice, traits);
                     }
                     return traits;
                 });
     }
 
-    private static <T, V> DataResult<AnimalTraits> decodeSlice(DataResult<AnimalTraits> traits, AnimalSlice<V> slice, DynamicOps<T> ops, MapLike<T> input) {
+    private static <T, V> DataResult<AnimalTraits> decodeSlice(DataResult<AnimalTraits> traits, CodecSlice<V> slice, DynamicOps<T> ops, MapLike<T> input) {
         return traits.apply2((decoded, value) -> decoded.with(slice, value), slice.codec().decode(ops, input));
     }
 
-    private static <T, V> RecordBuilder<T> encodeSlice(AnimalSlice<V> slice, AnimalTraits traits, DynamicOps<T> ops, RecordBuilder<T> builder) {
+    private static <T, V> RecordBuilder<T> encodeSlice(CodecSlice<V> slice, AnimalTraits traits, DynamicOps<T> ops, RecordBuilder<T> builder) {
         return slice.codec().encode(traits.get(slice), ops, builder);
     }
 
-    private static <V> void writeSlice(ByteBuf buf, AnimalSlice<V> slice, AnimalTraits traits) {
+    private static <V> void writeSlice(ByteBuf buf, CodecSlice<V> slice, AnimalTraits traits) {
         slice.streamCodec().encode(buf, traits.get(slice));
     }
 
-    private static <V> AnimalTraits readSlice(ByteBuf buf, AnimalSlice<V> slice, AnimalTraits traits) {
+    private static <V> AnimalTraits readSlice(ByteBuf buf, CodecSlice<V> slice, AnimalTraits traits) {
         return traits.with(slice, slice.streamCodec().decode(buf));
     }
 }

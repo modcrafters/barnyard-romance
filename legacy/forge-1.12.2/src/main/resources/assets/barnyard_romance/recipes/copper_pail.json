@@ -1,0 +1,13 @@
+{
+  "type": "barnyard_romance:pail_shaped",
+  "pattern": [
+    " S ",
+    "M M",
+    " M "
+  ],
+  "key": {
+    "S": { "item": "minecraft:stick" },
+    "M": { "type": "forge:ore_dict", "ore": "ingotCopper" }
+  },
+  "pail": { "material": "minecraft:copper", "tint": "#FF9C70", "variant": "copper" }
+}

@@ -1,31 +1,24 @@
 package net.modcrafters.minecraft.barnyardromance.pregnancy;
 
-import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.Pregnancy;
-import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
+import net.modcrafters.minecraft.barnyardromance.pregnancy.api.PregnancyLines;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 
+// A pregnancy's progress line; the words themselves are core's PregnancyLines, shared with 1.12.2.
 public final class PregnancyText {
     private PregnancyText() {
     }
 
     public static Text describe(double progress, long remainingTicks) {
-        if (remainingTicks <= 0) {
-            return Text.of("gui.barnyard_romance.pregnancy.due_line");
-        }
-        return Text.of("gui.barnyard_romance.pregnancy.line", percent(progress), Growth.clock(remainingTicks));
+        return PregnancyLines.describe(progress, remainingTicks);
     }
 
-    // Rounded, and never 100 while time is left: "due" says that.
     public static int percent(double progress) {
-        return Jdk.clamp(Math.round(progress * 100.0), 0, 99);
+        return PregnancyLines.percent(progress);
     }
 
     public static Text withFather(Text line, String fatherSpecies) {
-        if (fatherSpecies == null || fatherSpecies.isBlank()) {
-            return line;
-        }
-        return Text.of("gui.barnyard_romance.pregnancy.with_father", line, fatherSpecies);
+        return PregnancyLines.withFather(line, fatherSpecies);
     }
 
     public static Text line(Pregnancy pregnancy, long now, boolean includeFather) {
@@ -40,9 +33,6 @@ public final class PregnancyText {
     }
 
     public static Text clock(long remainingTicks) {
-        if (remainingTicks <= 0) {
-            return Text.of("gui.barnyard_romance.pregnancy.due");
-        }
-        return Growth.clock(remainingTicks);
+        return PregnancyLines.clock(remainingTicks);
     }
 }

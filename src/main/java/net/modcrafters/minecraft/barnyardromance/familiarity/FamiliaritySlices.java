@@ -7,7 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSlice;
+import net.modcrafters.minecraft.barnyardromance.core.animal.CodecSlice;
 
 import java.util.Optional;
 
@@ -95,7 +95,7 @@ public final class FamiliaritySlices {
             FamiliarityState::upkeep,
             FamiliarityState::new
     );
-    public static final AnimalSlice<FamiliarityState> CARE = new AnimalSlice<>("care", FamiliarityState.NONE, CARE_MAP_CODEC, CARE_STREAM_CODEC);
+    public static final CodecSlice<FamiliarityState> CARE = new CodecSlice<>("care", FamiliarityState.NONE, CARE_MAP_CODEC, CARE_STREAM_CODEC);
 
     private FamiliaritySlices() {
     }

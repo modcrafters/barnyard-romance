@@ -1,0 +1,5 @@
+rootProject.name = 'barnyard_romance-forge-1.12.2'
+
+// The plain-Java core every version shares.
+include 'core'
+project(':core').projectDir = file('../../core')

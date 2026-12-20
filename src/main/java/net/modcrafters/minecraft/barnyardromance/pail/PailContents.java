@@ -50,15 +50,12 @@ public record PailContents(@Nullable Identifier fluid, int amount) {
 
     // Room left in a pail of this capacity. Never negative, since a capacity can shrink under a full pail.
     public int space(int capacity) {
-        return Math.max(0, capacity - amount);
+        return PailRules.space(amount, capacity);
     }
 
-    // Takes in as much as fits, and nothing at all of a second fluid.
+    // Takes in as much as fits, and nothing at all of a second fluid (PailRules).
     public Moved fill(Identifier other, int requested, int capacity) {
-        if (requested <= 0 || !(isEmpty() || holds(other))) {
-            return new Moved(this, 0);
-        }
-        int moved = Math.min(requested, space(capacity));
+        int moved = PailRules.fill(fluid == null ? null : fluid.toString(), amount, other.toString(), requested, capacity);
         if (moved <= 0) {
             return new Moved(this, 0);
         }
@@ -66,7 +63,7 @@ public record PailContents(@Nullable Identifier fluid, int amount) {
     }
 
     public Moved drain(int requested) {
-        int moved = Math.min(Math.max(0, requested), amount);
+        int moved = PailRules.drain(amount, requested);
         if (moved <= 0) {
             return new Moved(this, 0);
         }

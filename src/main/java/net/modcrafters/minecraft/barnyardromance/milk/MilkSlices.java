@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSlice;
+import net.modcrafters.minecraft.barnyardromance.core.animal.CodecSlice;
 
 // Milk's field in the animal record, saved under lactation as it always has been. The codecs live here, so Lactation
 // stays free of DFU classes for unit tests.
@@ -30,7 +30,7 @@ public final class MilkSlices {
             Lactation::graceGiven,
             Lactation::new
     );
-    public static final AnimalSlice<Lactation> LACTATION = new AnimalSlice<>("lactation", Lactation.NONE,
+    public static final CodecSlice<Lactation> LACTATION = new CodecSlice<>("lactation", Lactation.NONE,
             LACTATION_CODEC.optionalFieldOf("lactation", Lactation.NONE), LACTATION_STREAM_CODEC);
 
     private MilkSlices() {

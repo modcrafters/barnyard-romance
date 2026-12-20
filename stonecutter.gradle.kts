@@ -6,6 +6,8 @@ plugins {
     id("net.neoforged.moddev") version "2.0.147" apply false
     // The same plugin for Forge 1.20.1, which NeoForm doesn't cover: it runs Forge and plain Minecraft through MCP.
     id("net.neoforged.moddev.legacyforge") version "2.0.147" apply false
+    // For the Java 8 toolchain the 1.12.2 runs start on, at the bottom.
+    id("jvm-toolchains")
 }
 
 stonecutter active "26.3"
@@ -175,7 +177,8 @@ subprojects {
 }
 
 // Builds every loader jar and copies them to build/libs/<mod version>/ (the common jars aren't mods). Forge's is
-// reobfJar's, with SRG names: its jar task makes the dev jar, which only runs in the dev game.
+// reobfJar's, with SRG names: its jar task makes the dev jar, which only runs in the dev game. The 1.12.2 jar comes
+// from its own Gradle build (legacy/forge-1.12.2, Gradle 5.6.4 on Java 8), so it's copied when that build has made it.
 tasks.register<Copy>("collectJars") {
     group = "build"
     val jars = stonecutter.tasks.named<Jar>("jar") { branch.id.isNotEmpty() && branch.id != "forge" }
@@ -183,5 +186,68 @@ tasks.register<Copy>("collectJars") {
     dependsOn(jars.map { it.values }, reobfJars.map { it.values })
     from(jars.map { it.values.map { jar -> jar.flatMap(Jar::getArchiveFile) } })
     from(reobfJars.map { it.values.map { jar -> jar.flatMap(Jar::getArchiveFile) } })
+    from(layout.projectDirectory.dir("legacy/forge-1.12.2/build/libs")) {
+        include("barnyard_romance-forge-1.12.2-${project.version}.jar")
+    }
     into(layout.buildDirectory.dir("libs/${project.version}"))
+}
+
+// The 1.12.2 build (legacy/forge-1.12.2) is a Gradle build of its own, on Gradle 5.6.4 and Java 8, so IntelliJ's sync of
+// this one doesn't see it. These tasks start it on this build's Java 8 toolchain, and a sync writes an IntelliJ run config
+// for each. runScenarios1.12.2 starts a server, so it accepts Mojang's EULA (https://aka.ms/MinecraftEULA).
+val legacyForgeDir = layout.projectDirectory.dir("legacy/forge-1.12.2")
+val java8Home = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(8) }
+    .map { it.metadata.installationPath.asFile.absolutePath }
+val legacyRuns = mapOf(
+    "Forge Client (1.12.2)" to tasks.register<Exec>("runClient1.12.2") {
+        description = "Starts the 1.12.2 game with the mod, in legacy/forge-1.12.2/run/client."
+        args("runClient")
+    },
+    "Forge Scenarios (1.12.2)" to tasks.register<Exec>("runScenarios1.12.2") {
+        description = "Plays every 1.12.2 scenario on a dedicated server, accepting Mojang's EULA."
+        args("runScenarios", "-Pminecraft.eula=true")
+    },
+)
+legacyRuns.values.forEach { run ->
+    run.configure {
+        group = "1.12.2"
+        workingDir(legacyForgeDir)
+        executable = if (System.getProperty("os.name").startsWith("Windows")) legacyForgeDir.file("gradlew.bat").asFile.path else "./gradlew"
+        doFirst { (this as Exec).environment("JAVA_HOME", java8Home.get()) }
+    }
+}
+if (System.getProperty("idea.sync.active") == "true") {
+    legacyRuns.forEach { (name, run) ->
+        val file = rootDir.resolve(".idea/runConfigurations/${name.replace(Regex("[^A-Za-z0-9.]"), "_")}.xml")
+        val xml = """
+            |<component name="ProjectRunConfigurationManager">
+            |  <configuration default="false" name="$name" type="GradleRunConfiguration" factoryName="Gradle">
+            |    <ExternalSystemSettings>
+            |      <option name="executionName" />
+            |      <option name="externalProjectPath" value="${'$'}PROJECT_DIR${'$'}" />
+            |      <option name="externalSystemIdString" value="GRADLE" />
+            |      <option name="scriptParameters" value="" />
+            |      <option name="taskDescriptions">
+            |        <list />
+            |      </option>
+            |      <option name="taskNames">
+            |        <list>
+            |          <option value=":${run.name}" />
+            |        </list>
+            |      </option>
+            |      <option name="vmOptions" />
+            |    </ExternalSystemSettings>
+            |    <ExternalSystemDebugServerProcess>false</ExternalSystemDebugServerProcess>
+            |    <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+            |    <DebugAllEnabled>false</DebugAllEnabled>
+            |    <RunAsTest>false</RunAsTest>
+            |    <method v="2" />
+            |  </configuration>
+            |</component>
+            |""".trimMargin()
+        if (!file.isFile || file.readText() != xml) {
+            file.parentFile.mkdirs()
+            file.writeText(xml)
+        }
+    }
 }

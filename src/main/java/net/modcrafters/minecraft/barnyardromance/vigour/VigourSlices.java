@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSlice;
+import net.modcrafters.minecraft.barnyardromance.core.animal.CodecSlice;
 
 // Vigour's field in the animal record, saved under vigour as it always has been.
 public final class VigourSlices {
@@ -24,7 +24,7 @@ public final class VigourSlices {
             Vigour::new
     );
     // A male's mating energy; see VigourRules.
-    public static final AnimalSlice<Vigour> VIGOUR = new AnimalSlice<>("vigour", Vigour.NONE, VIGOUR_CODEC.optionalFieldOf("vigour", Vigour.NONE),
+    public static final CodecSlice<Vigour> VIGOUR = new CodecSlice<>("vigour", Vigour.NONE, VIGOUR_CODEC.optionalFieldOf("vigour", Vigour.NONE),
             VIGOUR_STREAM_CODEC);
 
     private VigourSlices() {

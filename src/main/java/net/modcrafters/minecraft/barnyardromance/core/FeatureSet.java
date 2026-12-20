@@ -9,7 +9,7 @@ import net.modcrafters.minecraft.hearthlib.data.AttachmentKey;
 import net.modcrafters.minecraft.barnyardromance.core.event.AnimalEvent;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardRegistrations;
 import net.modcrafters.minecraft.barnyardromance.core.registry.TabEntries;
-import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSlice;
+import net.modcrafters.minecraft.barnyardromance.core.animal.CodecSlice;
 import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraitCodecs;
 
 import java.util.ArrayList;
@@ -27,7 +27,7 @@ import java.util.function.Supplier;
 public final class FeatureSet implements FeatureSpecies.Source {
     private final Map<Class<?>, Object> apis = new LinkedHashMap<>();
     private final Map<Class<?>, String> providers = new LinkedHashMap<>();
-    private final Map<String, AnimalSlice<?>> slices = new LinkedHashMap<>();
+    private final Map<String, CodecSlice<?>> slices = new LinkedHashMap<>();
     // Each field of the animal record to the slice that saves it.
     private final Map<String, String> sliceFields = new LinkedHashMap<>();
     private final Map<String, AttachmentKey<?>> attachments = new LinkedHashMap<>();
@@ -71,7 +71,7 @@ public final class FeatureSet implements FeatureSpecies.Source {
         return api.cast(implementation);
     }
 
-    public List<AnimalSlice<?>> slices() {
+    public List<CodecSlice<?>> slices() {
         return List.copyOf(slices.values());
     }
 
@@ -147,7 +147,7 @@ public final class FeatureSet implements FeatureSpecies.Source {
 
         // Two slices saving the same field would quietly overwrite each other in every save.
         @Override
-        public void slice(AnimalSlice<?> slice) {
+        public void slice(CodecSlice<?> slice) {
             open();
             if (slices.putIfAbsent(slice.name(), slice) != null) {
                 throw new IllegalStateException("Two animal record slices are named " + slice.name() + "; the second is from " + feature);

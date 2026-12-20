@@ -1,0 +1,80 @@
+{
+  "minecraft:meat": {
+    "items": [
+      "minecraft:beef", "minecraft:cooked_beef", "minecraft:chicken", "minecraft:cooked_chicken",
+      "minecraft:porkchop", "minecraft:cooked_porkchop", "minecraft:mutton", "minecraft:cooked_mutton",
+      "minecraft:rabbit", "minecraft:cooked_rabbit", "minecraft:rotten_flesh"
+    ]
+  },
+  "minecraft:fishes": {
+    "items": ["minecraft:fish", "minecraft:cooked_fish"]
+  },
+  "c:foods/raw_meat": {
+    "ore": ["listAllmeatraw"]
+  },
+  "c:foods/cooked_meat": {
+    "ore": ["listAllmeatcooked"]
+  },
+  "c:foods/raw_fish": {
+    "ore": ["listAllfishraw"]
+  },
+  "c:foods/cooked_fish": {
+    "ore": ["listAllfishcooked"]
+  },
+  "barnyard_romance:contains_fish": {
+    "items": ["#minecraft:fishes", "#c:foods/raw_fish", "#c:foods/cooked_fish"]
+  },
+  "barnyard_romance:contains_meat": {
+    "items": ["#minecraft:meat", "#barnyard_romance:contains_fish", "#c:foods/raw_meat", "#c:foods/cooked_meat", "minecraft:rabbit_stew"]
+  },
+  "c:crops": {
+    "items": [
+      "minecraft:wheat", "minecraft:carrot", "minecraft:potato", "minecraft:beetroot", "minecraft:nether_wart",
+      "minecraft:dye@3", "minecraft:melon_block", "minecraft:pumpkin", "minecraft:cactus", "minecraft:reeds"
+    ],
+    "ore": ["crop*"]
+  },
+  "c:foods/vegetable": {
+    "items": ["minecraft:carrot", "minecraft:potato", "minecraft:beetroot"],
+    "ore": ["listAllveggie"]
+  },
+  "c:foods/fruit": {
+    "items": ["minecraft:apple", "minecraft:melon", "minecraft:chorus_fruit"],
+    "ore": ["listAllfruit"]
+  },
+  "c:foods/bread": {
+    "items": ["minecraft:bread"]
+  },
+  "c:seeds": {
+    "items": ["minecraft:wheat_seeds", "minecraft:pumpkin_seeds", "minecraft:melon_seeds", "minecraft:beetroot_seeds"],
+    "ore": ["listAllseed"]
+  },
+  "minecraft:small_flowers": {
+    "items": ["minecraft:yellow_flower", "minecraft:red_flower"]
+  },
+  "barnyard_romance:superfood/grains": {
+    "items": ["minecraft:wheat"]
+  },
+  "barnyard_romance:superfood/roots": {
+    "items": ["minecraft:carrot", "minecraft:beetroot", "minecraft:potato"]
+  },
+  "barnyard_romance:milk_buckets": {
+    "items": ["minecraft:milk_bucket", "barnyard_romance:sheep_milk_bucket"]
+  },
+  "barnyard_romance:pails": {
+    "items": ["barnyard_romance:wooden_pail", "barnyard_romance:copper_pail", "barnyard_romance:iron_pail"]
+  },
+  "barnyard_romance:pail_fluids": {
+    "fluids": ["milk", "sheep_milk"]
+  },
+  "barnyard_romance:superfood/golden": {
+    "items": ["minecraft:golden_carrot", "minecraft:speckled_melon"]
+  },
+  "barnyard_romance:superfood/vigour": {
+    "items": ["minecraft:apple"],
+    "ore": ["listAllberry"]
+  },
+  "barnyard_romance:superfood/gunpowder": {
+    "items": ["minecraft:gunpowder"]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "BEB",
+    "CCC"
+  ],
+  "key": {
+    "A": {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:milk_buckets"
+    },
+    "B": {
+      "item": "minecraft:sugar"
+    },
+    "C": {
+      "item": "minecraft:wheat"
+    },
+    "E": {
+      "type": "forge:ore_dict",
+      "ore": "egg"
+    }
+  },
+  "result": {
+    "item": "minecraft:cake"
+  }
+}

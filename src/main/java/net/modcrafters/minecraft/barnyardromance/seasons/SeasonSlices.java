@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalSlice;
+import net.modcrafters.minecraft.barnyardromance.core.animal.CodecSlice;
 import net.modcrafters.minecraft.hearthlib.season.SubSeason;
 
 import java.util.Optional;
@@ -51,7 +51,7 @@ public final class SeasonSlices {
             SeasonState::loveRefusedDay,
             SeasonState::new
     );
-    public static final AnimalSlice<SeasonState> SEASONS = new AnimalSlice<>("seasons", SeasonState.NONE,
+    public static final CodecSlice<SeasonState> SEASONS = new CodecSlice<>("seasons", SeasonState.NONE,
             STATE_CODEC.optionalFieldOf("seasons", SeasonState.NONE), STATE_STREAM_CODEC);
 
     private SeasonSlices() {

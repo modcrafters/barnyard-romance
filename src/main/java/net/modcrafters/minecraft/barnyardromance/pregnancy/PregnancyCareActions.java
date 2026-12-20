@@ -19,11 +19,12 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
 
-// What food does to a pregnancy. Superfoods skip the daily feed, never touch familiarity, and only help a pregnant mother.
+// What food does to a pregnancy, by the rules in core (PregnancyFeeding). Superfoods skip the daily feed, never touch
+// familiarity, and only help a pregnant mother.
 public final class PregnancyCareActions {
-    public static final Text NEEDS_MOTHER = Text.of("message.barnyard_romance.superfood.needs_mother");
-    public static final Text ALREADY_ON_MASH = Text.of("message.barnyard_romance.superfood.already_on_mash");
-    public static final Text CANT_EAT_MORE = Text.of("message.barnyard_romance.superfood.cant_eat_more");
+    public static final Text NEEDS_MOTHER = PregnancyFeeding.NEEDS_MOTHER;
+    public static final Text ALREADY_ON_MASH = PregnancyFeeding.ALREADY_ON_MASH;
+    public static final Text CANT_EAT_MORE = PregnancyFeeding.CANT_EAT_MORE;
 
     private PregnancyCareActions() {
     }
@@ -63,31 +64,12 @@ public final class PregnancyCareActions {
     }
 
     static Text refusal(Pregnancy pregnancy, FoodEffects effects, long now) {
-        if (pregnancy == null) {
-            return NEEDS_MOTHER;
-        }
-        if (effects.pregnancySpeed().isPresent() && pregnancy.care().boosting(now)) {
-            return ALREADY_ON_MASH;
-        }
-        if (effects.babyImprove() > 0.0 && pregnancy.motherFamiliarity() + pregnancy.care().nutritionBonus() >= 1.0) {
-            return CANT_EAT_MORE;
-        }
-        return null;
+        return pregnancy == null
+                ? PregnancyFeeding.NEEDS_MOTHER
+                : PregnancyFeeding.refusal(true, pregnancy.care(), pregnancy.motherFamiliarity(), effects, now);
     }
 
-    // Only one speed boost runs at a time; a second one is skipped.
     static PregnancyCare apply(Pregnancy pregnancy, FoodEffects effects, double factor, long now) {
-        PregnancyCare care = pregnancy.care();
-        if (effects.pregnancySpeed().isPresent() && !care.boosting(now)) {
-            FoodEffects.PregnancySpeed speed = effects.pregnancySpeed().get();
-            care = care.boost(now, 1.0 + (speed.factor() - 1.0) * factor, speed.ticks());
-        }
-        if (effects.pregnancyProgress() != 0.0) {
-            care = care.progress(pregnancy.durationTicks(), effects.pregnancyProgress() * factor);
-        }
-        if (effects.babyImprove() > 0.0) {
-            care = care.improve(effects.babyImprove() * factor);
-        }
-        return care;
+        return PregnancyFeeding.apply(pregnancy.care(), pregnancy.durationTicks(), effects, factor, now);
     }
 }

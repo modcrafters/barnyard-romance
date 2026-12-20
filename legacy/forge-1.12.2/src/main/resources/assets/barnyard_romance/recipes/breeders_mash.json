@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:superfood/grains"
+    },
+    {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:superfood/grains"
+    },
+    {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:superfood/roots"
+    },
+    {
+      "type": "barnyard_romance:tag",
+      "tag": "barnyard_romance:superfood/roots"
+    }
+  ],
+  "result": {
+    "item": "barnyard_romance:breeders_mash",
+    "count": 2
+  }
+}

@@ -4,8 +4,10 @@ import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.barnyardromance.core.config.Tuning;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.api.SizeClass;
+import net.modcrafters.minecraft.barnyardromance.milk.api.MilkStatus;
 
 import java.util.Locale;
+import java.util.Optional;
 
 public final class MilkRules {
     public static final Text MALE_TEXT = Text.of("message.barnyard_romance.milk.male");
@@ -123,6 +125,20 @@ public final class MilkRules {
         double amount = base * factor;
         int whole = (int) Math.floor(amount + 1.0e-9);
         return roll < amount - whole - 1.0e-9 ? whole + 1 : whole;
+    }
+
+    // What the herd book and the cards show of a female's milk: nothing once she's dry; while she has milk, whether
+    // she's nursing, the ticks until she dries up, and her milkings left today, none after a hungry yesterday.
+    public static Optional<MilkStatus> status(Lactation lactation, long now, long clock, Tuning tuning, boolean hungryYesterday, int perDay) {
+        if (!lactation.hasMilk(now, tuning.milkKeepsFlowingTicks())) {
+            return Optional.empty();
+        }
+        return Optional.of(new MilkStatus(
+                lactation.nursing(now),
+                lactation.endsAt(tuning.milkKeepsFlowingTicks()) - now,
+                hungryYesterday ? 0 : lactation.milkingsLeft(clock, perDay),
+                perDay
+        ));
     }
 
     // An animal's first join since Stage 5. Babies and males are only marked. An adult female from before Stage 5,

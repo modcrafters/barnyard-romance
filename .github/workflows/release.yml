@@ -196,9 +196,39 @@ jobs:
             !**/*-javadoc.jar
             !**/*-dev.jar
 
+  # Its own Gradle build (ForgeGradle 3 on Gradle 5.6.4), on Java 8. The scenarios run as in CI, accepting Mojang's
+  # EULA for their dedicated server (Face, 2026-12-04). build/libs also holds the scenario jar, which never ships.
+  mc-1-12-2:
+    name: Minecraft 1.12.2 (Forge)
+    needs: notes
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 8
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Set the published version
+        run: bash .github/scripts/release-version.sh write gradle.properties "${{ needs.notes.outputs.version }}"
+
+      - name: Unit tests, jar and scenarios
+        working-directory: legacy/forge-1.12.2
+        run: ./gradlew build runScenarios -Pminecraft.eula=true
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jars-1.12.2
+          if-no-files-found: error
+          path: |
+            legacy/forge-1.12.2/build/libs/barnyard_romance-forge-1.12.2-*.jar
+            !**/*-sources.jar
+
   publish:
     name: Publish
-    needs: [notes, mc-26-3, mc-1-21-1, mc-1-20-1]
+    needs: [notes, mc-26-3, mc-1-21-1, mc-1-20-1, mc-1-12-2]
     runs-on: ubuntu-latest
     permissions:
       contents: write
