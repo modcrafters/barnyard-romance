@@ -56,6 +56,8 @@ public class EatAtFeederTask extends EntityAIBase {
     private static final int WALK_OFF = 5;
     private static final double WALK_OFF_AT_LEAST = 3.0;
     private static final int WALK_OFF_TRIES = 5;
+    // The ways off it tries last, in degrees from straight away from the block.
+    private static final int[] WALK_OFF_TURNS = {0, 45, -45, 90, -90, 135, -135, 180};
     private static final Map<EntityAnimal, Trip> TRIPS = ServerScoped.track(new WeakHashMap<>());
     private static final Map<EntityAnimal, Long> RESTING = ServerScoped.track(new WeakHashMap<>());
     private final EntityAnimal animal;
@@ -284,12 +286,18 @@ public class EatAtFeederTask extends EntityAIBase {
         }
     }
 
-    // Done eating, it walks off a little way to make room at the block for the next one: to a random spot at least
-    // WALK_OFF_AT_LEAST from the block and from where it stands, that it can get all the way to, or, when no such spot
-    // turns up, straight away from it. Spots away from the block come first. With a fence at its back, every one of
-    // those is past the fence, so then it looks all about.
+    // Done eating, it walks off a little way to make room at the block for the next one.
     private void walkOff(BlockPos feeder) {
         animal.getNavigator().clearPath();
+        Path way = wayOff(animal, feeder);
+        walkingOff = way != null && animal.getNavigator().setPath(way, 1.0);
+    }
+
+    // Where it goes: to a random spot at least WALK_OFF_AT_LEAST from the block and from where it stands, that it can get
+    // all the way to. Spots away from the block come first. With a fence at its back, every one of those is past the fence,
+    // so then it looks all about. When no such spot turns up it goes straight away from the block, or, when a fence ends
+    // that way too soon, the nearest way to it that gets it clear. A pen too small for any of them leaves straight away.
+    public static @Nullable Path wayOff(EntityAnimal animal, BlockPos feeder) {
         Vec3d block = new Vec3d(feeder.getX() + 0.5, feeder.getY() + 0.5, feeder.getZ() + 0.5);
         for (int i = 0; i < 2 * WALK_OFF_TRIES; i++) {
             Vec3d spot = i < WALK_OFF_TRIES
@@ -302,20 +310,31 @@ public class EatAtFeederTask extends EntityAIBase {
             // A spot past a fence would leave it pressed against the fence, as close to the block as it was.
             Path path = animal.getNavigator().getPathToXYZ(spot.x, spot.y, spot.z);
             PathPoint end = path == null ? null : path.getFinalPathPoint();
-            if (end != null && Math.abs(end.x - Math.floor(spot.x)) <= 1 && Math.abs(end.z - Math.floor(spot.z)) <= 1
-                    && animal.getNavigator().setPath(path, 1.0)) {
-                walkingOff = true;
-                return;
+            if (end != null && Math.abs(end.x - Math.floor(spot.x)) <= 1 && Math.abs(end.z - Math.floor(spot.z)) <= 1) {
+                return path;
             }
         }
         double offX = animal.posX - block.x;
         double offZ = animal.posZ - block.z;
         double length = Math.sqrt(offX * offX + offZ * offZ);
         if (length < 1.0E-2) {
-            return;
+            return null;
         }
-        walkingOff = animal.getNavigator().tryMoveToXYZ(animal.posX + offX / length * WALK_OFF, animal.posY,
-                animal.posZ + offZ / length * WALK_OFF, 1.0);
+        Path straight = null;
+        for (int turn : WALK_OFF_TURNS) {
+            double angle = Math.atan2(offZ, offX) + Math.toRadians(turn);
+            Path path = animal.getNavigator().getPathToXYZ(animal.posX + Math.cos(angle) * WALK_OFF, animal.posY,
+                    animal.posZ + Math.sin(angle) * WALK_OFF);
+            PathPoint end = path == null ? null : path.getFinalPathPoint();
+            if (end != null && Math.hypot(end.x + 0.5 - block.x, end.z + 0.5 - block.z) >= WALK_OFF_AT_LEAST
+                    && Math.hypot(end.x + 0.5 - animal.posX, end.z + 0.5 - animal.posZ) >= WALK_OFF_AT_LEAST) {
+                return path;
+            }
+            if (turn == 0) {
+                straight = path;
+            }
+        }
+        return straight;
     }
 
     private void end(Trip trip) {

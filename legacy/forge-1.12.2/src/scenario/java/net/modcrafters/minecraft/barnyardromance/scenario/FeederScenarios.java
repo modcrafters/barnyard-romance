@@ -35,6 +35,8 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.Mirror;
 import net.minecraft.util.Rotation;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.pathfinding.Path;
+import net.minecraft.pathfinding.PathPoint;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
@@ -793,6 +795,31 @@ public final class FeederScenarios {
                     helper.check(m.clock - ate[0] <= FeederRules.EAT_TICKS + 200, "she never wandered: she's " + off + " from where she ate");
                     return false;
                 });
+    }
+
+    // Beside the fence the Manger stands at, with the pen's next fence a block behind her, she still finds a way off that
+    // takes her 2 blocks or more, every time.
+    @Scenario
+    public static void aCowInAFenceCornerStillWalksOff(ScenarioHelper helper) {
+        onceLanded(helper, EntityCow.class, new int[][]{{4, 4}}, cows -> {
+            EntityAnimal cow = cows.get(0);
+            penIn(helper);
+            BlockPos manger = blockAt(helper, FeederKind.MANGER, 1, 4).getPos();
+            BlockPos corner = helper.pos(0, 0, 0);
+            int stuck = 0;
+            for (double z : new double[]{2.16, 6.84}) {
+                cow.setPositionAndUpdate(corner.getX() + 1.6, cow.posY, corner.getZ() + z);
+                for (int i = 0; i < 100; i++) {
+                    Path way = EatAtFeederTask.wayOff(cow, manger);
+                    PathPoint end = way == null ? null : way.getFinalPathPoint();
+                    if (end == null || Math.hypot(end.x + 0.5 - cow.posX, end.z + 0.5 - cow.posZ) < 2.0) {
+                        stuck++;
+                    }
+                }
+            }
+            helper.checkEquals(0, stuck, "the walks off, of 200, that leave her where she ate");
+            helper.succeed();
+        });
     }
 
     // Ten hungry cows and ten wheat: they go four at a time, and in the end all of them eat.
