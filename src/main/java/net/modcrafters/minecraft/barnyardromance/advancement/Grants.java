@@ -17,9 +17,8 @@ import java.util.UUID;
 // Every Barnyard Romance advancement has one impossible criterion, done, granted from code when its moment happens.
 // A player who is offline then gets it at the next login (see BarnyardAdvancements.loggedIn).
 public final class Grants {
-    public static final String CRITERION = "done";
-    // How close a player must be to see a hatching, a feeder meal or a fight.
-    public static final double NEARBY = 16.0;
+    public static final String CRITERION = AdvancementRules.CRITERION;
+    public static final double NEARBY = AdvancementRules.NEARBY;
 
     private Grants() {
     }

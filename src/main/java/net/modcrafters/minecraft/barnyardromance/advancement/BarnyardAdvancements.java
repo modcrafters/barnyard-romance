@@ -51,7 +51,7 @@ public final class BarnyardAdvancements {
     }
 
     public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, "barnyard/" + path);
+        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, AdvancementRules.path(path));
     }
 
     // A hand meal that makes a wild animal familiar.
