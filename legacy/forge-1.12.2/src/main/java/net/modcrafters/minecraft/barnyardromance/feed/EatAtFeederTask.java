@@ -52,12 +52,7 @@ public class EatAtFeederTask extends EntityAIBase {
     private static final int STEP_TICKS = 20;
     // How far past the block's reach the way to it may wander.
     private static final int DETOUR = 8;
-    // How far it walks off once it has eaten.
-    private static final int WALK_OFF = 5;
-    private static final double WALK_OFF_AT_LEAST = 3.0;
     private static final int WALK_OFF_TRIES = 5;
-    // The ways off it tries last, in degrees from straight away from the block.
-    private static final int[] WALK_OFF_TURNS = {0, 45, -45, 90, -90, 135, -135, 180};
     private static final Map<EntityAnimal, Trip> TRIPS = ServerScoped.track(new WeakHashMap<>());
     private static final Map<EntityAnimal, Long> RESTING = ServerScoped.track(new WeakHashMap<>());
     private final EntityAnimal animal;
@@ -301,10 +296,10 @@ public class EatAtFeederTask extends EntityAIBase {
         Vec3d block = new Vec3d(feeder.getX() + 0.5, feeder.getY() + 0.5, feeder.getZ() + 0.5);
         for (int i = 0; i < 2 * WALK_OFF_TRIES; i++) {
             Vec3d spot = i < WALK_OFF_TRIES
-                    ? RandomPositionGenerator.findRandomTargetBlockAwayFrom(animal, WALK_OFF, 2, block)
-                    : RandomPositionGenerator.findRandomTarget(animal, WALK_OFF, 2);
-            if (spot == null || Math.hypot(spot.x - block.x, spot.z - block.z) < WALK_OFF_AT_LEAST
-                    || Math.hypot(spot.x - animal.posX, spot.z - animal.posZ) < WALK_OFF_AT_LEAST) {
+                    ? RandomPositionGenerator.findRandomTargetBlockAwayFrom(animal, FeederRules.WALK_OFF, 2, block)
+                    : RandomPositionGenerator.findRandomTarget(animal, FeederRules.WALK_OFF, 2);
+            if (spot == null || Math.hypot(spot.x - block.x, spot.z - block.z) < FeederRules.WALK_OFF_AT_LEAST
+                    || Math.hypot(spot.x - animal.posX, spot.z - animal.posZ) < FeederRules.WALK_OFF_AT_LEAST) {
                 continue;
             }
             // A spot past a fence would leave it pressed against the fence, as close to the block as it was.
@@ -314,23 +309,14 @@ public class EatAtFeederTask extends EntityAIBase {
                 return path;
             }
         }
-        double offX = animal.posX - block.x;
-        double offZ = animal.posZ - block.z;
-        double length = Math.sqrt(offX * offX + offZ * offZ);
-        if (length < 1.0E-2) {
-            return null;
-        }
         Path straight = null;
-        for (int turn : WALK_OFF_TURNS) {
-            double angle = Math.atan2(offZ, offX) + Math.toRadians(turn);
-            Path path = animal.getNavigator().getPathToXYZ(animal.posX + Math.cos(angle) * WALK_OFF, animal.posY,
-                    animal.posZ + Math.sin(angle) * WALK_OFF);
+        for (double[] way : FeederRules.waysOff(animal.posX, animal.posZ, block.x, block.z)) {
+            Path path = animal.getNavigator().getPathToXYZ(way[0], animal.posY, way[1]);
             PathPoint end = path == null ? null : path.getFinalPathPoint();
-            if (end != null && Math.hypot(end.x + 0.5 - block.x, end.z + 0.5 - block.z) >= WALK_OFF_AT_LEAST
-                    && Math.hypot(end.x + 0.5 - animal.posX, end.z + 0.5 - animal.posZ) >= WALK_OFF_AT_LEAST) {
+            if (end != null && FeederRules.clear(end.x, end.z, animal.posX, animal.posZ, block.x, block.z)) {
                 return path;
             }
-            if (turn == 0) {
+            if (straight == null) {
                 straight = path;
             }
         }

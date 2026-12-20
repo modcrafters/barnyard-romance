@@ -2,6 +2,9 @@ package net.modcrafters.minecraft.barnyardromance.feed;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -40,5 +43,24 @@ class FeederRulesTest {
         // Cut short by an unload: fed now, but not a sitting pet out of reach.
         assertTrue(FeederRules.unfedDay(4, 4, false, false));
         assertFalse(FeederRules.unfedDay(4, 4, false, true));
+    }
+
+    @Test
+    void waysOffStartStraightAwayAndTurnToEitherSide() {
+        List<double[]> ways = FeederRules.waysOff(2.0, 0.5, 0.5, 0.5);
+        assertEquals(8, ways.size());
+        assertArrayEquals(new double[]{7.0, 0.5}, ways.get(0), 1.0e-9);
+        double side = 5.0 * Math.sqrt(0.5);
+        assertArrayEquals(new double[]{2.0 + side, 0.5 + side}, ways.get(1), 1.0e-9);
+        assertArrayEquals(new double[]{2.0 + side, 0.5 - side}, ways.get(2), 1.0e-9);
+        assertArrayEquals(new double[]{-3.0, 0.5}, ways.get(7), 1.0e-9);
+        assertTrue(FeederRules.waysOff(0.5, 0.5, 0.5, 0.5).isEmpty());
+    }
+
+    @Test
+    void aWalkOffIsClearOfTheBlockAndOfWhereItStarted() {
+        assertTrue(FeederRules.clear(5, 0, 2.0, 0.5, 0.5, 0.5));
+        assertFalse(FeederRules.clear(3, 0, 2.0, 0.5, 0.5, 0.5));
+        assertFalse(FeederRules.clear(-2, 0, 2.0, 0.5, 0.5, 0.5));
     }
 }
