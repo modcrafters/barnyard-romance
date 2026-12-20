@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 // stonecutter.gradle.kts), and any other item class must extend LoreItem on 1.20.1. Anything else would build and
 // quietly lose the lore, so it fails here instead, on every version.
 class SuperfoodLoreScanTest {
-    private static final List<String> SHARED = List.of("src/main/java", "src/gametest/java", "fabric/src", "neoforge/src",
-            "forge/src");
+    private static final List<String> SHARED = List.of("src/main/java", SourceScan.CORE, "src/gametest/java",
+            "fabric/src", "neoforge/src", "forge/src");
     private static final String PROPERTIES = "core/registry/ItemProperties";
     private static final Pattern CALL = Pattern.compile("ItemProperties\\.superfood\\(");
     private static final Pattern MADE_BY = Pattern.compile("new (\\w+)\\($");

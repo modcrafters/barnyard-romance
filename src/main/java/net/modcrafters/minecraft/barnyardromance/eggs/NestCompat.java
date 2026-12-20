@@ -1,6 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.eggs;
 
-import net.modcrafters.minecraft.barnyardromance.core.Constants;
+import net.modcrafters.minecraft.barnyardromance.core.GameLogger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -22,7 +22,7 @@ final class NestCompat {
     }
 
     static CompoundTag save(Entity entity, ServerLevel level) {
-        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(Constants.LOG)) {
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(GameLogger.LOG)) {
             TagValueOutput output = TagValueOutput.createWithContext(reporter, level.registryAccess());
             entity.saveWithoutId(output);
             CompoundTag tag = output.buildResult();
@@ -41,7 +41,7 @@ final class NestCompat {
         if (entity == null) {
             return Optional.empty();
         }
-        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(Constants.LOG)) {
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(GameLogger.LOG)) {
             entity.load(TagValueInput.create(reporter, level.registryAccess(), tag));
         }
         return Optional.of(entity);

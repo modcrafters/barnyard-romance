@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // The import rule between core, features and hooks: core imports only core; a feature's api imports core and other
 // features' api; a feature's implementation imports core, itself and other features' api; hooks import anything.
-// Everything may import the public API (the top-level api package, in src/api), which imports nothing from the mod:
-// Gradle enforces that half, as the API is its own source set and isn't scanned here.
+// Everything may import the public API (the top-level api package, in src/api and core), which imports nothing from the
+// mod: Gradle enforces that half for src/api, as the API is its own source set and isn't scanned here.
 // There are no exceptions, and new ones aren't allowed: an import that breaks the rule needs an api, an event or a
 // move, not an allowance here.
 class FeatureBoundaryScanTest {
@@ -152,9 +152,10 @@ class FeatureBoundaryScanTest {
         }
     }
 
+    // Core's sources keep their packages, so the same zones and rule cover them; its public API types are the API's.
     private static Scan scan() {
         Path root = SourceScan.repoRoot();
-        List<Path> dirs = new ArrayList<>(List.of(root.resolve("src/main/java")));
+        List<Path> dirs = new ArrayList<>(List.of(root.resolve("src/main/java"), root.resolve(SourceScan.CORE)));
         dirs.addAll(SourceScan.versionSources(root));
         Map<String, String> violations = new TreeMap<>();
         Set<String> unclassified = new TreeSet<>();
@@ -243,9 +244,9 @@ class FeatureBoundaryScanTest {
         return slash < 0 ? "unclassified class " + path + " in the root package" : "unclassified package " + path.substring(0, slash);
     }
 
-    // In the shared sources, or added by one version (an accessor only that version needs).
+    // In the shared sources or core, or added by one version (an accessor only that version needs).
     private static boolean existsInMain(Path root, String old) {
-        List<Path> dirs = new ArrayList<>(List.of(root.resolve("src/main/java")));
+        List<Path> dirs = new ArrayList<>(List.of(root.resolve("src/main/java"), root.resolve(SourceScan.CORE)));
         dirs.addAll(SourceScan.versionSources(root));
         for (Path dir : dirs) {
             Path main = dir.resolve(MOD_PACKAGE.replace('.', '/'));

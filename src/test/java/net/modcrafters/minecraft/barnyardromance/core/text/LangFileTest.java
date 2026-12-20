@@ -75,7 +75,8 @@ class LangFileTest {
         }
     }
 
-    // The common folder plus each version's own, found from the project root; sub is a path under a source root.
+    // The common folder plus each version's own, and core's, found from the project root; sub is a path under a source
+    // root.
     private static List<Path> sourceFolders(String sub) throws IOException {
         Path root = Path.of("").toAbsolutePath();
         while (root != null && !Files.exists(root.resolve("settings.gradle.kts"))) {
@@ -85,7 +86,7 @@ class LangFileTest {
             throw new AssertionError("Couldn't find the project root from " + Path.of("").toAbsolutePath());
         }
         List<Path> folders = new ArrayList<>();
-        for (String branch : List.of("", "fabric/", "neoforge/")) {
+        for (String branch : List.of("", "core/", "fabric/", "neoforge/")) {
             Path shared = root.resolve(branch + sub);
             if (Files.isDirectory(shared)) {
                 folders.add(shared);

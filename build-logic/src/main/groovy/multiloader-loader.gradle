@@ -114,6 +114,7 @@ tasks.named('sourcesJar', Jar) {
     from(configurations.commonJava)
     from(configurations.commonApiJava)
     from(sourceSets.api.allSource)
+    from(sourceSets.core.allSource)
     dependsOn(configurations.commonResources)
     from(configurations.commonResources)
 }

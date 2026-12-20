@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.core;
 
+import net.modcrafters.minecraft.barnyardromance.core.config.FeatureSpecies;
 import net.modcrafters.minecraft.barnyardromance.core.config.MilkEntry;
 import net.modcrafters.minecraft.barnyardromance.core.config.MilkResult;
 import net.modcrafters.minecraft.barnyardromance.core.config.SpeciesDefaults;
@@ -24,6 +25,7 @@ public final class FeaturesRepository {
         // Only the game's set has every feature, so only it is checked for the tab's entries.
         TabEntries.checkRegistered(set.tabEntries().keySet());
         features = set;
+        FeatureSpecies.install(set);
     }
 
     public static boolean installed() {
@@ -44,8 +46,7 @@ public final class FeaturesRepository {
 
     // False before install, so unit tests that load the config without features still work.
     public static boolean trackedByDefault(String speciesId) {
-        FeatureSet installed = features;
-        return installed != null && installed.trackedByDefault(speciesId);
+        return FeatureSpecies.trackedByDefault(speciesId);
     }
 
     // Empty before install, and for a species no feature gives a milk result.
@@ -57,23 +58,19 @@ public final class FeaturesRepository {
     // Empty before install, like the two above, and for a species no feature gives defaults: vanilla's are in
     // SpeciesPresets.
     public static Optional<SpeciesDefaults> speciesDefaults(String speciesId) {
-        FeatureSet installed = features;
-        return installed == null ? Optional.empty() : installed.speciesDefaults(speciesId);
+        return FeatureSpecies.speciesDefaults(speciesId);
     }
 
     public static List<SpeciesDefaults> allSpeciesDefaults() {
-        FeatureSet installed = features;
-        return installed == null ? List.of() : installed.allSpeciesDefaults();
+        return FeatureSpecies.allSpeciesDefaults();
     }
 
     // Empty before install, and for a species no feature adds milk entries to.
     public static List<MilkEntry> extraMilk(String speciesId) {
-        FeatureSet installed = features;
-        return installed == null ? List.of() : installed.extraMilk(speciesId);
+        return FeatureSpecies.extraMilk(speciesId);
     }
 
     public static Map<String, List<MilkEntry>> allExtraMilk() {
-        FeatureSet installed = features;
-        return installed == null ? Map.of() : installed.allExtraMilk();
+        return FeatureSpecies.allExtraMilk();
     }
 }

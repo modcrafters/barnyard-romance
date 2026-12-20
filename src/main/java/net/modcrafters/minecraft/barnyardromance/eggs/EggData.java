@@ -7,6 +7,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettings;
+import net.modcrafters.minecraft.barnyardromance.core.config.SizeSettingsCodecs;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
@@ -46,7 +47,7 @@ public record EggData(
             Codec.STRING.optionalFieldOf("variant", "").forGetter(EggData::variant),
             Codec.LONG.fieldOf("totalTicks").forGetter(EggData::totalTicks),
             Codec.LONG.fieldOf("remainingTicks").forGetter(EggData::remainingTicks),
-            SizeSettings.CODEC.optionalFieldOf("sizeRange").forGetter(data -> Optional.ofNullable(data.sizeRange()))
+            SizeSettingsCodecs.CODEC.optionalFieldOf("sizeRange").forGetter(data -> Optional.ofNullable(data.sizeRange()))
     ).apply(instance, (species, mother, father, motherScale, motherGrowth, motherWeight, motherFamiliarity,
                        fatherScale, fatherGrowth, fatherWeight, variant, totalTicks, remainingTicks, sizeRange) -> new EggData(
             species, mother, father.orElse(null), motherScale, motherGrowth, motherWeight, motherFamiliarity,

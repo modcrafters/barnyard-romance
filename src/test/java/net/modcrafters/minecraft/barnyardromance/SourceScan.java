@@ -16,6 +16,14 @@ final class SourceScan {
     private SourceScan() {
     }
 
+    // The plain Java every Minecraft version shares (core/build.gradle), outside src/ and Stonecutter.
+    static final String CORE = "core/src/main/java";
+
+    // The public API's plain types, which live in core.
+    static Path coreApi(Path root) {
+        return root.resolve(CORE).resolve(MOD_PACKAGE + "api");
+    }
+
     static Path repoRoot() {
         Path dir = Path.of("").toAbsolutePath();
         while (!Files.exists(dir.resolve("settings.gradle.kts"))) {

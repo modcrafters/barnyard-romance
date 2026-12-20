@@ -34,7 +34,7 @@ class CompatIdsScanTest {
     @Test
     void noSupportedModIsNamedOutsideCompat() {
         Path root = SourceScan.repoRoot();
-        List<Path> dirs = new ArrayList<>(List.of(root.resolve("src/main/java")));
+        List<Path> dirs = new ArrayList<>(List.of(root.resolve("src/main/java"), root.resolve(SourceScan.CORE)));
         dirs.addAll(SourceScan.versionSources(root));
         List<String> found = new ArrayList<>();
         for (Path sources : dirs) {

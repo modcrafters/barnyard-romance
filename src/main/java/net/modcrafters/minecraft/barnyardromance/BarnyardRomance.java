@@ -46,6 +46,9 @@ public final class BarnyardRomance {
 
     public static void init() {
         BarnyardFeatures.ensureInstalled();
+        // Only 1.20.1's config has the visibleSize switch: newer versions scale animals through the scale attribute.
+        //? if <1.20.5
+        //BarnyardConfig.offerVisibleSize(true);
         BarnyardConfig.load(HearthServices.PLATFORM.configDirectory().resolve("barnyard_romance.json"));
         ExcludedTag.install();
         IncludedTag.install();
