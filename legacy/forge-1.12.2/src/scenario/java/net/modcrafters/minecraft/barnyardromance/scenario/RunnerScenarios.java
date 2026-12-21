@@ -1,6 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.scenario;
 
 import net.minecraft.entity.passive.EntityCow;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 
 // The runner's own checks: plots, spawning, waits and the clock work on a real server.
@@ -44,6 +45,22 @@ public final class RunnerScenarios {
         helper.setClock(24000L * 3 + 6000L);
         helper.runAfter(1, () -> {
             helper.checkEquals(24000L * 3 + 6000L, helper.world().getWorldTime(), "the world time");
+            helper.succeed();
+        });
+    }
+
+    // A player who rode something stays filed in the world's chunks, in the way of the plot's later animals, unless the
+    // plot's clearing takes them out.
+    @Scenario
+    public static void clearingAPlotTakesItsPlayersOut(ScenarioHelper helper) {
+        EntityCow cow = helper.spawn(EntityCow.class, 4.5, 4.5);
+        EntityPlayer player = helper.playerInWorld();
+        player.startRiding(cow, true);
+        helper.runAfter(3, () -> {
+            player.dismountRidingEntity();
+            helper.checkEquals(1, helper.entities(EntityPlayer.class).size(), "the players in the plot before it's cleared");
+            new Plots(helper.world()).clear(helper.pos(0, 0, 0), helper.plotSize());
+            helper.checkEquals(0, helper.entities(EntityPlayer.class).size(), "the players in the plot after it's cleared");
             helper.succeed();
         });
     }

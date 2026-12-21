@@ -224,6 +224,11 @@ public class FabricFeederGameTests {
         FeederGameTests.aCowWalkingOffDoesntWander(helper);
     }
 
+    @GameTest(structure = PEN, maxTicks = FeederGameTests.LOADING_TICKS)
+    public void aCowInAFenceCornerStillWalksOff(GameTestHelper helper) {
+        FeederGameTests.aCowInAFenceCornerStillWalksOff(helper);
+    }
+
     @GameTest(structure = PEN, maxTicks = 40)
     public void aComparatorReadsHowFullAMangerIs(GameTestHelper helper) {
         FeederGameTests.aComparatorReadsHowFullAMangerIs(helper);

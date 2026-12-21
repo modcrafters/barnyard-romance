@@ -14,6 +14,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -56,9 +57,6 @@ public class EatAtFeederGoal extends Goal {
     // From the animal's body to the block (see within).
     public static final double REACH = FeederRules.REACH;
     static final double CLOSE_ENOUGH = FeederRules.CLOSE_ENOUGH;
-    // How far it walks off once it has eaten.
-    private static final int WALK_OFF = 5;
-    private static final double WALK_OFF_AT_LEAST = 3.0;
     private static final int WALK_OFF_TRIES = 5;
     private static final Map<Animal, Trip> TRIPS = ServerScoped.track(new WeakHashMap<>());
     private static final Map<Animal, Long> RESTING = ServerScoped.track(new WeakHashMap<>());
@@ -280,32 +278,43 @@ public class EatAtFeederGoal extends Goal {
         }
     }
 
-    // Done eating, it walks off a little way to make room at the block for the next one: to a random spot at least
-    // WALK_OFF_AT_LEAST from the block and from where it stands, that it can get all the way to, or, when no such spot
-    // turns up (as on 26.3's barrier-floored test arena, where none ever does), straight away from it. A spot measured
-    // only from the block could lie a step away from an animal that ate on the far side, which then barely moved.
+    // Done eating, it walks off a little way to make room at the block for the next one.
     private void walkOff(BlockPos feeder) {
         animal.getNavigation().stop();
+        Path way = wayOff(animal, feeder);
+        walkingOff = way != null && animal.getNavigation().moveTo(way, 1.0);
+    }
+
+    // Where it goes: to a random spot away from the block, at least WALK_OFF_AT_LEAST from it and from where the animal
+    // stands, that it can get all the way to. When no such spot turns up (as on 26.3's barrier-floored test arena, where none
+    // ever does) it goes straight away from the block, or, when a fence ends that way too soon, the nearest way to it
+    // that gets it clear. A pen too small for any of them leaves straight away.
+    public static @Nullable Path wayOff(Animal animal, BlockPos feeder) {
         Vec3 block = Vec3.atCenterOf(feeder);
         for (int i = 0; i < WALK_OFF_TRIES; i++) {
-            Vec3 spot = DefaultRandomPos.getPosAway(animal, WALK_OFF, 2, block);
-            if (spot == null || Math.hypot(spot.x - block.x, spot.z - block.z) < WALK_OFF_AT_LEAST
-                    || Math.hypot(spot.x - animal.getX(), spot.z - animal.getZ()) < WALK_OFF_AT_LEAST) {
+            Vec3 spot = DefaultRandomPos.getPosAway(animal, FeederRules.WALK_OFF, 2, block);
+            if (spot == null || Math.hypot(spot.x - block.x, spot.z - block.z) < FeederRules.WALK_OFF_AT_LEAST
+                    || Math.hypot(spot.x - animal.getX(), spot.z - animal.getZ()) < FeederRules.WALK_OFF_AT_LEAST) {
                 continue;
             }
             // A spot past a fence would leave it pressed against the fence, as close to the block as it was.
             Path path = animal.getNavigation().createPath(BlockPos.containing(spot), 0);
-            if (path != null && path.canReach() && animal.getNavigation().moveTo(path, 1.0)) {
-                walkingOff = true;
-                return;
+            if (path != null && path.canReach()) {
+                return path;
             }
         }
-        Vec3 off = new Vec3(animal.getX() - block.x, 0.0, animal.getZ() - block.z);
-        if (off.lengthSqr() < 1.0E-4) {
-            return;
+        Path straight = null;
+        for (double[] way : FeederRules.waysOff(animal.getX(), animal.getZ(), block.x, block.z)) {
+            Path path = animal.getNavigation().createPath(way[0], animal.getY(), way[1], 1);
+            Node end = path == null ? null : path.getEndNode();
+            if (end != null && FeederRules.clear(end.x, end.z, animal.getX(), animal.getZ(), block.x, block.z)) {
+                return path;
+            }
+            if (straight == null) {
+                straight = path;
+            }
         }
-        Vec3 away = animal.position().add(off.normalize().scale(WALK_OFF));
-        walkingOff = animal.getNavigation().moveTo(away.x, away.y, away.z, 1.0);
+        return straight;
     }
 
     private void end(Trip trip) {

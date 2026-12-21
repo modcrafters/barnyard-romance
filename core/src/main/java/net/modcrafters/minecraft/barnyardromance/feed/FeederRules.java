@@ -1,5 +1,9 @@
 package net.modcrafters.minecraft.barnyardromance.feed;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 // How a feeding block's herd walks over and eats, as every version does it: the timings and reaches of a walk to the
 // block, how many go at once, and which days a herd's catch-up hands out food for. Plain Java, so the unit tests and
 // 1.12.2 share it.
@@ -18,6 +22,9 @@ public final class FeederRules {
     // From the animal's body to the block when it eats there, and how long it stands eating.
     public static final double REACH = 1.5;
     public static final int EAT_TICKS = 70;
+    // How far an animal walks off once it has eaten, and how far from the block and from where it ate it must get.
+    public static final int WALK_OFF = 5;
+    public static final double WALK_OFF_AT_LEAST = 3.0;
     // Animal-days a catch-up settles in a tick: a hundred cows' missed week takes three ticks.
     public static final int ANIMAL_DAYS_PER_TICK = 256;
 
@@ -38,6 +45,28 @@ public final class FeederRules {
         double dy = gap(minY, maxY, y);
         double dz = gap(minZ, maxZ, z);
         return dx * dx + dy * dy + dz * dz <= distance * distance;
+    }
+
+    // The ways off to try when no random spot will do: points WALK_OFF from where the animal stands, the first straight
+    // away from the block and each next one turned a little further from that, to either side, as {x, z}. None for an
+    // animal at the block's very middle. A fence may end any of them early, so take the first whose path gets it clear.
+    public static List<double[]> waysOff(double x, double z, double blockX, double blockZ) {
+        if (Math.hypot(x - blockX, z - blockZ) < 1.0E-2) {
+            return Collections.emptyList();
+        }
+        double straight = Math.atan2(z - blockZ, x - blockX);
+        List<double[]> ways = new ArrayList<>();
+        for (int turn : new int[]{0, 45, -45, 90, -90, 135, -135, 180}) {
+            double angle = straight + Math.toRadians(turn);
+            ways.add(new double[]{x + Math.cos(angle) * WALK_OFF, z + Math.sin(angle) * WALK_OFF});
+        }
+        return ways;
+    }
+
+    // Whether a walk off that ends in the column at (endX, endZ) leaves room at the block and takes the animal anywhere.
+    public static boolean clear(int endX, int endZ, double x, double z, double blockX, double blockZ) {
+        return Math.hypot(endX + 0.5 - blockX, endZ + 0.5 - blockZ) >= WALK_OFF_AT_LEAST
+                && Math.hypot(endX + 0.5 - x, endZ + 0.5 - z) >= WALK_OFF_AT_LEAST;
     }
 
     // Between a span and the block's span from start to start + 1.

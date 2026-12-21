@@ -10,6 +10,8 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.phys.BlockHitResult;
 import net.modcrafters.minecraft.barnyardromance.eggs.api.Laying;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityActions;
@@ -166,6 +168,7 @@ public final class FeederGameTests {
                     FeederGameTests::aBriefMorningLoadLeavesTheRestOfTheDayToCatchUp),
             new BreedingGameTests.Case("a_cow_stays_to_eat_then_walks_off", 400, FeederGameTests::aCowStaysToEatThenWalksOff),
             new BreedingGameTests.Case("a_cow_walking_off_doesnt_wander", 400, FeederGameTests::aCowWalkingOffDoesntWander),
+            new BreedingGameTests.Case("a_cow_in_a_fence_corner_still_walks_off", LOADING_TICKS, FeederGameTests::aCowInAFenceCornerStillWalksOff),
             new BreedingGameTests.Case("a_comparator_reads_how_full_a_manger_is", 40, FeederGameTests::aComparatorReadsHowFullAMangerIs),
             new BreedingGameTests.Case("feeding_block_recipes_craft_their_blocks", 20, FeederGameTests::feedingBlockRecipesCraftTheirBlocks)
     );
@@ -879,6 +882,31 @@ public final class FeederGameTests {
                         helper.fail("she never wandered: she's " + off + " from where she ate");
                     }
                 });
+    }
+
+    // Beside the fence the Manger stands at, with the pen's next fence a block behind her, she still finds a way off that
+    // takes her 2 blocks or more, every time.
+    public static void aCowInAFenceCornerStillWalksOff(GameTestHelper helper) {
+        onceLanded(helper, new int[][]{{4, 4}}, cows -> {
+            Animal cow = Jdk.first(cows);
+            penIn(helper, cow);
+            BlockPos manger = walkingLayer(helper, cow, 1, 4);
+            mangerAt(helper, manger);
+            BlockPos corner = walkingLayer(helper, cow, 0, 0);
+            int stuck = 0;
+            for (double z : new double[]{2.16, 6.84}) {
+                cow.setPos(corner.getX() + 1.6, cow.getY(), corner.getZ() + z);
+                for (int i = 0; i < 100; i++) {
+                    Path way = EatAtFeederGoal.wayOff(cow, manger);
+                    Node end = way == null ? null : way.getEndNode();
+                    if (end == null || Math.hypot(end.x + 0.5 - cow.getX(), end.z + 0.5 - cow.getZ()) < 2.0) {
+                        stuck++;
+                    }
+                }
+            }
+            helper.assertTrue(stuck == 0, stuck + " of 200 walks off left her where she ate");
+            helper.succeed();
+        });
     }
 
     // Ten hungry cows and ten wheat: they go four at a time, and in the end all of them eat.
