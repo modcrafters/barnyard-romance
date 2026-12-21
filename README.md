@@ -1,5 +1,13 @@
 # Barnyard Romance
 
+[![CurseForge downloads](https://img.shields.io/curseforge/dt/1779936?label=CurseForge&logo=curseforge&color=F16436)](https://www.curseforge.com/minecraft/mc-mods/barnyard-romance)
+[![Minecraft versions on CurseForge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.cfwidget.com%2F1779936&query=%24.versions.*~&label=Minecraft&color=4C873A)](https://www.curseforge.com/minecraft/mc-mods/barnyard-romance/files/all)
+
+<!--
+[![Modrinth downloads](https://img.shields.io/modrinth/dt/ivzihQJd?label=Modrinth&logo=modrinth&color=00AF5C)](https://modrinth.com/mod/ivzihQJd)
+[![Minecraft versions on Modrinth](https://img.shields.io/modrinth/game-versions/ivzihQJd?label=Minecraft&logo=modrinth&color=00AF5C)](https://modrinth.com/mod/ivzihQJd/versions)
+-->
+
 A Minecraft mod that gives farm animals a sex, a size and a life. Cows, sheep, pigs, chickens, horses, dogs, cats and the rest of the barnyard court, carry their young, get hungry and get to know you. It's inspired by classic TerraFirmaCraft.
 
 ## What it does
