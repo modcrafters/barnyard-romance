@@ -91,18 +91,13 @@ public class HerdBookScreen extends Screen {
     private static final Identifier FOOD_EMPTY = Identifier.withDefaultNamespace("hud/food_empty");
     private static final Identifier FOOD_FULL = Identifier.withDefaultNamespace("hud/food_full");
     private static final Identifier FOOD_HALF = Identifier.withDefaultNamespace("hud/food_half");
-    private static final Identifier MILK_ICON = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "herd_book/milk");
     private static final Identifier HEART_EMPTY = Identifier.withDefaultNamespace("hud/heart/container");
-    private static final Identifier PREGNANT_ICON = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "herd_book/pregnant");
     private static final Identifier PREGNANT_BASE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "herd_book/pregnant_base");
     private static final Identifier MILK_EMPTY = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "herd_book/milk_empty");
     private static final Identifier HEART_FULL = Identifier.withDefaultNamespace("hud/heart/full");
-    private static final Identifier SHEARS_ICON = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "herd_book/shears");
     private static final Identifier SHEARS_EMPTY = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "herd_book/shears_empty");
     private static final Identifier EGG_FERTILIZED = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "herd_book/egg_fertilized");
-    private static final Identifier EGG_PLAIN = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "herd_book/egg");
     private static final Identifier EGG_NONE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "herd_book/egg_none");
-    private static final Identifier FERTILE_ICON = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "herd_book/fertile");
     private static final Identifier UNKNOWN_ICON = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "herd_book/unknown");
     private static final Identifier RETURN_ICON = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "herd_book/back");
     private static final Identifier RETURN_HIGHLIGHTED = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "herd_book/back_highlighted");
@@ -600,7 +595,7 @@ public class HerdBookScreen extends Screen {
             x -= 1;
         } else if (entry.milkReady()) {
             x -= ICON;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, MILK_ICON, x, y - 1, ICON, ICON);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, StatIcons.MILK, x, y - 1, ICON, ICON);
             this.hits.add(new Hit(x, y - 1, x + ICON, y + 8, null, Component.translatable("gui.barnyard_romance.herd_book.milk_icon")));
             x -= 1;
         }
@@ -612,7 +607,7 @@ public class HerdBookScreen extends Screen {
         }
         if (entry.shear() != ShearState.NONE) {
             x -= ICON;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, entry.shear() == ShearState.READY ? SHEARS_ICON : SHEARS_EMPTY, x, y - 1, ICON, ICON);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, entry.shear() == ShearState.READY ? StatIcons.SHEARS : SHEARS_EMPTY, x, y - 1, ICON, ICON);
             this.hits.add(new Hit(x, y - 1, x + ICON, y + 8, null, shearTip(entry)));
             x -= 1;
         }
@@ -834,15 +829,14 @@ public class HerdBookScreen extends Screen {
             case FED -> drawFood(graphics, entry.fed() == HerdEntry.Fed.FEEDER ? HerdEntry.Fed.FEEDER : HerdEntry.Fed.HAND, x, iconY);
             case NOT_FED -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FOOD_EMPTY, x, iconY, ICON, ICON);
             case PREGNANT -> pregnancyHeart(graphics, Math.round(line.fill() * 100.0F), x, iconY);
-            case MILK -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, entry.milkReady() ? MILK_ICON : MILK_EMPTY, x, iconY, ICON, ICON);
+            case MILK -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, entry.milkReady() ? StatIcons.MILK : MILK_EMPTY, x, iconY, ICON, ICON);
             case FAMILIARITY -> {
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_EMPTY, x, iconY, ICON, ICON);
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_FULL, x, iconY, ICON, ICON);
             }
-            case FERTILITY -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FERTILE_ICON, x, iconY, ICON, ICON);
-            case SHEAR -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, entry.shear() == ShearState.READY ? SHEARS_ICON : SHEARS_EMPTY, x, iconY, ICON, ICON);
+            case SHEAR -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, entry.shear() == ShearState.READY ? StatIcons.SHEARS : SHEARS_EMPTY, x, iconY, ICON, ICON);
             case EGGS -> entry.eggs().ifPresent(eggs -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, eggIcon(eggs), x, iconY, ICON, ICON));
-            case GROWTH, WEIGHT, HEALTH, BREEDING, VIGOUR -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, StatIcons.of(line.kind()), x, iconY, ICON, ICON);
+            case GROWTH, WEIGHT, HEALTH, BREEDING, FERTILITY, VIGOUR -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, StatIcons.of(line.kind()), x, iconY, ICON, ICON);
             case SIZE, NOTE, DETAIL -> {
             }
         }
@@ -906,7 +900,7 @@ public class HerdBookScreen extends Screen {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PREGNANT_BASE, x, y, ICON, ICON);
         int filled = HerdBookLayout.filledRows(percent, ICON);
         if (filled > 0) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PREGNANT_ICON, ICON, ICON, 0, ICON - filled, x, y + ICON - filled, ICON, filled);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, StatIcons.PREGNANT, ICON, ICON, 0, ICON - filled, x, y + ICON - filled, ICON, filled);
         }
     }
 
@@ -994,7 +988,7 @@ public class HerdBookScreen extends Screen {
     private static Identifier eggIcon(EggOutlook.Kind eggs) {
         return switch (eggs) {
             case FERTILIZED -> EGG_FERTILIZED;
-            case PLAIN -> EGG_PLAIN;
+            case PLAIN -> StatIcons.EGG;
             case NO_EGGS -> EGG_NONE;
         };
     }

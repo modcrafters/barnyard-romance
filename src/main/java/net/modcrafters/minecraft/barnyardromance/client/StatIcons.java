@@ -17,15 +17,15 @@ public final class StatIcons {
     private static final Identifier HEART = sprite("inspector/heart");
     private static final Identifier GOLD_HEART = sprite("inspector/gold_heart");
     private static final Identifier BREEDING = sprite("inspector/breeding");
-    private static final Identifier PREGNANT = sprite("herd_book/pregnant");
     private static final Identifier WHEAT = sprite("inspector/wheat");
     private static final Identifier HOURGLASS = sprite("inspector/hourglass");
     private static final Identifier WEIGHT = sprite("inspector/weight");
     private static final Identifier FERTILITY = sprite("inspector/fertility");
     private static final Identifier VIGOUR = sprite("inspector/vigour");
-    private static final Identifier MILK = sprite("inspector/milk");
-    private static final Identifier EGG = sprite("inspector/egg");
-    private static final Identifier SHEARS = sprite("herd_book/shears");
+    static final Identifier MILK = sprite("herd_book/milk");
+    static final Identifier EGG = sprite("herd_book/egg");
+    static final Identifier SHEARS = sprite("herd_book/shears");
+    static final Identifier PREGNANT = sprite("herd_book/pregnant");
 
     private StatIcons() {
     }
