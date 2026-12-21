@@ -8,6 +8,8 @@ After publishing, the action prepares the next development version and archives 
 
 ## Unreleased
 
+## 0.0.8-beta
+
 - Breeder's Mash, Dairy Mash, Stud Mash and Golden Bran now have matching wooden bowls with distinct toppings.
 - The Warming Tonic has its own bottle. Chilled animals show icy blue hearts, and early-summer babies show sparkling gold hearts.
 - Animal stat cards have clearer heart and wheat icons and use the same milk bucket and egg icons as the herd book.
