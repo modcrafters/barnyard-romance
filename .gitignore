@@ -32,5 +32,8 @@ runs
 # generated drafts (image prompts and candidates)
 output/
 
+# Local backups of textures replaced by Sprite Room
+/.sprite-room/backups/
+
 # ForgeGradle 3 writes the 1.12.2 build's logs beside it.
 /legacy/forge-1.12.2/logs/

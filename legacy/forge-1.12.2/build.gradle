@@ -249,7 +249,7 @@ task generateAdvancements {
 def sharedAssets = file('../../src/main/resources/assets/barnyard_romance')
 def sharedFeedsFrom = file('../../src/main/resources/data/barnyard_romance/tags/entity_type/feeds_from')
 // The superfoods' and the sheep milk bucket's item models and textures.
-def superfoodAssets = ['breeders_mash', 'golden_bran', 'dairy_mash', 'stud_mash'].collectMany { id ->
+def superfoodAssets = ['breeders_mash', 'golden_bran', 'dairy_mash', 'stud_mash', 'warming_tonic'].collectMany { id ->
     ["models/item/${id}.json", "textures/item/${id}.png"]*.toString()
 } + ['models/item/sheep_milk_bucket.json', 'textures/item/sheep_milk.png']
 // The pails' item models and textures, and the milks' one tinted texture.

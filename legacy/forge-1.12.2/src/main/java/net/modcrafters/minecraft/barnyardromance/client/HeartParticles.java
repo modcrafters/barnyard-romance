@@ -28,9 +28,8 @@ import java.util.Optional;
 import static net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancySlices.BREEDING;
 import static net.modcrafters.minecraft.barnyardromance.seasons.SeasonSlices.SEASONS;
 
-// The client's hearts over an animal, as the newer versions' AnimalHearts: two pink hearts every two seconds over a
-// pregnant animal, and now and then a pale one over an old animal not in love or one for what a season did to it. The hearts are the newer versions' art,
-// stitched into the block atlas, moving as vanilla's love hearts do.
+// The same hearts as the newer versions' AnimalHearts, stitched into the block atlas
+// and moving as vanilla's love hearts do.
 public final class HeartParticles {
     private static final int PREGNANCY_INTERVAL = 40;
     // About once every 12 seconds, far rarer than love (every 10 ticks) and pregnancy (two every 40).
@@ -38,8 +37,12 @@ public final class HeartParticles {
     private static final double RANGE = 48.0;
     private static final ResourceLocation PREGNANCY = new ResourceLocation(Constants.MOD_ID, "particle/pregnancy_heart");
     private static final ResourceLocation OLD = new ResourceLocation(Constants.MOD_ID, "particle/old_heart");
+    private static final ResourceLocation FROZEN = new ResourceLocation(Constants.MOD_ID, "particle/frozen_heart");
+    private static final ResourceLocation GOLDEN = new ResourceLocation(Constants.MOD_ID, "particle/golden_heart");
     private static @Nullable TextureAtlasSprite pregnancySprite;
     private static @Nullable TextureAtlasSprite oldSprite;
+    private static @Nullable TextureAtlasSprite frozenSprite;
+    private static @Nullable TextureAtlasSprite goldenSprite;
 
     private HeartParticles() {
     }
@@ -48,6 +51,8 @@ public final class HeartParticles {
     public static void stitch(TextureStitchEvent.Pre event) {
         pregnancySprite = event.getMap().registerSprite(PREGNANCY);
         oldSprite = event.getMap().registerSprite(OLD);
+        frozenSprite = event.getMap().registerSprite(FROZEN);
+        goldenSprite = event.getMap().registerSprite(GOLDEN);
     }
 
     @SubscribeEvent
@@ -91,14 +96,20 @@ public final class HeartParticles {
         spawn(animal, pregnancySprite, 1.0);
     }
 
-    // A heart over a Chilled animal and one over a Summer-born baby, as rarely as an old animal's, only while this game has
-    // seasons. The frozen and the golden heart aren't drawn yet, so both show the pregnancy's, as on the newer versions.
+    // Frozen over a Chilled animal and golden over a Summer-born baby, as rarely as an old animal's heart.
     private static void seasonHeart(EntityAnimal animal, AnimalTraits traits) {
         if (!Seasons.active() || animal.getRNG().nextInt(OLD_CHANCE) != 0) {
             return;
         }
-        if (SeasonRules.heart(traits.get(SEASONS), animal.isChild(), SeasonFactors.appliesTo(animal), BarnyardConfig.current().seasons()) != SeasonRules.Heart.NONE) {
-            spawn(animal, pregnancySprite, 0.6);
+        switch (SeasonRules.heart(traits.get(SEASONS), animal.isChild(), SeasonFactors.appliesTo(animal), BarnyardConfig.current().seasons())) {
+            case FROZEN:
+                spawn(animal, frozenSprite, 0.6);
+                break;
+            case GOLDEN:
+                spawn(animal, goldenSprite, 0.6);
+                break;
+            case NONE:
+                break;
         }
     }
 

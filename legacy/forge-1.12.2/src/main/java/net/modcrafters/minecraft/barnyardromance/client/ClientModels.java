@@ -52,12 +52,6 @@ public final class ClientModels {
         event.getItemColors().registerItemColorHandler((stack, layer) -> layer == 0 ? MetalPail.tint(stack, PailTints.IRON) : PailTints.NONE, PailContent.IRON_PAIL);
     }
 
-    // Until the tonic has its own picture it's a vanilla potion bottle holding something honey-coloured.
-    @SubscribeEvent
-    public static void tonicColour(ColorHandlerEvent.Item event) {
-        event.getItemColors().registerItemColorHandler((stack, layer) -> layer == 0 ? 0xE8961E : -1, SeasonContent.WARMING_TONIC);
-    }
-
     // The milks have no block, so nothing else asks for their texture.
     @SubscribeEvent
     public static void sprites(TextureStitchEvent.Pre event) {

@@ -709,20 +709,14 @@ public class HerdBookGui extends GuiScreen {
                 Sprites.icon(HEART_U, 0, x, iconY);
                 Sprites.icon(HEART_FULL_U, 0, x, iconY);
                 break;
-            case FERTILITY:
-                Sprites.draw(Sprites.of("herd_book/fertile"), x, iconY, ICON, ICON);
-                break;
             case EGGS:
-                if (entry.eggs() != null) {
-                    Sprites.draw(eggIcon(entry.eggs()), x, iconY, ICON, ICON);
-                } else {
-                    Sprites.draw(Sprites.of("inspector/egg"), x, iconY, ICON, ICON);
-                }
+                Sprites.draw(entry.eggs() == null ? StatIcons.EGG : eggIcon(entry.eggs()), x, iconY, ICON, ICON);
                 break;
             case GROWTH:
             case WEIGHT:
             case HEALTH:
             case BREEDING:
+            case FERTILITY:
             case VIGOUR:
             case MILK:
             case SHEAR:
@@ -805,7 +799,7 @@ public class HerdBookGui extends GuiScreen {
         Sprites.draw(Sprites.of("herd_book/pregnant_base"), x, y, ICON, ICON);
         int filled = HerdBookLayout.filledRows(percent, ICON);
         if (filled > 0) {
-            Sprites.drawBottom(Sprites.of("herd_book/pregnant"), x, y, ICON, ICON, filled);
+            Sprites.drawBottom(StatIcons.PREGNANT, x, y, ICON, ICON, filled);
         }
     }
 
@@ -869,7 +863,7 @@ public class HerdBookGui extends GuiScreen {
             case FERTILIZED:
                 return Sprites.of("herd_book/egg_fertilized");
             case PLAIN:
-                return Sprites.of("herd_book/egg");
+                return StatIcons.EGG;
             default:
                 return Sprites.of("herd_book/egg_none");
         }

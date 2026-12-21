@@ -14,6 +14,9 @@ public final class StatIcons {
     public static final int WEIGHT_BAR = 0xFFB08A4A;
     public static final int VIGOUR_BAR = 0xFFE0A030;
 
+    static final ResourceLocation EGG = Sprites.of("herd_book/egg");
+    static final ResourceLocation PREGNANT = Sprites.of("herd_book/pregnant");
+
     private StatIcons() {
     }
 
@@ -37,13 +40,13 @@ public final class StatIcons {
             case VIGOUR:
                 return Sprites.of("inspector/vigour");
             case MILK:
-                return Sprites.of("inspector/milk");
+                return Sprites.of("herd_book/milk");
             case SHEAR:
                 return Sprites.of("herd_book/shears");
             case EGGS:
-                return Sprites.of("inspector/egg");
+                return EGG;
             case PREGNANT:
-                return Sprites.of("herd_book/pregnant");
+                return PREGNANT;
             default:
                 return null;
         }
