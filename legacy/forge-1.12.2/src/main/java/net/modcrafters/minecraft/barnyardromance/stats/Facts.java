@@ -21,6 +21,7 @@ import net.modcrafters.minecraft.barnyardromance.seasons.SeasonFactors;
 import net.modcrafters.minecraft.barnyardromance.seasons.SeasonRules;
 import net.modcrafters.minecraft.barnyardromance.stats.api.AnimalFacts;
 import net.modcrafters.minecraft.barnyardromance.vigour.VigourRules;
+import net.modcrafters.minecraft.hearthlib.season.Seasons;
 import net.modcrafters.minecraft.hearthlib.text.Text;
 import net.modcrafters.minecraft.hearthlib.util.GameDay;
 
@@ -100,7 +101,8 @@ public final class Facts {
                         SizeClasses.of(Sex.MALE, pregnancy.fatherScale(), SizeRanges.orCurrent(pregnancy.fatherSizeRange(), pregnancy.fatherSpecies())).name(),
                         pregnancy.fatherSpecies()))
                 .lastBirth(StatText.lastBirth(offspring(breeding.lastBirthSpecies()), breeding.lastBirthTick(), now))
-                .seasonNotes(SeasonRules.notes(traits.get(SEASONS), BarnyardConfig.current().seasons()))
+                .seasonNotes(SeasonRules.notes(traits.get(SEASONS), Seasons.active() && BarnyardConfig.current().seasonsFor(subject.species()),
+                        BarnyardConfig.current().seasons()))
                 .build();
     }
 

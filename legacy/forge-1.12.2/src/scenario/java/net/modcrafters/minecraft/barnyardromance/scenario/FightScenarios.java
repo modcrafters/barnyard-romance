@@ -1,5 +1,7 @@
 package net.modcrafters.minecraft.barnyardromance.scenario;
 
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.entity.EntityList;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntityChicken;
 import net.minecraft.entity.passive.EntityCow;
@@ -182,6 +184,26 @@ public final class FightScenarios {
                 helper.succeed();
             });
         });
+    }
+
+    // Two bulls unloaded together never see each other go. Loaded again, they've forgotten the fight.
+    @Scenario
+    public static void aFightDoesNotOutlastAnUnload(ScenarioHelper helper) {
+        EntityCow first = bull(helper, 3, 4, 1.0);
+        EntityCow second = bull(helper, 5, 4, 1.0);
+        Fights.start(first, second, null);
+
+        NBTTagCompound firstSaved = new NBTTagCompound();
+        NBTTagCompound secondSaved = new NBTTagCompound();
+        helper.check(first.writeToNBTAtomically(firstSaved) && second.writeToNBTAtomically(secondSaved), "the bulls didn't save");
+        helper.world().removeEntityDangerously(first);
+        helper.world().removeEntityDangerously(second);
+        EntityCow firstBack = (EntityCow) EntityList.createEntityFromNBT(firstSaved, helper.world());
+        EntityCow secondBack = (EntityCow) EntityList.createEntityFromNBT(secondSaved, helper.world());
+        helper.check(helper.world().spawnEntity(firstBack) && helper.world().spawnEntity(secondBack), "the world refused a loaded bull");
+
+        helper.check(!Fights.fighting(firstBack) && !Fights.fighting(secondBack), "the bulls came back still fighting");
+        helper.succeed();
     }
 
     @Scenario(timeoutTicks = 1200)

@@ -489,7 +489,7 @@ public final class SeasonGameTests {
     public static void herdBookShowsFrail(GameTestHelper helper) {
         Animal cow = female(helper, EntityTypes.COW);
         Services.DATA.set(cow, traits(helper, cow).with(SeasonSlices.SEASONS, SeasonState.NONE.withMark(SeasonState.Mark.FRAIL)));
-        List<Text> notes = FeaturesRepository.get(SeasonsApi.class).notes(traits(helper, cow));
+        List<Text> notes = FeaturesRepository.get(SeasonsApi.class).notes(traits(helper, cow), "minecraft:cow");
         helper.assertTrue(notes.equals(List.of(Text.of("gui.barnyard_romance.season.frail"))), "a frail cow's season notes are " + notes);
         AnimalFacts facts = LiveFacts.of(cow, helper.getLevel().getGameTime(), helper.getLevel().getOverworldClockTime()).orElseThrow();
         boolean shown = FeaturesRepository.get(StatsApi.class).lines(facts).stream()

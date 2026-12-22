@@ -84,6 +84,9 @@ public final class EggLaying {
             if (!isLayingHen(animal)) {
                 return;
             }
+            if (finishTrip(animal, level)) {
+                return;
+            }
             long clock = level.getOverworldClockTime();
             int sinceMidnight = GameDay.ticksSinceMidnight(clock);
             Laying laying = Services.DATA.get(animal, EggsFeature.LAYING).orElse(Laying.NONE);
@@ -112,6 +115,21 @@ public final class EggLaying {
         } catch (RuntimeException exception) {
             Constants.LOG.error("Failed to lay a {}'s egg", AnimalSex.speciesId(animal), exception);
         }
+    }
+
+    // A hen who unloaded on her way to a box still has her eggs: she sets off with them again, or lays them where she is
+    // if she can't. Their fathers paid when she first set off.
+    private static boolean finishTrip(Animal hen, ServerLevel level) {
+        List<ItemStack> eggs = LayInNestGoal.target(hen).isPresent() ? List.of() : Services.DATA.get(hen, EggsFeature.CARRIED).orElse(List.of());
+        if (eggs.isEmpty()) {
+            return false;
+        }
+        if (!LayInNestGoal.walks(hen) || !headForBox(hen, level, eggs, Set.of(), false)) {
+            Services.DATA.remove(hen, EggsFeature.CARRIED);
+            resume(hen, level);
+            layOnGround(hen, level, eggs.size());
+        }
+        return true;
     }
 
     private static Laying plan(Animal hen, long today, int sinceMidnight) {

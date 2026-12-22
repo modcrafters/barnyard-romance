@@ -66,7 +66,8 @@ public interface SeasonsApi {
 
     // What the seasons did to the animal, for its stat sheet: one note each for its birth season (early summer or winter
     // only), its chill with the tonic days given, and its lifelong mark. Empty for an animal the seasons never touched.
-    List<Text> notes(AnimalTraits traits);
+    // The chill is left out while seasons are off for the species.
+    List<Text> notes(AnimalTraits traits, String speciesId);
 
     // A Warming Tonic held out to the animal: a day's dose against its chill (SeasonTonic).
     InteractionResult feedTonic(Animal animal, Player player, ItemStack stack);

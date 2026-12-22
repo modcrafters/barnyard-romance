@@ -65,6 +65,10 @@ public class NestingBoxBlockEntity extends BaseContainerBlockEntity implements W
     // Eggs whose chick couldn't be made, say because its animal's mod is gone. They stay in their nests and are tried
     // again when the box loads or the egg is put back, which makes a new stack.
     private final Set<ItemStack> stuck = Collections.newSetFromMap(new IdentityHashMap<>());
+    // The client's copy of the sitting hen, drawn by NestingBoxHen. The box keeps it, so it goes when the box does.
+    private @Nullable DrawnHen drawnHen;
+    // Set when the box was removed with a hen who couldn't come out: she's in the box it dropped (see beforeRemoved).
+    private boolean droppedWithHen;
     // For the window: 0 for an empty box, else the sitting hen's nest plus one.
     private final ContainerData sitting = new ContainerData() {
         @Override
@@ -81,6 +85,10 @@ public class NestingBoxBlockEntity extends BaseContainerBlockEntity implements W
             return 1;
         }
     };
+
+    // from is the saved hen the copy was made from.
+    public record DrawnHen(CompoundTag from, Entity hen) {
+    }
 
     public NestingBoxBlockEntity(BlockPos pos, BlockState state) {
         super(EggsBlocks.NESTING_BOX_ENTITY, pos, state);
@@ -124,6 +132,14 @@ public class NestingBoxBlockEntity extends BaseContainerBlockEntity implements W
     // A copy of the sitting hen, for drawing her in the box on the client.
     public Optional<Entity> loadSittingHen(NestOccupant hen) {
         return level == null ? Optional.empty() : NestCompat.load(level, hen.hen());
+    }
+
+    public @Nullable DrawnHen drawnHen() {
+        return drawnHen;
+    }
+
+    public void setDrawnHen(@Nullable DrawnHen drawnHen) {
+        this.drawnHen = drawnHen;
     }
 
     // Clients are told when a hen goes in or comes out, so they can draw her.
@@ -308,6 +324,8 @@ public class NestingBoxBlockEntity extends BaseContainerBlockEntity implements W
                 }
             } else if (counting || stamped) {
                 ItemData.set(egg, EggsComponents.EGG_DATA, left);
+            } else {
+                continue;
             }
             box.setChanged();
         }
@@ -391,7 +409,8 @@ public class NestingBoxBlockEntity extends BaseContainerBlockEntity implements W
     }
 
     // Breaking the box drops the eggs a sitting hen was about to leave along with the rest, and lets her out. Every
-    // fertilized egg comes out wild.
+    // fertilized egg comes out wild. If she can't be brought back, the box drops with her still in it, and she tries
+    // again once it's placed.
     void beforeRemoved() {
         items.forEach(WildEggs::taint);
         if (occupant != null && level instanceof ServerLevel server) {
@@ -400,9 +419,19 @@ public class NestingBoxBlockEntity extends BaseContainerBlockEntity implements W
             for (ItemStack egg : hen.eggs()) {
                 Containers.dropItemStack(server, getBlockPos().getX() + 0.5, getBlockPos().getY() + 0.5, getBlockPos().getZ() + 0.5, WildEggs.taint(egg.copy()));
             }
-            release(server, hen);
+            if (!release(server, hen)) {
+                droppedWithHen = true;
+                ItemStack box = NestCompat.boxWith(new NestOccupant(hen.hen(), List.of(), hen.exitAt(), hen.slot(), hen.id()), server);
+                Containers.dropItemStack(server, getBlockPos().getX() + 0.5, getBlockPos().getY() + 0.5, getBlockPos().getZ() + 0.5, box);
+            }
             sendToClients();
         }
+    }
+
+    // The box item with the hen in it is dropped apart from the block's own drops, which must not add a second box. They
+    // may be worked out before the box is removed, so then this checks whether she could be brought back.
+    boolean dropsWithHen() {
+        return droppedWithHen || occupant != null && level != null && NestCompat.load(level, occupant.hen()).isEmpty();
     }
 
     //? if >=1.21.5 {

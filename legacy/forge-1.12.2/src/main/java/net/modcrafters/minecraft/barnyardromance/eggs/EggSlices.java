@@ -1,10 +1,13 @@
 package net.modcrafters.minecraft.barnyardromance.eggs;
 
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.modcrafters.minecraft.barnyardromance.core.animal.NbtSlice;
 import net.modcrafters.minecraft.barnyardromance.core.animal.TraitsNbt;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 // A hen's day of laying in the animal record, under "laying" with the newer versions' field names. A save without
@@ -53,6 +56,44 @@ public final class EggSlices {
         }
     };
 
+    // The eggs a hen is taking to a nesting box, so she still has them if she unloads on her way.
+    public static final NbtSlice<List<ItemStack>> CARRIED = new NbtSlice<List<ItemStack>>() {
+        @Override
+        public String name() {
+            return "carriedEggs";
+        }
+
+        @Override
+        public List<ItemStack> defaultValue() {
+            return Collections.emptyList();
+        }
+
+        @Override
+        public List<ItemStack> read(NBTTagCompound tag) {
+            NBTTagList saved = tag.getTagList("carriedEggs", 10);
+            List<ItemStack> eggs = new ArrayList<>();
+            for (int i = 0; i < saved.tagCount(); i++) {
+                ItemStack egg = new ItemStack(saved.getCompoundTagAt(i));
+                if (!egg.isEmpty()) {
+                    eggs.add(egg);
+                }
+            }
+            return Collections.unmodifiableList(eggs);
+        }
+
+        @Override
+        public void write(List<ItemStack> eggs, NBTTagCompound tag) {
+            if (eggs.isEmpty()) {
+                return;
+            }
+            NBTTagList saved = new NBTTagList();
+            for (ItemStack egg : eggs) {
+                saved.appendTag(egg.writeToNBT(new NBTTagCompound()));
+            }
+            tag.setTag("carriedEggs", saved);
+        }
+    };
+
     private static boolean registered;
 
     private EggSlices() {
@@ -61,6 +102,7 @@ public final class EggSlices {
     public static synchronized void register() {
         if (!registered) {
             TraitsNbt.register(LAYING);
+            TraitsNbt.register(CARRIED);
             registered = true;
         }
     }

@@ -19,6 +19,7 @@ import net.modcrafters.minecraft.barnyardromance.familiarity.WildCaught;
 import net.modcrafters.minecraft.barnyardromance.herd.api.Familiar;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.Pregnancy;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.api.PregnancyLines;
+import net.modcrafters.minecraft.barnyardromance.shear.api.ShearState;
 import net.modcrafters.minecraft.barnyardromance.stats.Facts;
 import net.modcrafters.minecraft.barnyardromance.stats.StatSheet;
 import net.modcrafters.minecraft.barnyardromance.stats.api.AnimalFacts;
@@ -69,7 +70,7 @@ public final class HerdStatus {
             }
             lines.add(new HerdEntry.Line(StatKind.NOTE, new net.minecraft.util.text.TextComponentTranslation("gui.barnyard_romance.herd_book.not_tracked"), 0.0F));
             return new HerdEntry(node.id(), record.species(), record.name(), female, kid, true, false, Familiar.FAMILIAR,
-                    HerdEntry.Fed.NOT_FED, -1, null, new TextComponentString(""), node.mother(), node.father(), lines);
+                    HerdEntry.Fed.NOT_FED, -1, false, ShearState.NONE, null, new TextComponentString(""), node.mother(), node.father(), lines);
         }
         long today = GameDay.of(clock);
         HerdEntry.Fed fed = Familiarity.fedToday(care.lastFedTick(), clock)
@@ -89,6 +90,7 @@ public final class HerdStatus {
         }
         return new HerdEntry(node.id(), record.species(), record.name(), female, kid, record.alive(), true, familiar, fed,
                 pregnancy == null ? -1 : PregnancyLines.percent(Facts.progress(pregnancy, now)),
+                subject.milk(now, clock).map(status -> status.left() > 0).orElse(false), subject.shear(clock),
                 eggs == null ? null : eggs.kind(), eggTip, node.mother(), node.father(), lines);
     }
 

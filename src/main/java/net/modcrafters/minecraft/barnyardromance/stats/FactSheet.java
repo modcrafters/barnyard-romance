@@ -94,7 +94,7 @@ final class FactSheet {
                         SizeClasses.of(Sex.MALE, pregnancy.fatherScale(), SizeRanges.orCurrent(pregnancy.fatherSizeRange(), pregnancy.fatherSpecies())).name(),
                         pregnancy.fatherSpecies()))
                 .lastBirth(StatText.lastBirth(offspring(traits), pregnancies.lastBirthTick(traits), now))
-                .seasonNotes(FeaturesRepository.get(SeasonsApi.class).notes(traits))
+                .seasonNotes(FeaturesRepository.get(SeasonsApi.class).notes(traits, species))
                 .build();
     }
 

@@ -55,6 +55,7 @@ public final class FightGameTests {
             new BreedingGameTests.Case("food_does_not_stop_a_wild_fight", 1200, FightGameTests::foodDoesNotStopAWildFight),
             new BreedingGameTests.Case("goats_fight_to_the_end", 1200, FightGameTests::goatsFightToTheEnd),
             new BreedingGameTests.Case("a_fight_ends_when_a_rival_is_removed", 200, FightGameTests::aFightEndsWhenARivalIsRemoved),
+            new BreedingGameTests.Case("a_fight_does_not_outlast_an_unload", 20, FightGameTests::aFightDoesNotOutlastAnUnload),
             new BreedingGameTests.Case("bystanders_are_not_hurt", 1200, FightGameTests::bystandersAreNotHurt),
             new BreedingGameTests.Case("pets_never_fight", 100, FightGameTests::petsNeverFight),
             new BreedingGameTests.Case("a_rival_death_is_noted_in_the_herd_book", 1200, FightGameTests::aRivalDeathIsNotedInTheHerdBook),
@@ -212,6 +213,23 @@ public final class FightGameTests {
                 helper.succeed();
             });
         });
+    }
+
+    // Two bulls unloaded together never see each other go. Loaded again, they've forgotten the fight.
+    public static void aFightDoesNotOutlastAnUnload(GameTestHelper helper) {
+        Animal first = bull(helper, 3, 4, 1.0);
+        Animal second = bull(helper, 5, 4, 1.0);
+        Fights.start(first, second, null);
+
+        Animal firstBack = GameTestCompat.reloaded(helper, first);
+        Animal secondBack = GameTestCompat.reloaded(helper, second);
+        first.discard();
+        second.discard();
+        helper.getLevel().addFreshEntity(firstBack);
+        helper.getLevel().addFreshEntity(secondBack);
+
+        helper.assertTrue(!Fights.fighting(firstBack) && !Fights.fighting(secondBack), "the bulls came back still fighting");
+        helper.succeed();
     }
 
     public static void bystandersAreNotHurt(GameTestHelper helper) {

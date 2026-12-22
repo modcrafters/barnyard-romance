@@ -7,17 +7,24 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyDirection;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.InventoryHelper;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.Mirror;
+import net.minecraft.util.NonNullList;
 import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextFormatting;
+import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -25,6 +32,9 @@ import net.modcrafters.minecraft.barnyardromance.BarnyardRomanceForge;
 import net.modcrafters.minecraft.barnyardromance.GuiIds;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardTab;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 // A plank crate with a round hole in the front and hay inside, where hens lay. Placed with the hole facing the player.
 public class NestingBoxBlock extends Block {
@@ -68,6 +78,31 @@ public class NestingBoxBlock extends Block {
             world.updateComparatorOutputLevel(pos, this);
         }
         super.breakBlock(world, pos, state);
+    }
+
+    @Override
+    public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
+        TileEntity entity = world.getTileEntity(pos);
+        if (!(entity instanceof NestingBoxTile) || !((NestingBoxTile) entity).dropsWithHen()) {
+            super.getDrops(drops, world, pos, state, fortune);
+        }
+    }
+
+    // A player's break asks for the drops once the box is gone from the world, but still has it here.
+    @Override
+    public void harvestBlock(World world, EntityPlayer player, BlockPos pos, IBlockState state, @Nullable TileEntity entity, ItemStack tool) {
+        if (!(entity instanceof NestingBoxTile) || !((NestingBoxTile) entity).dropsWithHen()) {
+            super.harvestBlock(world, player, pos, state, entity, tool);
+        }
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
+        NBTTagCompound box = stack.getSubCompound("BlockEntityTag");
+        if (box != null && box.hasKey("occupant")) {
+            tooltip.add(TextFormatting.DARK_PURPLE + "" + TextFormatting.ITALIC + I18n.format("item.barnyard_romance.nesting_box.hen_inside"));
+        }
     }
 
     @Override

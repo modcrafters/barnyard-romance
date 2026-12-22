@@ -155,15 +155,16 @@ public final class SeasonRules {
     }
 
     // What the seasons did to an animal, for its stat sheet: its birth season (early summer or winter only), its chill
-    // with the tonic days given, and its lifelong mark.
-    public static List<Text> notes(SeasonState state, SeasonSettings c) {
+    // with the tonic days given, and its lifelong mark. A chill does nothing while seasons don't apply to the animal or
+    // the rule is off, so it isn't mentioned then.
+    public static List<Text> notes(SeasonState state, boolean seasonsApply, SeasonSettings c) {
         List<Text> notes = new ArrayList<>();
         if (state.bornIn().map(SeasonRules::earlySummer).orElse(false)) {
             notes.add(Text.of("gui.barnyard_romance.season.born_early_summer"));
         } else if (state.bornIn().map(SeasonRules::winter).orElse(false)) {
             notes.add(Text.of("gui.barnyard_romance.season.born_winter"));
         }
-        if (state.chilled()) {
+        if (state.chilled() && seasonsApply && c.chill()) {
             notes.add(Text.of("gui.barnyard_romance.season.chilled", state.chill().doses(), c.tonicDoses()));
         }
         if (state.mark() == SeasonState.Mark.FRAIL) {

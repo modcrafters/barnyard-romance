@@ -24,6 +24,9 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggsBlocks;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggsItems;
+import net.modcrafters.minecraft.barnyardromance.eggs.NestingBoxBlockEntity;
 import net.modcrafters.minecraft.barnyardromance.feed.FeedBlocks;
 import net.modcrafters.minecraft.barnyardromance.feed.FeederBlockEntity;
 import net.modcrafters.minecraft.barnyardromance.gametest.AdvancementGameTests;
@@ -140,6 +143,8 @@ public final class ForgeSharedGameTests {
                 ForgeSharedGameTests::aDeathAnotherModCancelsIsNoDinner));
         cases.add(new BreedingGameTests.Case("pipes_put_food_in_a_manger_but_take_none_out", 20,
                 ForgeSharedGameTests::pipesPutFoodInAMangerButTakeNoneOut));
+        cases.add(new BreedingGameTests.Case("pipes_take_only_plain_eggs_from_a_nesting_box", 20,
+                ForgeSharedGameTests::pipesTakeOnlyPlainEggsFromANestingBox));
         cases.add(new BreedingGameTests.Case("forge_shears_size_only_the_wool", 20,
                 ForgeSharedGameTests::forgeShearsSizeOnlyTheWool));
         return List.copyOf(cases);
@@ -255,6 +260,26 @@ public final class ForgeSharedGameTests {
             helper.assertTrue(moved[2] == 0, "a pipe from " + side + " took out " + moved[2] + " wheat");
         }
         helper.assertTrue(manger.food() == 6, "the Manger holds " + manger.food() + " items, not 6 wheat");
+        helper.succeed();
+    }
+
+    // From a side or from no side at all: plain eggs come out, as they do for a hopper, and fertilized ones stay.
+    private static void pipesTakeOnlyPlainEggsFromANestingBox(GameTestHelper helper) {
+        BlockPos at = new BlockPos(2, 2, 2);
+        helper.setBlock(at, EggsBlocks.NESTING_BOX.defaultBlockState());
+        NestingBoxBlockEntity box = (NestingBoxBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at));
+        for (Direction side : new Direction[]{Direction.DOWN, Direction.NORTH, null}) {
+            box.setItem(0, new ItemStack(Items.EGG, 2));
+            box.setItem(1, new ItemStack(EggsItems.FERTILIZED_EGG));
+            IItemHandler pipe = box.getCapability(ForgeCapabilities.ITEM_HANDLER, side).resolve()
+                    .orElseThrow(() -> GameTestCompat.failure(helper, "the nesting box has no item capability from " + side));
+            int taken = 0;
+            for (int slot = 0; slot < pipe.getSlots(); slot++) {
+                taken += pipe.extractItem(slot, 8, false).getCount();
+            }
+            helper.assertTrue(taken == 2, "a pipe from " + side + " took " + taken + " eggs, not the 2 plain ones");
+            helper.assertTrue(box.getItem(1).is(EggsItems.FERTILIZED_EGG), "a pipe from " + side + " took the fertilized egg");
+        }
         helper.succeed();
     }
 

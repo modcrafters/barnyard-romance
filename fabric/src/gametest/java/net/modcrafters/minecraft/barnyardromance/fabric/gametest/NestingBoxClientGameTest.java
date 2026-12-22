@@ -17,6 +17,7 @@ import net.modcrafters.minecraft.barnyardromance.core.animal.AnimalTraits;
 import net.modcrafters.minecraft.barnyardromance.core.age.Growth;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
 import net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityState;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -34,6 +35,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -44,6 +47,7 @@ import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliarityS
 public class NestingBoxClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        List<WeakReference<ClientLevel>> left = new ArrayList<>();
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
             world.getServer().runCommand("time set day");
@@ -80,6 +84,7 @@ public class NestingBoxClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("the hen in the box isn't facing out between frames: " + turned);
             }
             context.takeScreenshot("nesting_box_hen");
+            left.add(context.computeOnClient(client -> new WeakReference<>(client.level)));
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = Jdk.first(server.getPlayerList().getPlayers());
                 player.openMenu((NestingBoxBlockEntity) player.level().getBlockEntity(player.blockPosition().east(3)));
@@ -101,6 +106,17 @@ public class NestingBoxClientGameTest implements FabricClientGameTest {
             world.getConnection().waitForClientboundPackets();
             context.waitTicks(10);
             context.takeScreenshot("rooster_and_hen");
+            // A hen still sitting in a box when the player leaves the world.
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = Jdk.first(server.getPlayerList().getPlayers());
+                ServerLevel level = player.level();
+                BlockPos at = player.blockPosition().north(5);
+                level.setBlockAndUpdate(at, EggsBlocks.NESTING_BOX.defaultBlockState());
+                ((NestingBoxBlockEntity) level.getBlockEntity(at)).enter(chicken(level, player, Sex.FEMALE, 0.85, 0.0),
+                        List.of(new ItemStack(Items.EGG)), level.getGameTime());
+            });
+            world.getConnection().waitForClientboundPackets();
+            context.waitTicks(5);
             // The herd book's egg icons: fertilized eggs, one egg fewer for an unfamiliar hen, and none for a hungry one.
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = Jdk.first(server.getPlayerList().getPlayers());
@@ -123,6 +139,27 @@ public class NestingBoxClientGameTest implements FabricClientGameTest {
             world.getConnection().waitForClientboundPackets();
             context.waitTicks(5);
             context.takeScreenshot("herd_book_hens");
+            boolean drawn = context.computeOnClient(client ->
+                    NestingBoxHen.sitting((NestingBoxBlockEntity) client.level.getBlockEntity(client.player.blockPosition().north(5))) != null);
+            if (!drawn) {
+                throw new AssertionError("no hen to draw in the box that's left standing");
+            }
+        }
+        // Minecraft's own renderer holds the last world until the next one is drawn.
+        try (TestSingleplayerContext next = context.worldBuilder().create()) {
+            next.getConnection().waitForChunksRender();
+            assertForgotten(context, Jdk.first(left));
+        }
+    }
+
+    // A world the player left must not be kept in memory by a hen or a head the mod drew in it.
+    private static void assertForgotten(ClientGameTestContext context, WeakReference<ClientLevel> level) {
+        for (int i = 0; i < 50 && level.get() != null; i++) {
+            System.gc();
+            context.waitTicks(2);
+        }
+        if (level.get() != null) {
+            throw new AssertionError("the world the player left is still in memory");
         }
     }
 

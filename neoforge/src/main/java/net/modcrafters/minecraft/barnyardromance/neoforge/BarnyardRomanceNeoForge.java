@@ -14,6 +14,7 @@ import net.modcrafters.minecraft.barnyardromance.herd.HerdBookPayloads;
 //? if <1.21.6
 //import net.modcrafters.minecraft.barnyardromance.client.HerdBookClient;
 import net.modcrafters.minecraft.barnyardromance.core.registry.BarnyardTab;
+import net.modcrafters.minecraft.barnyardromance.eggs.EggsBlocks;
 import net.modcrafters.minecraft.barnyardromance.feed.FeedBlocks;
 import net.modcrafters.minecraft.barnyardromance.neoforge.client.BarnyardRomanceNeoForgeClient;
 import net.modcrafters.minecraft.barnyardromance.neoforge.data.NeoForgeAnimalData;
@@ -113,16 +114,21 @@ public class BarnyardRomanceNeoForge {
                 .build());
     }
 
-    // Pipes from other mods reach the feeding blocks through the item capability, which follows the block's own rules
-    // for each side: food in, nothing out. The wrappers let a caller with no side take items out, but that's still
-    // automation, so it counts as coming from above.
+    // Pipes from other mods reach the feeding blocks and nesting boxes through the item capability, which follows the
+    // block's own rules for each side: food in and nothing out of a feeding block, only plain eggs out of a nesting box.
+    // The wrappers let a caller with no side take items out, but that's still automation, so it counts as coming from
+    // above.
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         //? if >=1.21.9 {
         event.registerBlockEntity(Capabilities.Item.BLOCK, FeedBlocks.FEEDER_ENTITY,
                 (feeder, side) -> new WorldlyContainerWrapper(feeder, side == null ? Direction.UP : side));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, EggsBlocks.NESTING_BOX_ENTITY,
+                (box, side) -> new WorldlyContainerWrapper(box, side == null ? Direction.UP : side));
         //?} else {
         /*event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FeedBlocks.FEEDER_ENTITY,
                 (feeder, side) -> new SidedInvWrapper(feeder, side == null ? Direction.UP : side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, EggsBlocks.NESTING_BOX_ENTITY,
+                (box, side) -> new SidedInvWrapper(box, side == null ? Direction.UP : side));
         *///?}
         registerFluidCapabilities(event);
     }

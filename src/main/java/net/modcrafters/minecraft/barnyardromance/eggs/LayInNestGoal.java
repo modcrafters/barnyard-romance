@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.eggs;
 
+import net.modcrafters.minecraft.barnyardromance.core.platform.Services;
 import net.modcrafters.minecraft.hearthlib.util.ServerScoped;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.TamableAnimal;
@@ -63,6 +64,7 @@ public class LayInNestGoal extends Goal {
             return false;
         }
         TRIPS.put(hen, new Trip(List.copyOf(eggs), box.immutable(), now, retried, path != null));
+        Services.DATA.set(hen, EggsFeature.CARRIED, List.copyOf(eggs));
         if (path != null) {
             hen.getNavigation().moveTo(path, 1.0);
         }
@@ -87,6 +89,12 @@ public class LayInNestGoal extends Goal {
         }
         path = hen.getNavigation().createPath(sides, 0);
         return path != null && path.canReach() ? path : null;
+    }
+
+    // Her eggs stop being hers to carry too, before a box saves her with them.
+    private static void endTrip(Animal hen) {
+        TRIPS.remove(hen);
+        Services.DATA.remove(hen, EggsFeature.CARRIED);
     }
 
     public static Optional<BlockPos> target(Animal hen) {
@@ -117,13 +125,13 @@ public class LayInNestGoal extends Goal {
         long now = level.getGameTime();
         // Put on a lead, or ridden, on her way: she lays where she is.
         if (!walks(hen)) {
-            TRIPS.remove(hen);
+            endTrip(hen);
             EggLaying.resume(hen, level);
             EggLaying.layOnGround(hen, level, trip.eggs().size());
             return;
         }
         if (now - trip.since() > GIVE_UP_TICKS) {
-            TRIPS.remove(hen);
+            endTrip(hen);
             EggLaying.resume(hen, level);
             EggLaying.layOnGround(hen, level, trip.eggs().size());
             return;
@@ -134,7 +142,7 @@ public class LayInNestGoal extends Goal {
             }
             Path path = pathTo(hen, trip.box());
             if (path == null) {
-                TRIPS.remove(hen);
+                endTrip(hen);
                 lookElsewhere(level, trip);
                 return;
             }
@@ -151,7 +159,7 @@ public class LayInNestGoal extends Goal {
             }
             return;
         }
-        TRIPS.remove(hen);
+        endTrip(hen);
         if (level.getBlockEntity(trip.box()) instanceof NestingBoxBlockEntity box && box.enter(hen, trip.eggs(), now)) {
             return;
         }

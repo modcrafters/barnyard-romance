@@ -80,7 +80,9 @@ public class LayInNestTask extends EntityAIBase {
         if (ready && path == null) {
             return false;
         }
-        TRIPS.put(hen, new Trip(eggs, box, now, retried, path != null));
+        Trip trip = new Trip(eggs, box, now, retried, path != null);
+        TRIPS.put(hen, trip);
+        EggLaying.setCarried(hen, trip.eggs);
         if (path != null) {
             hen.getNavigator().setPath(path, 1.0);
         }
@@ -91,6 +93,12 @@ public class LayInNestTask extends EntityAIBase {
     // it.
     private static @Nullable Path pathTo(EntityAnimal hen, BlockPos box) {
         return Reach.toSideOf(hen, box, EggLaying.settings(hen).boxRange() + DETOUR);
+    }
+
+    // Her eggs stop being hers to carry too, before a box saves her with them.
+    private static void endTrip(EntityAnimal hen) {
+        TRIPS.remove(hen);
+        EggLaying.setCarried(hen, Collections.emptyList());
     }
 
     public static Optional<BlockPos> target(EntityAnimal hen) {
@@ -126,7 +134,7 @@ public class LayInNestTask extends EntityAIBase {
             }
             Path path = pathTo(hen, trip.box);
             if (path == null) {
-                TRIPS.remove(hen);
+                endTrip(hen);
                 lookElsewhere(trip);
                 return;
             }
@@ -143,7 +151,7 @@ public class LayInNestTask extends EntityAIBase {
             }
             return;
         }
-        TRIPS.remove(hen);
+        endTrip(hen);
         TileEntity box = hen.world.getTileEntity(trip.box);
         if (box instanceof NestingBoxTile && ((NestingBoxTile) box).enter(hen, trip.eggs, now)) {
             return;
@@ -152,7 +160,7 @@ public class LayInNestTask extends EntityAIBase {
     }
 
     private void layHere(Trip trip) {
-        TRIPS.remove(hen);
+        endTrip(hen);
         EggLaying.resume(hen);
         EggLaying.layOnGround(hen, trip.eggs.size());
     }

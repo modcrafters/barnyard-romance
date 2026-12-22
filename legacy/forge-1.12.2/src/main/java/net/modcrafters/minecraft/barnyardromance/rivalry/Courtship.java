@@ -180,14 +180,21 @@ public final class Courtship {
     // Two rivals fight over her; her love waits for them.
     static void fightStarted(EntityAnimal female, EntityAnimal a, EntityAnimal b) {
         Fights.start(a, b, female.getUniqueID());
-        holdLove(female, true);
+        holdLove(female);
     }
 
     // While held, her love doesn't run out; once let go it counts down from where it stood.
-    public static void holdLove(EntityAnimal female, boolean held) {
+    public static void holdLove(EntityAnimal female) {
         State state = STATES.get(female.getUniqueID());
         if (state != null) {
-            state.held = held ? Math.max(1, female.inLove) : -1;
+            state.held = Math.max(1, female.inLove);
+        }
+    }
+
+    static void releaseLove(UUID female) {
+        State state = STATES.get(female);
+        if (state != null) {
+            state.held = -1;
         }
     }
 

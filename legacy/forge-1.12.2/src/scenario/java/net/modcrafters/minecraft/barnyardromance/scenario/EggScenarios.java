@@ -1,5 +1,12 @@
 package net.modcrafters.minecraft.barnyardromance.scenario;
 
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.items.CapabilityItemHandler;
+import net.minecraftforge.items.IItemHandler;
+import net.modcrafters.minecraft.barnyardromance.eggs.LayInNestTask;
+import net.minecraft.util.EnumHand;
+import net.minecraft.item.Item;
+import net.minecraft.entity.EntityList;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntityChicken;
@@ -419,6 +426,108 @@ public final class EggScenarios {
         });
     }
 
+    // Her animal's mod is gone, or another mod won't let her join the world: breaking the box mustn't lose her. The box
+    // drops as an item that still holds her, and placed again it has her in it, ready to try again.
+    @Scenario
+    public static void aHenWhoCannotComeOutStaysInTheDroppedBox(ScenarioHelper helper) {
+        EntityChicken hen = hen(helper, 5.5, 4.5);
+        NestingBoxTile box = box(helper, 6, 4, EnumFacing.WEST);
+        helper.check(box.enter(hen, Collections.singletonList(new ItemStack(Items.EGG)), helper.world().getTotalWorldTime()), "the hen didn't go in");
+        NBTTagCompound saved = box.occupant().hen();
+        saved.setString("id", "barnyard_romance:no_such_bird");
+        helper.world().destroyBlock(helper.pos(6, 0, 4), true);
+
+        List<ItemStack> boxes = new ArrayList<>();
+        for (EntityItem item : helper.entities(EntityItem.class)) {
+            if (item.getItem().getItem() == Item.getItemFromBlock(EggsContent.NESTING_BOX)) {
+                boxes.add(item.getItem().copy());
+                item.setDead();
+            }
+        }
+        helper.checkEquals(1, boxes.size(), "boxes dropped");
+        FakePlayer player = helper.playerInWorld();
+        player.setHeldItem(EnumHand.MAIN_HAND, boxes.get(0));
+        boxes.get(0).onItemUse(player, helper.world(), helper.pos(6, -1, 4), EnumHand.MAIN_HAND, EnumFacing.UP, 0.5F, 1.0F, 0.5F);
+        NestingBoxTile placed = (NestingBoxTile) helper.world().getTileEntity(helper.pos(6, 0, 4));
+        helper.check(placed != null && placed.occupied(), "the placed box doesn't hold the hen");
+        helper.checkEquals(saved, placed.occupant().hen(), "the hen in the placed box");
+        helper.check(placed.occupant().eggs().isEmpty(), "her eggs dropped and are in the box too");
+        helper.succeed();
+    }
+
+    // From a side or from no side at all: plain eggs come out, as they do for a hopper, and fertilized ones stay.
+    @Scenario
+    public static void pipesTakeOnlyPlainEggsFromANestingBox(ScenarioHelper helper) {
+        NestingBoxTile box = box(helper, 6, 4, EnumFacing.WEST);
+        for (EnumFacing side : new EnumFacing[]{EnumFacing.DOWN, EnumFacing.NORTH, null}) {
+            box.setInventorySlotContents(0, new ItemStack(Items.EGG, 2));
+            box.setInventorySlotContents(1, fertilized(helper, 5_000L));
+            IItemHandler pipe = box.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, side);
+            helper.check(pipe != null, "the nesting box has no item capability from " + side);
+            int taken = 0;
+            for (int slot = 0; slot < pipe.getSlots(); slot++) {
+                taken += pipe.extractItem(slot, 8, false).getCount();
+            }
+            helper.checkEquals(2, taken, "eggs a pipe took from " + side);
+            helper.check(EggStacks.isFertilized(box.getStackInSlot(1)), "a pipe from " + side + " took the fertilized egg");
+        }
+        helper.succeed();
+    }
+
+    // She unloads halfway to the box, with her eggs already counted and paid for by the rooster. Loaded again, she sets
+    // off with the same eggs, and he doesn't pay twice.
+    @Scenario(timeoutTicks = 400)
+    public static void aHenUnloadedOnHerWayKeepsHerEggs(ScenarioHelper helper) {
+        helper.setClock(MORNING);
+        EntityChicken hen = hen(helper, 2.5, 4.5);
+        NestingBoxTile box = box(helper, 7, 4, EnumFacing.WEST);
+        dueNow(hen, 2);
+        helper.once(() -> LayInNestTask.target(hen).isPresent(), () -> {
+            EntityChicken back = unloadedAndBack(helper, hen);
+            helper.runAfter(1, () -> {
+                helper.check(LayInNestTask.target(back).isPresent() || box.occupied(), "she forgot the eggs she was taking to the box");
+                helper.once(box::occupied, () -> {
+                    helper.checkEquals(2, box.occupant().eggs().size(), "eggs she took into the box");
+                    box.finishSitting();
+                    helper.checkEquals(2, count(box, Items.EGG), "eggs in the box");
+                    helper.runAfter(5, () -> {
+                        EntityChicken out = (EntityChicken) helper.world().getEntityFromUuid(back.getUniqueID());
+                        helper.check(!LayInNestTask.target(out).isPresent(), "she set off again with eggs she has laid");
+                        helper.check(eggsOnGround(helper).isEmpty(), "she laid her eggs twice");
+                        helper.succeed();
+                    });
+                });
+            });
+        });
+    }
+
+    // The box is gone by the time she's back, so she lays where she is, once.
+    @Scenario
+    public static void aHenBackWithNoBoxLaysOnTheGround(ScenarioHelper helper) {
+        helper.setClock(MORNING);
+        EntityChicken hen = hen(helper, 2.5, 4.5);
+        box(helper, 7, 4, EnumFacing.WEST);
+        dueNow(hen, 2);
+        helper.once(() -> LayInNestTask.target(hen).isPresent(), () -> {
+            helper.world().setBlockToAir(helper.pos(7, 0, 4));
+            unloadedAndBack(helper, hen);
+            helper.runAfter(5, () -> {
+                helper.checkEquals(2, count(eggsOnGround(helper), Items.EGG), "eggs she laid on the ground");
+                helper.succeed();
+            });
+        });
+    }
+
+    // The hen saved with her chunk and loaded again, as a new entity.
+    private static EntityChicken unloadedAndBack(ScenarioHelper helper, EntityChicken hen) {
+        NBTTagCompound saved = new NBTTagCompound();
+        helper.check(hen.writeToNBTAtomically(saved), "the hen didn't save");
+        helper.world().removeEntityDangerously(hen);
+        EntityChicken back = (EntityChicken) EntityList.createEntityFromNBT(saved, helper.world());
+        helper.check(helper.world().spawnEntity(back), "the world refused the loaded hen");
+        return back;
+    }
+
     // ---- The box's nests ---------------------------------------------------------------------------------------
 
     @Scenario
@@ -715,6 +824,27 @@ public final class EggScenarios {
             helper.checkEquals(1, count(box, EggsContent.FERTILIZED_EGG), "eggs left in the box");
             helper.succeed();
         });
+    }
+
+    // The countdowns are brought up to date once a second. In between nothing in the box changes, so its chunk has
+    // nothing new to save and comparators have nothing to look at.
+    @Scenario
+    public static void aBoxIsOnlySavedWhenItsEggsChange(ScenarioHelper helper) {
+        int[] changes = {0};
+        NestingBoxTile box = new NestingBoxTile() {
+            @Override
+            public void markDirty() {
+                changes[0]++;
+            }
+        };
+        box.setWorld(helper.world());
+        box.setPos(helper.pos(6, 0, 4));
+        box.setInventorySlotContents(0, fertilized(helper, 5_000L));
+        box.update();
+        changes[0] = 0;
+        box.update();
+        helper.checkEquals(0, changes[0], "times a tick that counted nothing marked the box changed");
+        helper.succeed();
     }
 
     @Scenario

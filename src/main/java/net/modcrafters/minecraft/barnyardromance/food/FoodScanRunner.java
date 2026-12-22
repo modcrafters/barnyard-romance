@@ -1,9 +1,12 @@
 package net.modcrafters.minecraft.barnyardromance.food;
 
+import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 //? if >=1.20.5 {
@@ -177,6 +180,39 @@ public final class FoodScanRunner {
         return items;
     }
 
+    private static Path tagFile(Path pack, Identifier tag) {
+        //? if >=1.20.5 {
+        String folder = "item";
+        //?} else {
+        /*// Tag folders still have their plural names.
+        String folder = "items";
+        *///?}
+        return pack.resolve("data").resolve(tag.getNamespace()).resolve("tags").resolve(folder).resolve(tag.getPath() + ".json");
+    }
+
+    // Deletes the tags the last scan wrote, which its report names: one this scan finds nothing for would go on tagging
+    // its items. Anything else in the pack is its maker's own.
+    private static void clearLastScan(Path folder) throws IOException {
+        Path report = folder.resolve("report.json");
+        if (!Files.exists(report)) {
+            return;
+        }
+        JsonObject last;
+        try {
+            last = JsonParser.parseString(Files.readString(report, StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (JsonParseException | IllegalStateException exception) {
+            Constants.LOG.warn("Couldn't read the last food scan's report at {}, so its tags stay", report, exception);
+            return;
+        }
+        Path pack = folder.resolve(PACK);
+        for (String key : last.keySet()) {
+            Identifier tag = key.startsWith("#") ? Identifier.tryParse(key.substring(1)) : null;
+            if (tag != null) {
+                Files.deleteIfExists(tagFile(pack, tag));
+            }
+        }
+    }
+
     private static int write(FoodScan.ScanResult result, Map<String, Integer> skipped, Path folder) throws IOException {
         Path pack = folder.resolve(PACK);
         Files.createDirectories(pack);
@@ -195,6 +231,7 @@ public final class FoodScanRunner {
         mcmeta.add("pack", meta);
         Files.writeString(pack.resolve("pack.mcmeta"), GSON.toJson(mcmeta), StandardCharsets.UTF_8);
 
+        clearLastScan(folder);
         JsonObject report = new JsonObject();
         int items = 0;
         for (Map.Entry<String, SortedSet<String>> group : result.added().entrySet()) {
@@ -211,12 +248,7 @@ public final class FoodScanRunner {
             JsonObject tagFile = new JsonObject();
             tagFile.addProperty("replace", false);
             tagFile.add("values", values);
-            //? if >=1.20.5 {
-            Path file = pack.resolve("data").resolve(tag.getNamespace()).resolve("tags").resolve("item").resolve(tag.getPath() + ".json");
-            //?} else {
-            /*// Tag folders still have their plural names.
-            Path file = pack.resolve("data").resolve(tag.getNamespace()).resolve("tags").resolve("items").resolve(tag.getPath() + ".json");
-            *///?}
+            Path file = tagFile(pack, tag);
             Files.createDirectories(file.getParent());
             Files.writeString(file, GSON.toJson(tagFile), StandardCharsets.UTF_8);
             report.add("#" + tag, because);

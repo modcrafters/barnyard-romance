@@ -6,6 +6,7 @@ import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.modcrafters.minecraft.barnyardromance.eggs.api.EggOutlook;
 import net.modcrafters.minecraft.barnyardromance.herd.api.Familiar;
+import net.modcrafters.minecraft.barnyardromance.shear.api.ShearState;
 import net.modcrafters.minecraft.barnyardromance.stats.api.StatKind;
 import org.jspecify.annotations.Nullable;
 
@@ -15,7 +16,8 @@ import java.util.List;
 import java.util.UUID;
 
 // One animal as the herd book shows it, worked out on the server when the book is opened, as the newer versions'
-// HerdEntry. pregnancyPercent is -1 when not pregnant; eggs is what a hen lays tomorrow (null for everything else) and
+// HerdEntry. pregnancyPercent is -1 when not pregnant; milkReady is whether
+// she has milk left; eggs is what a hen lays tomorrow (null for everything else) and
 // eggTip says why. tracked is false for a living animal whose species isn't tracked now. The page's lines are text
 // components, sent as JSON.
 public final class HerdEntry {
@@ -60,6 +62,8 @@ public final class HerdEntry {
     private final Familiar familiar;
     private final Fed fed;
     private final int pregnancyPercent;
+    private final boolean milkReady;
+    private final ShearState shear;
     private final EggOutlook.@Nullable Kind eggs;
     private final ITextComponent eggTip;
     private final @Nullable UUID mother;
@@ -67,8 +71,8 @@ public final class HerdEntry {
     private final List<Line> lines;
 
     public HerdEntry(UUID id, String species, String name, boolean female, boolean kid, boolean alive, boolean tracked, Familiar familiar,
-                     Fed fed, int pregnancyPercent, EggOutlook.@Nullable Kind eggs, ITextComponent eggTip, @Nullable UUID mother,
-                     @Nullable UUID father, List<Line> lines) {
+                     Fed fed, int pregnancyPercent, boolean milkReady, ShearState shear, EggOutlook.@Nullable Kind eggs,
+                     ITextComponent eggTip, @Nullable UUID mother, @Nullable UUID father, List<Line> lines) {
         this.id = id;
         this.species = species;
         this.name = name;
@@ -79,6 +83,8 @@ public final class HerdEntry {
         this.familiar = familiar;
         this.fed = fed;
         this.pregnancyPercent = pregnancyPercent;
+        this.milkReady = milkReady;
+        this.shear = shear;
         this.eggs = eggs;
         this.eggTip = eggTip;
         this.mother = mother;
@@ -98,6 +104,8 @@ public final class HerdEntry {
         tag.setInteger("familiar", familiar.ordinal());
         tag.setInteger("fed", fed.ordinal());
         tag.setInteger("pregnancy", pregnancyPercent);
+        tag.setBoolean("milk", milkReady);
+        tag.setInteger("shear", shear.ordinal());
         tag.setInteger("eggs", eggs == null ? -1 : eggs.ordinal());
         tag.setString("eggTip", ITextComponent.Serializer.componentToJson(eggTip));
         if (mother != null) {
@@ -137,6 +145,8 @@ public final class HerdEntry {
                 pick(Familiar.values(), tag.getInteger("familiar")),
                 pick(Fed.values(), tag.getInteger("fed")),
                 tag.getInteger("pregnancy"),
+                tag.getBoolean("milk"),
+                pick(ShearState.values(), tag.getInteger("shear")),
                 eggs < 0 || eggs >= EggOutlook.Kind.values().length ? null : EggOutlook.Kind.values()[eggs],
                 text(tag.getString("eggTip")),
                 tag.hasUniqueId("mother") ? tag.getUniqueId("mother") : null,
@@ -195,6 +205,14 @@ public final class HerdEntry {
 
     public int pregnancyPercent() {
         return pregnancyPercent;
+    }
+
+    public boolean milkReady() {
+        return milkReady;
+    }
+
+    public ShearState shear() {
+        return shear;
     }
 
     public EggOutlook.@Nullable Kind eggs() {

@@ -45,13 +45,14 @@ public final class NeoForgeAnimalData {
     private static <T> void add(AttachmentKey<T> key) {
         Supplier<AttachmentType<T>> type = ATTACHMENT_TYPES.register(
                 key.id(),
-                () -> AttachmentType.builder(key.defaultValue())
-                        //? if >=1.21.6 {
-                        .serialize(mapCodec(key))
-                        //?} else
-                        //.serialize(key.codec())
-                        .sync(key.streamCodec())
-                        .build()
+                () -> {
+                    AttachmentType.Builder<T> builder = AttachmentType.builder(key.defaultValue())
+                            //? if >=1.21.6 {
+                            .serialize(mapCodec(key));
+                            //?} else
+                            //.serialize(key.codec());
+                    return (key.synced() ? builder.sync(key.streamCodec()) : builder).build();
+                }
         );
         TYPES.put(key, type::get);
     }

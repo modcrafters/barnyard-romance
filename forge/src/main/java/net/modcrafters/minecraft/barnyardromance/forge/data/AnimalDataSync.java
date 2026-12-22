@@ -39,7 +39,7 @@ public final class AnimalDataSync {
 
     // One key changed on the server: its value, or its removal, for everyone tracking the animal.
     static void changed(Animal animal, AttachmentKey<?> key) {
-        if (!(animal.level() instanceof ServerLevel level) || level.players().isEmpty()) {
+        if (!key.synced() || !(animal.level() instanceof ServerLevel level) || level.players().isEmpty()) {
             return;
         }
         ForgeAnimalData.Values values = ForgeAnimalData.of(animal);
@@ -57,7 +57,12 @@ public final class AnimalDataSync {
             }
             List<Entry<?>> entries = new ArrayList<>();
             for (AttachmentKey<?> key : values.keys()) {
-                entries.add(entry(values, key));
+                if (key.synced()) {
+                    entries.add(entry(values, key));
+                }
+            }
+            if (entries.isEmpty()) {
+                return;
             }
             HearthServices.NETWORK.sendToPlayer(player, new Payload(animal.getId(), entries));
         }

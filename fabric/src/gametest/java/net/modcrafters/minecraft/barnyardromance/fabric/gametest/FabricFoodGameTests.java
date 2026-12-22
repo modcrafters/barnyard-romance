@@ -137,6 +137,11 @@ public class FabricFoodGameTests {
         FoodGameTests.foodScanReadsRealRecipes(helper);
     }
 
+    @GameTest(structure = PEN, maxTicks = 100)
+    public void aSecondFoodScanClearsTheFirst(GameTestHelper helper) {
+        FoodGameTests.aSecondFoodScanClearsTheFirst(helper);
+    }
+
     @GameTest(structure = PEN, maxTicks = 20)
     public void ourCreativeTabHoldsEveryItem(GameTestHelper helper) {
         FoodGameTests.ourCreativeTabHoldsEveryItem(helper);

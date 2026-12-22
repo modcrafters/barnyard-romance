@@ -52,6 +52,11 @@ public class FabricFightGameTests {
         FightGameTests.aFightEndsWhenARivalIsRemoved(helper);
     }
 
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void aFightDoesNotOutlastAnUnload(GameTestHelper helper) {
+        FightGameTests.aFightDoesNotOutlastAnUnload(helper);
+    }
+
     @GameTest(structure = PEN, maxTicks = 1200)
     public void bystandersAreNotHurt(GameTestHelper helper) {
         FightGameTests.bystandersAreNotHurt(helper);
