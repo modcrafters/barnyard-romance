@@ -38,6 +38,10 @@ The plain-Java core folder (`core/`) is a different thing from the core package:
 - A tick hook's name must also be placed in the order in `AnimalTicks`. A tick hook with no place there stops the game at start-up.
 - To support another animal mod, write a `<Mod>Compat` in `compat.<modname>` that implements `AnimalModCompat`: its species, each with its `SpeciesDefaults` (birth, eggs, fighting, taming, milk, breeding ladder, sitting shape), and anything else it registers in `extras`. Add it to `AnimalMods.all()`. Mixins into the mod's classes go in `compat.<modname>.mixin`, listed by a `<Mod>MixinPlugin` (a `ProbedMixinPlugin` naming one class file of the mod for each mixin), in a `barnyard_romance.compat.<modname>.mixins.json` beside the others, with the folder's name added to `compat_mixin_mods` in `gradle.properties`. Add its target class and a handler to `COMPAT_MIXINS` in `FarmModsGameTests` so the farm-mods runs check that the mixin applies.
 
+## Documentation
+
+How the mod plays, its settings and its data pack files are documented on the [wiki](https://github.com/modcrafters/barnyard-romance/wiki), not in this repository. A change to any of them needs its wiki page updated once it's released. The README stays short.
+
 ## Tests
 
 | Command | What it runs |

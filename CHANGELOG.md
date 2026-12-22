@@ -8,6 +8,8 @@ After publishing, the action prepares the next development version and archives 
 
 ## Unreleased
 
+- The mod has a [wiki](https://github.com/modcrafters/barnyard-romance/wiki), with pictures. It replaces the guide, and adds what the guide left out: how animals grow old, fertility, what babies inherit, and every setting.
+
 ## 0.0.8-beta
 
 - Breeder's Mash, Dairy Mash, Stud Mash and Golden Bran now have matching wooden bowls with distinct toppings.

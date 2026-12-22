@@ -12,7 +12,7 @@ A Minecraft mod that gives farm animals a sex, a size and a life. Cows, sheep, p
 
 ## What it does
 
-- **Males and females.** Rams, bulls and billy goats wear horns, and roosters a red comb. Feed a female you've won over and the mod finds her a male. She carries her young for a day, with a belly that shows.
+- **Males and females.** Rams, bulls and billy goats wear horns, and roosters a red comb. Feed a female you've won over and the mod finds her a male. She carries her young for up to four days, by species, with a belly that shows.
 - **Sizes.** Animals are S, M, L or XL. Wild ones are only S or M, so the big ones come from breeding. Bigger animals give more meat, wool and milk.
 - **Familiarity.** Feed your animals every day and they trust you. Neglected ones lose health, give no milk, and may jump the fence.
 - **Rival males.** Two males after the same female may fight to the death. Walk up with food to break up your own.
@@ -37,13 +37,14 @@ Sneak while looking at an animal to see all its stats.
 | **26.3** | Fabric (needs Fabric API) or NeoForge |
 | **1.21.1** | NeoForge |
 | **1.20.1** | Forge 47.1+ (also NeoForge 1.20.1) |
-| **1.12.2** | Forge 14.23.5 ([without some features](GUIDE.md#1122-differences)) |
+| **1.12.2** | Forge 14.23.5 ([without some features](https://github.com/modcrafters/barnyard-romance/wiki/Version-Differences#1122-differences)) |
 
-It also knows the animals of [Naturalist](GUIDE.md#naturalist), [Untitled Duck Mod, Friends&Foes, Meadow, Autumnity and Environmental](GUIDE.md#which-species-are-tracked), except on 1.12.2. Other mods' animals stay as they are unless a pack adds them.
+It also knows the animals of [Naturalist](https://github.com/modcrafters/barnyard-romance/wiki/Supported-Animals#naturalist), [Untitled Duck Mod, Friends&Foes, Meadow, Autumnity and Environmental](https://github.com/modcrafters/barnyard-romance/wiki/Supported-Animals#farm-animal-mods), except on 1.12.2. Other mods' animals stay as they are unless a pack adds them.
 
 ## More
 
-- **[Guide](GUIDE.md):** how everything works, and the settings. Most of it can be changed or turned off in `config/barnyard_romance.json`.
-- **Pack makers:** [which species are tracked](GUIDE.md#which-species-are-tracked), [milk](GUIDE.md#milk), [pails](GUIDE.md#pails), [horn files](GUIDE.md#horn-files) and [translations](GUIDE.md#translations).
-- **Mod developers:** [the API](GUIDE.md#for-mod-developers).
+- **[Wiki](https://github.com/modcrafters/barnyard-romance/wiki):** how everything works, with pictures. Start with [Getting Started](https://github.com/modcrafters/barnyard-romance/wiki/Getting-Started).
+- **[Settings](https://github.com/modcrafters/barnyard-romance/wiki/Configuration):** most of the mod can be changed or turned off in `config/barnyard_romance.json`.
+- **Pack makers:** [supported animals](https://github.com/modcrafters/barnyard-romance/wiki/Supported-Animals), [species settings](https://github.com/modcrafters/barnyard-romance/wiki/Species-Settings), [diets and foods](https://github.com/modcrafters/barnyard-romance/wiki/Diets-and-Foods), [pails](https://github.com/modcrafters/barnyard-romance/wiki/Custom-Pails), [horn files](https://github.com/modcrafters/barnyard-romance/wiki/Horn-and-Head-Files) and [translations](https://github.com/modcrafters/barnyard-romance/wiki/Translations).
+- **Mod developers:** [the API](https://github.com/modcrafters/barnyard-romance/wiki/For-Mod-Developers).
 - **[Changelog](CHANGELOG.md)** and **[contributing](CONTRIBUTING.md)**.
