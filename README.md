@@ -8,6 +8,8 @@
 [![Minecraft versions on Modrinth](https://img.shields.io/modrinth/game-versions/ivzihQJd?label=Minecraft&logo=modrinth&color=00AF5C)](https://modrinth.com/mod/ivzihQJd/versions)
 -->
 
+[![Join Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.tophatcat.dev/)
+
 A Minecraft mod that gives farm animals a sex, a size and a life. Cows, sheep, pigs, chickens, horses, dogs, cats and the rest of the barnyard court, carry their young, get hungry and get to know you. It's inspired by classic TerraFirmaCraft.
 
 ## What it does
