@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // 1.20.1 only: GeckoLib's entity renderer (the Untitled Duck Mod's ducks) draws its own leads, in world terms, under
 // EntityRenderDispatcherMixin's scale; undone inside the lead's own push, as MobRendererLeashMixin does for vanilla's.
-// CompatMixinPlugin only registers this on a client with GeckoLib, and require = 0 means a GeckoLib that changes the
+// GeckoLibMixinPlugin only registers this on a client with GeckoLib, and require = 0 means a GeckoLib that changes the
 // method loses this hook instead of crashing the game. GeckoLib's own names aren't obfuscated; the PoseStack call is
 // Minecraft's, so the refmap remaps it (remap = true on its @At).
 @Pseudo

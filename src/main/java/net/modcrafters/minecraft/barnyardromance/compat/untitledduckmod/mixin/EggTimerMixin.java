@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 // it, then spawns getEggItem(). Those that lay by the mod's rules (EggLaying) never use it, so it is held off.
 // Read from the jars of 1.21.1 (NeoForge) and 26.3 (NeoForge and Fabric): the class, aiStep and eggLayTime are the same
 // in all three. DuckEntity and GooseEntity override aiStep too, but call super.aiStep() first, so this reaches them.
-// CompatMixinPlugin only registers this when the mod is there, and require = 0 means a future version that renames the
-// method loses this hook instead of crashing the game.
+// UntitledDuckModMixinPlugin only registers this when the mod is there, and require = 0 means a future version that
+// renames the method loses this hook instead of crashing the game.
 // On Forge 1.20.1 the mod's classes run with Minecraft's SRG names in a real game (Mojang's in the dev runs), and this
 // @Pseudo mixin's selectors aren't remapped, so that build names the method both ways: aiStep is m_8107_ there.
 @Pseudo

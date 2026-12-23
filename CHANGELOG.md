@@ -8,6 +8,8 @@ After publishing, the action prepares the next development version and archives 
 
 ## Unreleased
 
+- Two males butting heads push each other back about a block. They used to be thrown several blocks apart, in a random direction.
+- Crafting a Warming Tonic no longer hands back an empty bottle. It still comes back when an animal drinks the tonic, so each tonic used to make a free one.
 - Eggs are no longer lost when a hen unloads on her way to a nesting box. She carries on once she's loaded again.
 - Breaking a nesting box never loses the hen inside. If she can't come out, say because her animal's mod is gone, the box drops with her still in it, to be placed again.
 - Pipes from other mods can take plain eggs out of a nesting box on NeoForge and on Forge 1.12.2, as hoppers can.

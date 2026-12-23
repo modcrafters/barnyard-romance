@@ -184,18 +184,19 @@ public final class FightGameTests {
         helper.succeedWhen(() -> helper.assertTrue(first.isAlive() != wild.isAlive(), "both bulls are " + first.isAlive()));
     }
 
-    // A goat's brain panics at any hurt; a fighting goat must stay and fight.
+    // A goat's brain panics at any hurt; a fighting goat must stay and fight, close to its rival.
     public static void goatsFightToTheEnd(GameTestHelper helper) {
         Animal first = male(helper, EntityTypes.GOAT, 3, 4, 1.0);
         Animal second = male(helper, EntityTypes.GOAT, 5, 4, 1.0);
-        Vec3 start = helper.absoluteVec(new Vec3(4.0, 1.0, 4.0));
         Fights.start(first, second, null);
 
-        helper.succeedWhen(() -> {
-            helper.assertTrue(first.isAlive() != second.isAlive(), "both goats are " + first.isAlive());
-            Animal survivor = first.isAlive() ? first : second;
-            helper.assertTrue(survivor.position().distanceTo(start) < 4.0, "the surviving goat ran " + survivor.position().distanceTo(start) + " blocks off");
+        helper.onEachTick(() -> {
+            // A clash pushes each goat about a block back from the other. Vanilla's own knockback, in a random direction
+            // when nothing says where a hit came from, used to throw them six to nine blocks apart.
+            double apart = first.position().distanceTo(second.position());
+            helper.assertTrue(apart < 4.5 || !first.isAlive() || !second.isAlive(), "the goats are " + apart + " blocks apart");
         });
+        helper.succeedWhen(() -> helper.assertTrue(first.isAlive() != second.isAlive(), "both goats are " + first.isAlive()));
     }
 
     public static void aFightEndsWhenARivalIsRemoved(GameTestHelper helper) {

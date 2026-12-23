@@ -27,12 +27,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 // the head of the method, and the record is carried onto it while the moobloom is still alive; then the mod's own
 // create call is given that cow instead of making another, and everything it copies and its addFreshEntity go on as
 // they were. require = 0 loses a hook the mod renames instead of crashing the game;
-// the plugin only lists this when the mod is there. The record is carried only when CompatMixinPlugin saw the swap
-// woven in (MoobloomSwap.applied()): a carry without the swap would move the herd book to a cow that never joins. If
-// the swap is missing, one warning is logged and the sheared moobloom just loses its record. The swap is a plain Mixin
-// @Redirect because MixinExtras' injectors are woven after the plugin's postApply, where the check could not see them.
-// On Forge 1.20.1 Minecraft's methods have SRG names in a real game (Mojang's in the dev runs), so that build has the
-// refmap remap the create call (remap = true on its @At); transformToCow is the mod's own name in both.
+// the plugin only lists this when the mod is there. The record is carried only when FriendsAndFoesMixinPlugin saw the
+// swap woven in (MoobloomSwap.applied()): a carry without the swap would move the herd book to a cow that never joins.
+// If the swap is missing, one warning is logged and the sheared moobloom just loses its record. The swap is a plain
+// Mixin @Redirect because MixinExtras' injectors are woven after the plugin's postApply, where the check could not see
+// them. On Forge 1.20.1 Minecraft's methods have SRG names in a real game (Mojang's in the dev runs), so that build has
+// the refmap remap the create call (remap = true on its @At); transformToCow is the mod's own name in both.
 @Pseudo
 @Mixin(targets = "com.faboslav.friendsandfoes.common.entity.MoobloomEntity", remap = false)
 public class MoobloomConversionMixin {
@@ -66,7 +66,7 @@ public class MoobloomConversionMixin {
         }
     }
 
-    // A plain Mixin redirect rather than MixinExtras' injector, so it is already woven when CompatMixinPlugin looks.
+    // A plain Mixin redirect rather than MixinExtras' injector, so it is already woven when the plugin looks.
     @Redirect(
             method = "transformToCow",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityType;create(Lnet/minecraft/world/level/Level;"

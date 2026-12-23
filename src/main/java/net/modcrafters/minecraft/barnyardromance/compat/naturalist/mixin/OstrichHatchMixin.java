@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 
 // Naturalist's ostriches hatch from its own egg block, which the mod leaves alone; this only sees the chick come out,
-// for the advancements. CompatMixinPlugin only registers this when Naturalist is there, and require = 0 means a
+// for the advancements. NaturalistMixinPlugin only registers this when Naturalist is there, and require = 0 means a
 // future Naturalist that changes the method loses this hook instead of crashing the game.
 // On Forge 1.20.1 the mod's classes run with Minecraft's SRG names in a real game (Mojang's in the dev runs), and this
 // @Pseudo mixin's selectors aren't remapped, so that build names randomTick both ways (m_213898_ there) and has the

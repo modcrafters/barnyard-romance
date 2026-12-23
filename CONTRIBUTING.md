@@ -27,7 +27,7 @@ The common code is split into Hearth Lib, core, features and hooks.
 
 The plain-Java core folder (`core/`) is a different thing from the core package: it holds classes from every part below, each in its usual package, and the same rules apply to them.
 
-- **Core** (`core` and the packages under it) is what the whole mod shares: the config, text, age, the animal record, events, tick order and registration. Core imports only core.
+- **Core** (`core` and the packages under it) is what the whole mod shares: the config, text, age, the animal record, events, tick order and registration. Core imports only core and Hearth Lib.
 - A **feature** is a top-level package such as `eggs`, `milk` or `herd`. Other features talk to it only through its `api` package, which holds a `<Name>Api` interface and the values it passes (some are interfaces callers implement, such as stats' `AnimalSubject`). A feature imports core, its own classes and other features' `api` packages. An `api` package imports only core and other `api` packages.
 - A **hook** plugs the mod into the game: mixins, `client`, `look`, `command`, `compat`, the `fabric` and `neoforge` modules, `BarnyardRomance` and `BarnyardFeatures`. Hooks and tests may import anything, except that outside `compat` only its top level (`AnimalModCompat`, `AnimalMods`, `JadeBridge`) may be imported.
 - **Compat** code for another mod lives in `compat.<modname>`, with that mod's mixins in `compat.<modname>.mixin`. The interfaces and lists the rest of the mod reaches it through are in `compat` itself. No Java outside `compat` names a supported mod's id (`CompatIdsScanTest`).
@@ -84,8 +84,6 @@ These runs test compatibility with the farm-animal mods the mod has hooks for: [
 | `gradlew :neoforge:1.21.1:runGameTestServerFarmMods`, `gradlew :neoforge:26.3:runGameTestServerFarmMods`, `gradlew :fabric:26.3:runGametestFarmMods`, `gradlew :forge:1.20.1:runGameTestServerFarmMods` | Game tests with the mods loaded |
 
 NeoForge 1.21.1 and Forge 1.20.1 load all five mods. Only Untitled Duck Mod and Friends&Foes have a 26.3 build, so the 26.3 runs load just those two. Untitled Duck Mod's 26.3 build needs a newer NeoForge than the mod builds against, so add `-Pneoforge_version=26.3.0.103` to the NeoForge 26.3 runs. A run names the mods it should have in `-Dbarnyard_romance.expect_mods`, and a farm-mod game test fails, rather than passes empty, when one of them is missing.
-
-Untitled Duck Mod needs a newer NeoForge on 26.3 than the mod builds against, so add `-Pneoforge_version=26.3.0.103` to the `:neoforge:26.3` versions of these commands.
 
 ### With Serene Seasons
 

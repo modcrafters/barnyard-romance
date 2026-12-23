@@ -73,6 +73,11 @@ public class FabricSeasonGameTests {
     }
 
     @GameTest(structure = PEN, maxTicks = 20)
+    public void warmingTonicCrafts(GameTestHelper helper) {
+        SeasonGameTests.warmingTonicCrafts(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
     public void threeTonicDaysCureAChilledCalf(GameTestHelper helper) {
         SeasonGameTests.threeTonicDaysCureAChilledCalf(helper);
     }

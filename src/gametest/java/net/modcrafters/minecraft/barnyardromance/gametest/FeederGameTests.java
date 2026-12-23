@@ -40,6 +40,7 @@ import net.modcrafters.minecraft.barnyardromance.herd.HerdItems;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.PregnancyItems;
 import net.modcrafters.minecraft.barnyardromance.vigour.VigourItems;
 import net.modcrafters.minecraft.barnyardromance.mixin.MobGoalsAccessor;
+import net.modcrafters.minecraft.barnyardromance.gametest.mixin.GameTestHelperAccessor;
 import net.modcrafters.minecraft.barnyardromance.advancement.BarnyardAdvancements;
 import net.modcrafters.minecraft.barnyardromance.eggs.EggsBlocks;
 import net.modcrafters.minecraft.barnyardromance.feed.FeedBlocks;
@@ -59,6 +60,7 @@ import net.minecraft.world.level.block.ComparatorBlock;
 import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -77,6 +79,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.AABB;
@@ -111,6 +114,11 @@ public final class FeederGameTests {
     // a busy machine the wait can take well over 100 ticks. The wait checks a condition, so the extra ticks only
     // matter when a test is running late.
     public static final int LOADING_TICKS = 600;
+    // Entities have loaded within this many ticks whenever the disk kept up; past it, a tick waits for the disk.
+    private static final int USUAL_LOADING_TICKS = 20;
+    private static final long DISK_WAIT_MILLIS = 50L;
+    // The game time of the last tick that waited for the disk, so that each waits only once.
+    private static long diskWaitedAt = -1L;
     // For ten cows round one Manger. Those that have eaten walk off and mill about where the last ones wait, and a cow
     // they hem in only eats where it stands after 600 ticks, or rests 600 more and is sent again (see EatAtFeederGoal).
     // The last one is sent by about tick 300, so this covers both, with time for the walk.
@@ -1284,9 +1292,54 @@ public final class FeederGameTests {
     // The animals have landed, and the animals around the pen are loaded, as a block waits for before it settles
     // anything: entities load apart from blocks, and a test near the edge of the loaded area may wait a few ticks.
     private static boolean ready(GameTestHelper helper, List<Animal> animals) {
-        return animals.stream().allMatch(Animal::onGround)
-                && FeederBlockEntity.animalsLoaded(helper.getLevel(), helper.absolutePos(new BlockPos(0, 0, 0)))
-                && FeederBlockEntity.animalsLoaded(helper.getLevel(), helper.absolutePos(new BlockPos(8, 0, 8)));
+        if (!animals.stream().allMatch(Animal::onGround)) {
+            return false;
+        }
+        ServerLevel level = helper.getLevel();
+        if (FeederBlockEntity.animalsLoaded(level, helper.absolutePos(new BlockPos(0, 0, 0)))
+                && FeederBlockEntity.animalsLoaded(level, helper.absolutePos(new BlockPos(8, 0, 8)))) {
+            return true;
+        }
+        waitForDisk(helper, level);
+        return false;
+    }
+
+    // Entities load from the disk in real time, but the test server runs hundreds of ticks a second, so a disk that
+    // stalls for two seconds used to use up all of a test's ticks. Once the usual wait is over, each tick takes at least
+    // DISK_WAIT_MILLIS, however many tests are waiting. A test that still runs out of ticks says what it waited for.
+    private static void waitForDisk(GameTestHelper helper, ServerLevel level) {
+        long tick = helper.getTick();
+        if (tick >= ((GameTestHelperAccessor) helper).barnyardromance$testInfo().getTimeoutTicks() - 1) {
+            helper.assertTrue(false, "the animals around the pen never loaded:" + unloaded(helper, level));
+        }
+        if (tick > USUAL_LOADING_TICKS && diskWaitedAt != level.getGameTime()) {
+            diskWaitedAt = level.getGameTime();
+            try {
+                Thread.sleep(DISK_WAIT_MILLIS);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    // The chunks around the pen whose entities aren't loaded, with what the game knows of each.
+    private static String unloaded(GameTestHelper helper, ServerLevel level) {
+        BlockPos from = helper.absolutePos(new BlockPos(0, 0, 0));
+        BlockPos to = helper.absolutePos(new BlockPos(8, 0, 8));
+        StringBuilder chunks = new StringBuilder();
+        for (int x = (from.getX() >> 4) - 1; x <= (to.getX() >> 4) + 1; x++) {
+            for (int z = (from.getZ() >> 4) - 1; z <= (to.getZ() >> 4) + 1; z++) {
+                //? if >=26.1 {
+                long chunk = ChunkPos.pack(x, z);
+                //?} else
+                //long chunk = ChunkPos.asLong(x, z);
+                if (!level.areEntitiesLoaded(chunk)) {
+                    chunks.append(" [").append(x).append(", ").append(z).append(": ")
+                            .append(level.getChunkSource().getChunkDebugData(new ChunkPos(x, z)).replace('\n', ' ').trim()).append(']');
+                }
+            }
+        }
+        return chunks.toString();
     }
 
     // A mob with no AI never lands, so this waits until it has.
