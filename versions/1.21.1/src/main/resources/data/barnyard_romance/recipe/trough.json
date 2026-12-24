@@ -2,10 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "S": { "tag": "minecraft:wooden_slabs" }
+    "S": { "tag": "minecraft:wooden_slabs" },
+    "W": { "item": "minecraft:wheat" }
   },
   "pattern": [
-    "S S",
+    "SWS",
     "SSS"
   ],
   "result": {

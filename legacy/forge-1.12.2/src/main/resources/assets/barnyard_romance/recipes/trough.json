@@ -1,13 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "S S",
+    "SWS",
     "SSS"
   ],
   "key": {
     "S": {
       "type": "forge:ore_dict",
       "ore": "slabWood"
+    },
+    "W": {
+      "item": "minecraft:wheat"
     }
   },
   "result": {

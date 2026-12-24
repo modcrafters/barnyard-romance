@@ -8,6 +8,7 @@ After publishing, the action prepares the next development version and archives 
 
 ## Unreleased
 
+- The Trough's recipe has wheat in the middle: five wooden slabs around it. It used to be the same recipe as Blue Skies' Trough, so in a pack with both mods one of the two could be uncraftable.
 - Two males butting heads push each other back about a block. They used to be thrown several blocks apart, in a random direction.
 - Crafting a Warming Tonic no longer hands back an empty bottle. It still comes back when an animal drinks the tonic, so each tonic used to make a free one.
 - Eggs are no longer lost when a hen unloads on her way to a nesting box. She carries on once she's loaded again.
