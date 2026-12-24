@@ -79,9 +79,19 @@ jobs:
           run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
 
+      # The failed run's uploads, and those of any retry since.
+      - name: Read what earlier runs uploaded
+        id: record
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          RELEASE_RECORD: ${{ runner.temp }}/release-record.txt
+        run: python3 .github/scripts/release-record.py fetch "$TAG" --required
+
       - name: Complete publication
         id: upload
         env:
+          RELEASE_RECORD: ${{ runner.temp }}/release-record.txt
           GH_TOKEN: ${{ github.token }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
@@ -91,6 +101,15 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
           RELEASE_TYPE: ${{ steps.meta.outputs.channel }}
         run: bash .github/scripts/release-publish.sh upload "$VERSION" "$RUNNER_TEMP/release-notes/release-notes.md" "$RUNNER_TEMP/release-jars"
+
+      - name: Keep the record of what was uploaded
+        if: ${{ always() && steps.record.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-record-${{ inputs.tag }}
+          path: ${{ runner.temp }}/release-record.txt
+          if-no-files-found: error
+          overwrite: true
 
       - name: Validate and commit the next version to main
         env:

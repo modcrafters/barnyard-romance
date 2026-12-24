@@ -232,6 +232,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v7
 
@@ -245,8 +246,18 @@ jobs:
           pattern: jars-*
           path: jars
 
+      # Rerunning a failed job starts from here, with the first run's uploads already in the stores.
+      - name: Read what earlier runs uploaded
+        id: record
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          RELEASE_RECORD: ${{ runner.temp }}/release-record.txt
+        run: python3 .github/scripts/release-record.py fetch "$TAG"
+
       - name: Upload the release
         env:
+          RELEASE_RECORD: ${{ runner.temp }}/release-record.txt
           GH_TOKEN: ${{ github.token }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
@@ -255,6 +266,15 @@ jobs:
           RELEASE_TYPE: ${{ needs.notes.outputs.channel }}
           TAG: ${{ github.ref_name }}
         run: bash .github/scripts/release-publish.sh upload "${{ needs.notes.outputs.version }}" notes/release-notes.md jars
+
+      - name: Keep the record of what was uploaded
+        if: ${{ always() && steps.record.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-record-${{ github.ref_name }}
+          path: ${{ runner.temp }}/release-record.txt
+          if-no-files-found: error
+          overwrite: true
 
   # The public API jars, for other mods to compile against, and the loader mod jars, for their dev runs.
   maven:

@@ -111,10 +111,12 @@ class CurseForgeVersionsTest(unittest.TestCase):
                 (root / "notes.md").write_text("- Release notes.\n", encoding="utf-8")
                 for target in ("forge-1.12.2", "forge-1.20.1", "neoforge-1.21.1", "fabric-26.3", "neoforge-26.3"):
                     (root / f"barnyard_romance-{target}-0.0.2-alpha.jar").touch()
+                (root / "record.txt").touch()
                 trace = root / "uploads.txt"
                 env = dict(os.environ, MODRINTH_TOKEN="test", CURSEFORGE_TOKEN="test",
                            MODRINTH_PROJECT_ID="test", CURSEFORGE_PROJECT_ID="123",
                            TAG="0.0.2-alpha", RELEASE_TYPE="alpha", TEST_DIR=root.as_posix(),
+                           RELEASE_RECORD=(root / "record.txt").as_posix(),
                            TEST_PYTHON=Path(sys.executable).as_posix())
                 # Mock network and uploads; keep the actual publisher orchestration
                 # and Python category resolver. No credentials or services are used.
@@ -125,7 +127,6 @@ http_code() {
   case "${!#}" in
     */game/versions) cp "$TEST_DIR/versions.json" "$1"; printf 200 ;;
     */game/version-types) cp "$TEST_DIR/types.json" "$1"; printf 200 ;;
-    */files) printf '{}' > "$1"; printf 403 ;;
     *) echo "Unexpected network request" >&2; exit 1 ;;
   esac
 }

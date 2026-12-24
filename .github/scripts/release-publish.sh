@@ -7,6 +7,7 @@
 #   release-publish.sh check-env
 #   release-publish.sh classify <jars-dir> <version>
 #   release-publish.sh upload <version> <changelog-file> <jars-dir>
+# upload skips what RELEASE_RECORD says an earlier run has uploaded, and adds what it uploads (see release-record.py).
 set -euo pipefail
 
 die() { echo "$1" >&2; exit 1; }
@@ -79,10 +80,28 @@ curseforge_game_versions() {
   python3 "$here/curseforge-version-ids.py" "$versions_file" "$types_file" "$@"
 }
 
+already_uploaded() {
+  local id
+  id=$(python3 "$here/release-record.py" find "$1") || die "Couldn't read the record of what's uploaded"
+  [[ -n "$id" ]] || return 1
+  echo "$1 was uploaded by an earlier run (${id})"
+}
+
+# Records an upload from the store's answer. It's up by now, so it counts even if the answer has no id.
+record_upload() {
+  local name=$1 answer=$2 id
+  id=$(jq -r '.id // "unknown"' "$answer") || id=unknown
+  echo "${name} published (${id:-unknown})"
+  python3 "$here/release-record.py" add "$name" "${id:-unknown}"
+}
+
 # loaders is one Modrinth loader, or several separated by spaces.
 modrinth_upload() {
   local version_number=$1 name=$2 loaders=$3 game=$4 jar=$5
   local encoded code deps
+  if already_uploaded "Modrinth ${version_number}"; then
+    return 0
+  fi
   encoded=$(jq -nr --arg value "$version_number" '$value|@uri')
   code=$(http_code "$work/exists.json" \
     -H "User-Agent: ${user_agent}" \
@@ -138,27 +157,13 @@ modrinth_upload() {
     cat "$work/created.json" >&2
     exit 1
   }
-  echo "Modrinth ${version_number} published ($(jq -r .id "$work/created.json"))"
-}
-
-curseforge_listed() {
-  local file_name=$1 display=$2
-  [[ "$files_listed" == yes ]] || return 1
-  jq -e --arg file "$file_name" --arg display "$display" '
-    def files:
-      if type == "array" then .
-      elif .data then .data
-      elif .files then .files
-      else [] end;
-    files | any(.[]; .fileName == $file or .displayName == $display)
-  ' "$work/files.json" >/dev/null
+  record_upload "Modrinth ${version_number}" "$work/created.json"
 }
 
 curseforge_upload() {
   local display=$1 loader=$2 jar=$3 game_versions=$4
   local code relations='null'
-  if curseforge_listed "$(basename "$jar")" "$display"; then
-    echo "CurseForge already has ${display}"
+  if already_uploaded "CurseForge ${display}"; then
     return 0
   fi
   [[ "$loader" == Fabric ]] && relations='{"projects":[{"slug":"fabric-api","type":"requiredDependency"}]}'
@@ -185,7 +190,7 @@ curseforge_upload() {
     cat "$work/uploaded.json" >&2
     exit 1
   }
-  echo "CurseForge ${display} published ($(jq -r .id "$work/uploaded.json"))"
+  record_upload "CurseForge ${display}" "$work/uploaded.json"
 }
 
 github_release() {
@@ -209,6 +214,7 @@ upload() {
   check_env
   [[ -f "$notes" ]] || die "No changelog at ${notes}"
   [[ -n "${TAG:-}" ]] || die "TAG is missing"
+  [[ -f "${RELEASE_RECORD:-}" ]] || die "RELEASE_RECORD has to be the record release-record.py fetched"
   case "${RELEASE_TYPE:-}" in
     alpha|beta|release) release_type=$RELEASE_TYPE ;;
     *) die "RELEASE_TYPE has to be alpha, beta, or release" ;;
@@ -243,16 +249,6 @@ upload() {
   cf_neo_121=$(curseforge_game_versions 1.21.1 NeoForge "Java 21")
   cf_fabric_263=$(curseforge_game_versions 26.3 Fabric "Java 25")
   cf_neo_263=$(curseforge_game_versions 26.3 NeoForge "Java 25")
-
-  code=$(http_code "$work/files.json" \
-    -H "X-Api-Token: ${CURSEFORGE_TOKEN}" \
-    "https://minecraft.curseforge.com/api/projects/${CURSEFORGE_PROJECT_ID}/files")
-  if [[ "$code" == 200 ]]; then
-    files_listed=yes
-  else
-    files_listed=no
-    echo "CurseForge file list returned ${code}. A repeated run may upload the same jar again." >&2
-  fi
 
   modrinth_upload "${version}+1.12.2" "Barnyard Romance ${version} for Forge 1.12.2" forge 1.12.2 "$forge_112"
   modrinth_upload "${version}+1.20.1" "Barnyard Romance ${version} for Forge 1.20.1" "forge neoforge" 1.20.1 "$forge_120"
