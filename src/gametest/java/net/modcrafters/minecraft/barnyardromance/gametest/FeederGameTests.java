@@ -95,6 +95,7 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static net.modcrafters.minecraft.barnyardromance.gametest.CareGameTests.clock;
 import static net.modcrafters.minecraft.barnyardromance.gametest.FoodGameTests.holding;
@@ -1296,8 +1297,9 @@ public final class FeederGameTests {
             return false;
         }
         ServerLevel level = helper.getLevel();
-        if (FeederBlockEntity.animalsLoaded(level, helper.absolutePos(new BlockPos(0, 0, 0)))
-                && FeederBlockEntity.animalsLoaded(level, helper.absolutePos(new BlockPos(8, 0, 8)))) {
+        // All four corners: two opposite ones can leave out a chunk that a block between them reaches.
+        if (Stream.of(new BlockPos(0, 0, 0), new BlockPos(8, 0, 0), new BlockPos(0, 0, 8), new BlockPos(8, 0, 8))
+                .allMatch(corner -> FeederBlockEntity.animalsLoaded(level, helper.absolutePos(corner)))) {
             return true;
         }
         waitForDisk(helper, level);
@@ -1447,9 +1449,9 @@ public final class FeederGameTests {
     // V a flower pot, which is why the Trough takes slabs and the Pet Bowl a full row of bricks.
     public static void feedingBlockRecipesCraftTheirBlocks(GameTestHelper helper) {
         Item e = Items.AIR, p = Items.OAK_PLANKS, s = Items.STICK, h = Items.HAY_BLOCK, b = Items.BRICK;
-        Item w = Items.WHEAT_SEEDS, l = Items.OAK_SLAB;
+        Item w = Items.WHEAT_SEEDS, l = Items.OAK_SLAB, g = Items.WHEAT;
         crafts(helper, "bird_feeder", e, s, e, e, w, e, p, p, p);
-        crafts(helper, "trough", l, e, l, l, l, l);
+        crafts(helper, "trough", l, g, l, l, l, l);
         crafts(helper, "feeder", p, e, p, p, h, p, p, p, p);
         crafts(helper, "manger", s, s, s, s, h, s, p, s, p);
         crafts(helper, "pet_bowl", b, e, b, b, b, b);

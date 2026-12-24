@@ -84,6 +84,7 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static net.modcrafters.minecraft.barnyardromance.familiarity.FamiliaritySlices.CARE;
 import static net.modcrafters.minecraft.barnyardromance.scenario.FamiliarityScenarios.clock;
@@ -1122,8 +1123,9 @@ public final class FeederScenarios {
         ItemStack b = new ItemStack(Items.BRICK);
         ItemStack w = new ItemStack(Items.WHEAT_SEEDS);
         ItemStack l = new ItemStack(Blocks.WOODEN_SLAB);
+        ItemStack g = new ItemStack(Items.WHEAT);
         crafts(helper, "bird_feeder", e, s, e, e, w, e, p, p, p);
-        crafts(helper, "trough", l, e, l, l, l, l);
+        crafts(helper, "trough", l, g, l, l, l, l);
         crafts(helper, "feeder", p, e, p, p, h, p, p, p, p);
         crafts(helper, "manger", s, s, s, s, h, s, p, s, p);
         crafts(helper, "pet_bowl", b, e, b, b, b, b);
@@ -1308,11 +1310,11 @@ public final class FeederScenarios {
     }
 
     // The animals have landed, and the chunks around the plot are loaded, as a block waits for before it settles
-    // anything.
+    // anything. All four corners: two opposite ones can leave out a chunk that a block between them reaches.
     private static boolean ready(ScenarioHelper helper, List<? extends EntityAnimal> animals) {
         return animals.stream().allMatch(animal -> animal.onGround)
-                && FeederTile.animalsLoaded(helper.world(), helper.pos(0, 0, 0))
-                && FeederTile.animalsLoaded(helper.world(), helper.pos(8, 0, 8));
+                && Stream.of(helper.pos(0, 0, 0), helper.pos(8, 0, 0), helper.pos(0, 0, 8), helper.pos(8, 0, 8))
+                        .allMatch(corner -> FeederTile.animalsLoaded(helper.world(), corner));
     }
 
     private static void holdStill(EntityAnimal animal) {
