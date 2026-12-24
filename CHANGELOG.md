@@ -8,6 +8,19 @@ After publishing, the action prepares the next development version and archives 
 
 ## Unreleased
 
+- Two males butting heads push each other back about a block. They used to be thrown several blocks apart, in a random direction.
+- Crafting a Warming Tonic no longer hands back an empty bottle. It still comes back when an animal drinks the tonic, so each tonic used to make a free one.
+- Eggs are no longer lost when a hen unloads on her way to a nesting box. She carries on once she's loaded again.
+- Breaking a nesting box never loses the hen inside. If she can't come out, say because her animal's mod is gone, the box drops with her still in it, to be placed again.
+- Pipes from other mods can take plain eggs out of a nesting box on NeoForge and on Forge 1.12.2, as hoppers can.
+- The herd book on 1.12.2 shows the milk and shears icons.
+- Two males unloaded in the middle of a fight no longer go on fighting when they're loaded again.
+- Meat drops go by the species' own size range from the config, like the other drops.
+- The herd book no longer says an animal is chilled when seasons or the chill rule are off for it.
+- Leaving a world frees its memory: a drawn nesting box hen or herd book head no longer holds on to it.
+- `/barnyard foods scan` clears the tags its last run wrote, so foods it no longer finds don't stay tagged.
+- A species setting left as `null` in the config uses its default.
+- Nesting boxes with eggs in them no longer mark their chunk as changed every tick.
 - The mod has a [wiki](https://github.com/modcrafters/barnyard-romance/wiki), with pictures. It replaces the guide, and adds what the guide left out: how animals grow old, fertility, what babies inherit, and every setting.
 
 ## 0.0.8-beta

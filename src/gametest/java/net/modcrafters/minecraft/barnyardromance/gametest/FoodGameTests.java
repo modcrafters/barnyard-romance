@@ -112,6 +112,7 @@ public final class FoodGameTests {
             new BreedingGameTests.Case("stud_mash_tops_out_at_full", 20, FoodGameTests::studMashTopsOutAtFull),
             new BreedingGameTests.Case("dairy_mash_needs_familiarity", 20, FoodGameTests::dairyMashNeedsFamiliarity),
             new BreedingGameTests.Case("food_scan_reads_real_recipes", 100, FoodGameTests::foodScanReadsRealRecipes),
+            new BreedingGameTests.Case("a_second_food_scan_clears_the_first", 100, FoodGameTests::aSecondFoodScanClearsTheFirst),
             new BreedingGameTests.Case("our_creative_tab_holds_every_item", 20, FoodGameTests::ourCreativeTabHoldsEveryItem)
     );
 
@@ -554,6 +555,35 @@ public final class FoodGameTests {
             helper.assertTrue(!written.contains("minecraft:fermented_spider_eye"), "the scan wrote a non-food: " + written);
             helper.assertTrue(Files.exists(folder.resolve("report.json")), "no report.json");
             helper.assertTrue(Files.exists(folder.resolve(FoodScanRunner.PACK).resolve("pack.mcmeta")), "no pack.mcmeta");
+            try (Stream<Path> files = Files.walk(folder)) {
+                for (Path file : files.sorted(Comparator.reverseOrder()).toList()) {
+                    Files.delete(file);
+                }
+            }
+        } catch (IOException exception) {
+            throw GameTestCompat.failure(helper, "the scan could not write: " + exception.getMessage());
+        }
+        helper.succeed();
+    }
+
+    // A tag the last scan wrote and this one has nothing for would go on tagging its items. Files the scan didn't write
+    // are the pack maker's, and stay.
+    public static void aSecondFoodScanClearsTheFirst(GameTestHelper helper) {
+        try {
+            Path folder = Files.createTempDirectory("barnyard_scan");
+            FoodScanRunner.run(helper.getLevel().getServer(), Map.of("barnyard_romance:test_sugar", Set.of("minecraft:sugar")), folder);
+            //? if >=1.20.5 {
+            Path tags = folder.resolve(FoodScanRunner.PACK).resolve("data/barnyard_romance/tags/item");
+            //?} else
+            //Path tags = folder.resolve(FoodScanRunner.PACK).resolve("data/barnyard_romance/tags/items");
+            helper.assertTrue(Files.exists(tags.resolve("test_sugar.json")), "the first scan wrote no tag");
+            Path own = Files.writeString(tags.resolve("my_own.json"), "{\"values\": []}");
+
+            FoodScanRunner.run(helper.getLevel().getServer(), Map.of("barnyard_romance:test_wheat", Set.of("minecraft:wheat")), folder);
+
+            helper.assertTrue(!Files.exists(tags.resolve("test_sugar.json")), "the first scan's tag is still there");
+            helper.assertTrue(Files.exists(tags.resolve("test_wheat.json")), "the second scan wrote no tag");
+            helper.assertTrue(Files.exists(own), "the scan deleted a file it didn't write");
             try (Stream<Path> files = Files.walk(folder)) {
                 for (Path file : files.sorted(Comparator.reverseOrder()).toList()) {
                     Files.delete(file);

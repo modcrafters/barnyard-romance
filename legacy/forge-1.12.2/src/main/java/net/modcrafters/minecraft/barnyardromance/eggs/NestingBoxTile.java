@@ -21,7 +21,10 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.WorldServer;
+import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.util.Constants.NBT;
+import net.minecraftforge.items.CapabilityItemHandler;
+import net.minecraftforge.items.wrapper.SidedInvWrapper;
 import net.modcrafters.minecraft.barnyardromance.core.Constants;
 import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.hearthlib.world.WorldClock;
@@ -59,6 +62,8 @@ public class NestingBoxTile extends TileEntity implements ISidedInventory, ITick
     private long lastClock = NEVER;
     // Eggs whose chick couldn't be made, say because its animal's mod is gone. They stay in their nests.
     private final Set<ItemStack> stuck = Collections.newSetFromMap(new IdentityHashMap<>());
+    // Set when the box was removed with a hen who couldn't come out: she's in the box it dropped (see beforeRemoved).
+    private boolean droppedWithHen;
     // The client's copy of the sitting hen's nest plus one, sent by the window.
     private int clientSitting;
 
@@ -342,7 +347,8 @@ public class NestingBoxTile extends TileEntity implements ISidedInventory, ITick
     }
 
     // Breaking the box drops the eggs a sitting hen was about to leave along with the rest, and lets her out. Every
-    // fertilized egg comes out wild.
+    // fertilized egg comes out wild. If she can't be brought back, the box drops with her still in it, and she tries
+    // again once it's placed.
     void beforeRemoved() {
         for (ItemStack egg : items) {
             WildEggs.taint(egg);
@@ -353,8 +359,21 @@ public class NestingBoxTile extends TileEntity implements ISidedInventory, ITick
             for (ItemStack egg : hen.eggs()) {
                 InventoryHelper.spawnItemStack(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, WildEggs.taint(egg.copy()));
             }
-            release(hen);
+            if (!release(hen)) {
+                droppedWithHen = true;
+                NBTTagCompound tag = new NBTTagCompound();
+                tag.setTag("occupant", new NestOccupant(hen.hen(), Collections.emptyList(), hen.exitAt(), hen.slot(), hen.id()).write());
+                ItemStack box = new ItemStack(EggsContent.NESTING_BOX);
+                box.setTagInfo("BlockEntityTag", tag);
+                InventoryHelper.spawnItemStack(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, box);
+            }
         }
+    }
+
+    // The box item with the hen in it is dropped apart from the block's own drops, which must not add a second box. They
+    // may be worked out before the box is removed, so then this checks whether she could be brought back.
+    boolean dropsWithHen() {
+        return droppedWithHen || occupant != null && world != null && EntityList.createEntityFromNBT(occupant.hen(), world) == null;
     }
 
     private void sendToClients() {
@@ -496,6 +515,21 @@ public class NestingBoxTile extends TileEntity implements ISidedInventory, ITick
     @Override
     public boolean canExtractItem(int slot, ItemStack stack, EnumFacing side) {
         return !EggStacks.isFertilized(stack);
+    }
+
+    // Pipes reach it the way hoppers do: only plain eggs come out, from any side or none.
+    @Override
+    public boolean hasCapability(Capability<?> capability, @Nullable EnumFacing facing) {
+        return capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY || super.hasCapability(capability, facing);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T> @Nullable T getCapability(Capability<T> capability, @Nullable EnumFacing facing) {
+        if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
+            return (T) new SidedInvWrapper(this, facing == null ? EnumFacing.UP : facing);
+        }
+        return super.getCapability(capability, facing);
     }
 
     @Override

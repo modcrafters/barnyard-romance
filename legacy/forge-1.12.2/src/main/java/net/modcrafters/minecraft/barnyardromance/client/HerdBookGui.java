@@ -15,6 +15,7 @@ import net.modcrafters.minecraft.barnyardromance.herd.api.Familiar;
 import net.modcrafters.minecraft.barnyardromance.network.Channel;
 import net.modcrafters.minecraft.barnyardromance.network.RemoveFromBookMessage;
 import net.modcrafters.minecraft.barnyardromance.network.ShowBookMessage;
+import net.modcrafters.minecraft.barnyardromance.shear.api.ShearState;
 import net.modcrafters.minecraft.barnyardromance.stats.api.StatKind;
 import net.modcrafters.minecraft.hearthlib.text.TextComponents;
 import org.jspecify.annotations.Nullable;
@@ -531,11 +532,22 @@ public class HerdBookGui extends GuiScreen {
             this.hits.add(new Hit(x, y - 1, x + ICON, y + 8, null,
                     Collections.singletonList(I18n.format("gui.barnyard_romance.herd_book.pregnant_icon", entry.pregnancyPercent()))));
             x -= 1;
+        } else if (entry.milkReady()) {
+            x -= ICON;
+            Sprites.draw(StatIcons.of(StatKind.MILK), x, y - 1, ICON, ICON);
+            this.hits.add(new Hit(x, y - 1, x + ICON, y + 8, null, tip("gui.barnyard_romance.herd_book.milk_icon")));
+            x -= 1;
         }
         if (entry.eggs() != null) {
             x -= ICON;
             Sprites.draw(eggIcon(entry.eggs()), x, y - 1, ICON, ICON);
             this.hits.add(new Hit(x, y - 1, x + ICON, y + 8, null, Collections.singletonList(entry.eggTip().getFormattedText())));
+            x -= 1;
+        }
+        if (entry.shear() != ShearState.NONE) {
+            x -= ICON;
+            Sprites.draw(shearIcon(entry), x, y - 1, ICON, ICON);
+            this.hits.add(new Hit(x, y - 1, x + ICON, y + 8, null, Collections.singletonList(shearTip(entry))));
             x -= 1;
         }
         x -= ICON;
@@ -712,14 +724,18 @@ public class HerdBookGui extends GuiScreen {
             case EGGS:
                 Sprites.draw(entry.eggs() == null ? StatIcons.EGG : eggIcon(entry.eggs()), x, iconY, ICON, ICON);
                 break;
+            case MILK:
+                Sprites.draw(entry.milkReady() ? StatIcons.of(StatKind.MILK) : Sprites.of("herd_book/milk_empty"), x, iconY, ICON, ICON);
+                break;
+            case SHEAR:
+                Sprites.draw(shearIcon(entry), x, iconY, ICON, ICON);
+                break;
             case GROWTH:
             case WEIGHT:
             case HEALTH:
             case BREEDING:
             case FERTILITY:
             case VIGOUR:
-            case MILK:
-            case SHEAR:
                 ResourceLocation icon = StatIcons.of(line.kind());
                 if (icon != null) {
                     Sprites.draw(icon, x, iconY, ICON, ICON);
@@ -866,6 +882,27 @@ public class HerdBookGui extends GuiScreen {
                 return StatIcons.EGG;
             default:
                 return Sprites.of("herd_book/egg_none");
+        }
+    }
+
+    private static ResourceLocation shearIcon(HerdEntry entry) {
+        return entry.shear() == ShearState.READY ? StatIcons.of(StatKind.SHEAR) : Sprites.of("herd_book/shears_empty");
+    }
+
+    // The shear row's own words, so a mooshroom's icon says it turns it into a cow like its page does.
+    private static String shearTip(HerdEntry entry) {
+        for (HerdEntry.Line line : entry.lines()) {
+            if (line.kind() == StatKind.SHEAR) {
+                return line.text().getFormattedText();
+            }
+        }
+        switch (entry.shear()) {
+            case SHEARED_TODAY:
+                return I18n.format("gui.barnyard_romance.herd_book.sheared_today");
+            case REGROWING:
+                return I18n.format("gui.barnyard_romance.herd_book.wool_regrowing");
+            default:
+                return I18n.format("gui.barnyard_romance.herd_book.shear_ready");
         }
     }
 

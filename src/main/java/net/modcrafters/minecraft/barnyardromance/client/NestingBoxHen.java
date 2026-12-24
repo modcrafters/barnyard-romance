@@ -4,24 +4,16 @@ import net.modcrafters.minecraft.barnyardromance.core.animal.BodyScale;
 import net.modcrafters.minecraft.barnyardromance.eggs.NestOccupant;
 import net.modcrafters.minecraft.barnyardromance.eggs.NestingBoxBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Map;
-import java.util.WeakHashMap;
-
-// The client's copy of the hen sitting in a box, made from the saved hen the box sends and kept until she leaves.
-// She faces out of the hole.
+// The client's copy of the hen sitting in a box, made from the saved hen the box sends and kept by the box until she
+// leaves. She faces out of the hole.
 public final class NestingBoxHen {
     // The top of the hay inside the box.
     static final double HAY_TOP = 5.0 / 16.0;
-    private static final Map<NestingBoxBlockEntity, Copy> COPIES = new WeakHashMap<>();
-
-    private record Copy(CompoundTag from, Entity hen) {
-    }
 
     private NestingBoxHen() {
     }
@@ -29,10 +21,10 @@ public final class NestingBoxHen {
     public static @Nullable Entity sitting(NestingBoxBlockEntity box) {
         NestOccupant occupant = box.occupant();
         if (occupant == null || box.getLevel() == null) {
-            COPIES.remove(box);
+            box.setDrawnHen(null);
             return null;
         }
-        Copy copy = COPIES.get(box);
+        NestingBoxBlockEntity.DrawnHen copy = box.drawnHen();
         if (copy == null || copy.from() != occupant.hen()) {
             Entity hen = box.loadSittingHen(occupant).orElse(null);
             if (hen == null) {
@@ -55,8 +47,8 @@ public final class NestingBoxHen {
                 living.yHeadRot = yaw;
                 living.yHeadRotO = yaw;
             }
-            copy = new Copy(occupant.hen(), hen);
-            COPIES.put(box, copy);
+            copy = new NestingBoxBlockEntity.DrawnHen(occupant.hen(), hen);
+            box.setDrawnHen(copy);
         }
         return copy.hen();
     }

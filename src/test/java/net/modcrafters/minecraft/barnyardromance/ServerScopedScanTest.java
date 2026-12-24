@@ -18,9 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ServerScopedScanTest {
     private static final Map<String, String> OUTLIVES_THE_SERVER = Map.ofEntries(
             Map.entry("hearthlib:util/ServerScoped.CLEARS", "the clears themselves, registered once per class"),
-            Map.entry("client/HerdBookHeads.STAND_INS", "client only: stand-in entities for the herd book's heads"),
+            Map.entry("client/HerdBookHeads.STAND_INS", "client only: stand-in entities for the herd book's heads, cleared when the book closes"),
             Map.entry("client/HerdBookHeads.FRAMES", "client only, weak keys"),
-            Map.entry("client/NestingBoxHen.COPIES", "client only, weak keys"),
             Map.entry("look/VanillaHornHider.HIDDEN", "client only: model cubes, which live as long as the models"),
             Map.entry("hearthlib:legacy/LegacyGui.SCALING", "client only, 1.20.1: each GUI sprite's scaling, cleared on resource reload"),
             Map.entry("core/config/ExcludedTag.TYPES", "species id to entity type, from the built-in registry; tag contents are read fresh"),

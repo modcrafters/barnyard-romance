@@ -168,6 +168,11 @@ public class FabricEggGameTests {
     }
 
     @GameTest(structure = PEN, maxTicks = 20)
+    public void aBoxIsOnlySavedWhenItsEggsChange(GameTestHelper helper) {
+        EggGameTests.aBoxIsOnlySavedWhenItsEggsChange(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
     public void skippedEggsAreNotLaid(GameTestHelper helper) {
         EggGameTests.skippedEggsAreNotLaid(helper);
     }
@@ -205,6 +210,16 @@ public class FabricEggGameTests {
     @GameTest(structure = PEN, maxTicks = 400)
     public void eachFertilizedEggCostsTheRooster15(GameTestHelper helper) {
         EggGameTests.eachFertilizedEggCostsTheRooster15(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 400)
+    public void aHenUnloadedOnHerWayKeepsHerEggs(GameTestHelper helper) {
+        EggGameTests.aHenUnloadedOnHerWayKeepsHerEggs(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 40)
+    public void aHenBackWithNoBoxLaysOnTheGround(GameTestHelper helper) {
+        EggGameTests.aHenBackWithNoBoxLaysOnTheGround(helper);
     }
 
     @GameTest(structure = PEN, maxTicks = 40)
@@ -265,6 +280,11 @@ public class FabricEggGameTests {
     @GameTest(structure = PEN, maxTicks = 20)
     public void breakingBoxReleasesHenAndEggs(GameTestHelper helper) {
         EggGameTests.breakingBoxReleasesHenAndEggs(helper);
+    }
+
+    @GameTest(structure = PEN, maxTicks = 20)
+    public void aHenWhoCannotComeOutStaysInTheDroppedBox(GameTestHelper helper) {
+        EggGameTests.aHenWhoCannotComeOutStaysInTheDroppedBox(helper);
     }
 
     @GameTest(structure = PEN, maxTicks = 20)

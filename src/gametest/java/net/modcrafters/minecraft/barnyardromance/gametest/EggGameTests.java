@@ -2,6 +2,9 @@ package net.modcrafters.minecraft.barnyardromance.gametest;
 
 import java.util.stream.IntStream;
 import net.modcrafters.minecraft.barnyardromance.core.animal.SizeClasses;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.inventory.ContainerInput;
 import net.modcrafters.minecraft.hearthlib.util.Jdk;
 import net.modcrafters.minecraft.hearthlib.data.ItemData;
@@ -155,6 +158,7 @@ public final class EggGameTests {
             new BreedingGameTests.Case("time_skip_counts_eggs_down", 20, EggGameTests::timeSkipCountsEggsDown),
             new BreedingGameTests.Case("late_hatch_is_born_when_due", 20, EggGameTests::lateHatchIsBornWhenDue),
             new BreedingGameTests.Case("failed_hatch_keeps_the_egg", 20, EggGameTests::failedHatchKeepsTheEgg),
+            new BreedingGameTests.Case("a_box_is_only_saved_when_its_eggs_change", 20, EggGameTests::aBoxIsOnlySavedWhenItsEggsChange),
             new BreedingGameTests.Case("skipped_eggs_are_not_laid", 20, EggGameTests::skippedEggsAreNotLaid),
             new BreedingGameTests.Case("old_laying_counts_every_egg_as_laid", 20, EggGameTests::oldLayingCountsEveryEggAsLaid),
             new BreedingGameTests.Case("hen_lays_into_a_nearby_box", 400, EggGameTests::henLaysIntoANearbyBox),
@@ -163,6 +167,8 @@ public final class EggGameTests {
             new BreedingGameTests.Case("heavy_hen_egg_hatches_sooner", 20, EggGameTests::heavyHenEggHatchesSooner),
             new BreedingGameTests.Case("closest_rooster_is_the_father", 20, EggGameTests::closestRoosterIsTheFather),
             new BreedingGameTests.Case("each_fertilized_egg_costs_the_rooster_15", 400, EggGameTests::eachFertilizedEggCostsTheRooster15),
+            new BreedingGameTests.Case("a_hen_unloaded_on_her_way_keeps_her_eggs", 400, EggGameTests::aHenUnloadedOnHerWayKeepsHerEggs),
+            new BreedingGameTests.Case("a_hen_back_with_no_box_lays_on_the_ground", 40, EggGameTests::aHenBackWithNoBoxLaysOnTheGround),
             new BreedingGameTests.Case("a_spent_rooster_lays_plain", 40, EggGameTests::aSpentRoosterLaysPlain),
             new BreedingGameTests.Case("a_rooster_runs_out_mid_sitting", 400, EggGameTests::aRoosterRunsOutMidSitting),
             new BreedingGameTests.Case("a_rooster_in_another_pen_does_not_fertilize", 100, EggGameTests::aRoosterInAnotherPenDoesNotFertilize),
@@ -175,6 +181,7 @@ public final class EggGameTests {
             new BreedingGameTests.Case("sitting_hen_reserves_her_slot", 20, EggGameTests::sittingHenReservesHerSlot),
             new BreedingGameTests.Case("hen_in_box_stays_in_herd_book", 20, EggGameTests::henInBoxStaysInHerdBook),
             new BreedingGameTests.Case("breaking_box_releases_hen_and_eggs", 20, EggGameTests::breakingBoxReleasesHenAndEggs),
+            new BreedingGameTests.Case("a_hen_who_cannot_come_out_stays_in_the_dropped_box", 20, EggGameTests::aHenWhoCannotComeOutStaysInTheDroppedBox),
             new BreedingGameTests.Case("box_survives_save_with_hen", 20, EggGameTests::boxSurvivesSaveWithHen),
             new BreedingGameTests.Case("hen_sits_longer_for_more_eggs", 20, EggGameTests::henSitsLongerForMoreEggs),
             new BreedingGameTests.Case("box_takes_every_egg_of_a_sitting", 20, EggGameTests::boxTakesEveryEggOfASitting),
@@ -901,6 +908,29 @@ public final class EggGameTests {
         helper.succeed();
     }
 
+    // The countdowns are brought up to date once a second. In between nothing in the box changes, so its chunk has
+    // nothing new to save and comparators have nothing to look at.
+    public static void aBoxIsOnlySavedWhenItsEggsChange(GameTestHelper helper) {
+        BlockPos at = helper.absolutePos(BOX);
+        box(helper, BOX);
+        int[] changes = {0};
+        NestingBoxBlockEntity box = new NestingBoxBlockEntity(at, helper.getBlockState(BOX)) {
+            @Override
+            public void setChanged() {
+                changes[0]++;
+            }
+        };
+        box.setLevel(helper.getLevel());
+        box.setItem(0, FertilizedEggItem.create(eggData(largeHen(), 1.2, 1_000L)));
+        NestingBoxBlockEntity.serverTick(helper.getLevel(), at, helper.getBlockState(BOX), box);
+        changes[0] = 0;
+
+        NestingBoxBlockEntity.serverTick(helper.getLevel(), at, helper.getBlockState(BOX), box);
+
+        helper.assertTrue(changes[0] == 0, "a tick that counted nothing marked the box changed");
+        helper.succeed();
+    }
+
     // /time add and sleeping move the overworld clock without the game time; eggs in a box count that time too. The
     // clock is put back within the tick so the other tests' days stay where they were.
     public static void timeSkipCountsEggsDown(GameTestHelper helper) {
@@ -1025,6 +1055,60 @@ public final class EggGameTests {
             helper.assertTrue(boxEggs(placed[0], EggsItems.FERTILIZED_EGG) == 2, "the box holds " + boxEggs(placed[0], EggsItems.FERTILIZED_EGG) + " fertilized eggs");
             helper.succeed();
         });
+    }
+
+    // She unloads halfway to the box, with her eggs already counted and paid for by the rooster. Loaded again, she sets
+    // off with the same eggs, and he doesn't pay twice.
+    public static void aHenUnloadedOnHerWayKeepsHerEggs(GameTestHelper helper) {
+        Animal hen = chicken(helper, Sex.FEMALE, mediumHen(), 0.5, 2);
+        UUID id = hen.getUUID();
+        Animal rooster = rooster(helper, 1.0, 5);
+        NestingBoxBlockEntity[] placed = new NestingBoxBlockEntity[1];
+
+        helper.runAfterDelay(LANDED, () -> {
+            placed[0] = boxBeside(helper, hen, 5);
+            inPen(() -> EggLaying.layDue(hen, helper.getLevel(), 2));
+            helper.assertTrue(LayInNestGoal.target(hen).isPresent(), "she never set off");
+            Animal back = unloadedAndBack(helper, hen);
+            inPen(() -> EggLaying.serverTick(back, helper.getLevel()));
+            helper.assertTrue(LayInNestGoal.target(back).isPresent(), "she forgot the eggs she was taking to the box");
+        });
+
+        once(helper, () -> placed[0] != null && placed[0].occupied(), () -> {
+            placed[0].finishSitting();
+            helper.assertTrue(boxEggs(placed[0], EggsItems.FERTILIZED_EGG) == 2, "the box holds " + boxEggs(placed[0], EggsItems.FERTILIZED_EGG) + " fertilized eggs");
+            CourtshipGameTests.assertVigour(helper, rooster, 0.7);
+            Animal out = (Animal) helper.getLevel().getEntity(id);
+            inPen(() -> EggLaying.serverTick(out, helper.getLevel()));
+            helper.assertTrue(LayInNestGoal.target(out).isEmpty(), "she set off again with eggs she has laid");
+            helper.succeed();
+        });
+    }
+
+    // The box is gone by the time she's back, so she lays where she is, once.
+    public static void aHenBackWithNoBoxLaysOnTheGround(GameTestHelper helper) {
+        Animal hen = chicken(helper, Sex.FEMALE, mediumHen(), 0.5, 2);
+
+        helper.runAfterDelay(LANDED, () -> {
+            NestingBoxBlockEntity box = boxBeside(helper, hen, 5);
+            inPen(() -> EggLaying.layDue(hen, helper.getLevel(), 2));
+            helper.getLevel().removeBlock(box.getBlockPos(), false);
+            Animal back = unloadedAndBack(helper, hen);
+            inPen(() -> {
+                EggLaying.serverTick(back, helper.getLevel());
+                EggLaying.serverTick(back, helper.getLevel());
+            });
+            helper.assertTrue(eggsNear(helper, back, Items.EGG) == 2, "she laid " + eggsNear(helper, back, Items.EGG) + " of her 2 eggs");
+            helper.succeed();
+        });
+    }
+
+    // The animal saved with its chunk and loaded again, as a new entity.
+    static <T extends Animal> T unloadedAndBack(GameTestHelper helper, T animal) {
+        T back = GameTestCompat.reloaded(helper, animal);
+        animal.discard();
+        helper.getLevel().addFreshEntity(back);
+        return back;
     }
 
     public static void aSpentRoosterLaysPlain(GameTestHelper helper) {
@@ -1220,6 +1304,31 @@ public final class EggGameTests {
         List<ItemEntity> dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(BOX)).inflate(2.0));
         helper.assertTrue(dropped.stream().anyMatch(item -> item.getItem().is(EggsItems.FERTILIZED_EGG)), "breaking the box lost its egg");
         helper.assertTrue(dropped.stream().anyMatch(item -> item.getItem().is(Items.EGG)), "breaking the box lost the sitting hen's egg");
+        helper.succeed();
+    }
+
+    // Her animal's mod is gone, or another mod won't let her join the world: breaking the box mustn't lose her. The box
+    // drops as an item that still holds her, and placed again it has her in it, ready to try again.
+    public static void aHenWhoCannotComeOutStaysInTheDroppedBox(GameTestHelper helper) {
+        helper.setBlock(BOX.below(), Blocks.STONE.defaultBlockState());
+        NestingBoxBlockEntity box = box(helper, BOX);
+        box.enter(hen(helper, mediumHen(), 0.5), List.of(new ItemStack(Items.EGG)), helper.getLevel().getGameTime());
+        CompoundTag saved = box.occupant().hen();
+        saved.putString("id", "barnyard_romance:no_such_bird");
+
+        helper.destroyBlock(BOX);
+
+        List<ItemEntity> dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(BOX)).inflate(2.0));
+        ItemStack held = dropped.stream().map(ItemEntity::getItem).filter(stack -> stack.is(EggsBlocks.NESTING_BOX_ITEM)).findFirst()
+                .orElseThrow(() -> GameTestCompat.failure(helper, "the hen was lost with her box: " + dropped));
+        Player player = GameTestCompat.mockPlayer(helper, GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, held.copy());
+        BlockPos floor = helper.absolutePos(BOX.below());
+        player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atBottomCenterOf(floor.above()), Direction.UP, floor, false)));
+        NestingBoxBlockEntity placed = (NestingBoxBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(BOX));
+        helper.assertTrue(placed != null && placed.occupied() && placed.occupant().hen().equals(saved), "the placed box doesn't hold the hen");
+        helper.assertTrue(placed.occupant().eggs().isEmpty(), "her eggs dropped and are in the box too");
         helper.succeed();
     }
 

@@ -106,7 +106,7 @@ CourtshipGameTests.reachIgnoresWhereTheMaleIsWalking
 DataLoadGameTests.modDataLoads
 DataLoadGameTests.vanillaFoodsInCTags
 
-# EggGameTests: 58 of 76 ported. The rest need a later slice or haven't been ported
+# EggGameTests: 62 of 80 ported. The rest need a later slice or haven't been ported
 EggGameTests.aThrownWildEggHatchesTainted
 EggGameTests.anEggLaidInAnOldRangeHatchesInTheNew
 EggGameTests.anExcludedEggWithoutARangeIsLeftAlone
@@ -131,12 +131,13 @@ FarmModsGameTests.compatMixinsApply
 FarmModsGameTests.expectedFarmModsAreLoaded
 FarmModsGameTests.farmModLaddersLoad
 
-# FightGameTests: 16 of 17 ported. 1.12.2 has no goats
+# FightGameTests: 17 of 18 ported. 1.12.2 has no goats
 FightGameTests.goatsFightToTheEnd
 
-# FoodGameTests: 18 of 28 ported. The rest need a later slice or haven't been ported
+# FoodGameTests: 18 of 29 ported. The rest need a later slice or haven't been ported
 FoodGameTests.aKnownAnswerFollowsAConfigChange
 FoodGameTests.aKnownAnswerFollowsAFoodFileReload
+FoodGameTests.aSecondFoodScanClearsTheFirst
 FoodGameTests.builtInDietsLoad
 FoodGameTests.carnivoresGetLittleFromSalad
 FoodGameTests.everyRecipeUnlocksInTheRecipeBook

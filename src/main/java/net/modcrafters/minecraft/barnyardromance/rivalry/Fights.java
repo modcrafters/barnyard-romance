@@ -72,6 +72,15 @@ public final class Fights {
         Events.post(new AnimalEvent.FightStarted(a, b));
     }
 
+    // Two fighters unloaded together never see each other go, so the fight is still here when they're back. An animal that
+    // joins the world has just been loaded or moved: its fight is over.
+    public static void joined(Animal animal, ServerLevel level) {
+        Fight fight = FIGHTS.get(animal.getUUID());
+        if (fight != null) {
+            end(fight, level, null);
+        }
+    }
+
     public static boolean fighting(Animal animal) {
         return FIGHTS.containsKey(animal.getUUID());
     }
@@ -123,7 +132,9 @@ public final class Fights {
                 fight.foodNear = foodNear;
                 if (stops) {
                     end(fight, level, null);
-                    TRUCES.put(pair(animal.getUUID(), other.getUUID()), level.getGameTime() + BarnyardConfig.current().tuning().fightTruceTicks());
+                    long now = level.getGameTime();
+                    TRUCES.values().removeIf(until -> until <= now);
+                    TRUCES.put(pair(animal.getUUID(), other.getUUID()), now + BarnyardConfig.current().tuning().fightTruceTicks());
                 }
             }
         } catch (RuntimeException exception) {
@@ -137,11 +148,12 @@ public final class Fights {
     private static void end(Fight fight, ServerLevel level, @Nullable Animal winner) {
         boolean removed = FIGHTS.remove(fight.a, fight);
         removed |= FIGHTS.remove(fight.b, fight);
-        if (!removed || fight.female == null || !(level.getEntity(fight.female) instanceof Animal female)) {
+        if (!removed || fight.female == null) {
             return;
         }
-        Courtship.holdLove(female, false);
-        if (winner != null) {
+        // Even while she's unloaded: she may be back after the fight is forgotten.
+        Courtship.releaseLove(fight.female);
+        if (winner != null && level.getEntity(fight.female) instanceof Animal female) {
             Courtship.offerWinner(female, winner);
         }
     }

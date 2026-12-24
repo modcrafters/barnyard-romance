@@ -73,5 +73,16 @@ class ReleasePublishClassifyTest(unittest.TestCase):
         self.assertIn(f"Missing barnyard_romance-neoforge-26.3-{VERSION}.jar", result.stderr)
 
 
+class MavenWorkflowTest(unittest.TestCase):
+    """A failed upload skips the maven job, so the retry has to publish there itself."""
+
+    def test_the_release_and_its_retry_both_publish_to_the_maven(self):
+        workflows = SCRIPT.parent.parent / "workflows"
+        for name in ("release.yml", "retry-release.yml"):
+            text = (workflows / name).read_text(encoding="utf-8")
+            self.assertIn("uses: ./.github/workflows/publish-maven.yml", text, name)
+        self.assertIn("publishModPublicationToReleaseRepository", (workflows / "publish-maven.yml").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()

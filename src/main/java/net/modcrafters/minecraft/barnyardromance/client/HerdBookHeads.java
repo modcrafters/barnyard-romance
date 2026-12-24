@@ -55,6 +55,13 @@ public final class HerdBookHeads {
     private HerdBookHeads() {
     }
 
+    // The stand-ins belong to the level they were made for, so they go when the book closes: kept any longer, they'd
+    // keep a world the player has left in memory.
+    public static void forget() {
+        STAND_INS.clear();
+        FRAMES.clear();
+    }
+
     public static void draw(GuiGraphicsExtractor graphics, UUID id, String species, boolean kid, int x, int y, int size) {
         LivingEntity entity = entity(id, species, kid);
         if (entity == null) {
@@ -233,6 +240,9 @@ public final class HerdBookHeads {
     public static final boolean AVAILABLE = false;
 
     private HerdBookHeads() {
+    }
+
+    public static void forget() {
     }
 
     public static void draw(GuiGraphicsExtractor graphics, UUID id, String species, boolean kid, int x, int y, int size) {

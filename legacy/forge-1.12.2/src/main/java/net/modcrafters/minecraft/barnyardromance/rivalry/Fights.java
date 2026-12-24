@@ -70,6 +70,15 @@ public final class Fights {
         BarnyardAdvancements.fightStarted(a);
     }
 
+    // Two fighters unloaded together never see each other go, so the fight is still here when they're back. An animal that
+    // joins the world has just been loaded or moved: its fight is over.
+    public static void joined(EntityAnimal animal) {
+        Fight fight = FIGHTS.get(animal.getUniqueID());
+        if (fight != null && animal.world instanceof WorldServer) {
+            end(fight, (WorldServer) animal.world, null);
+        }
+    }
+
     public static boolean fighting(EntityAnimal animal) {
         return FIGHTS.containsKey(animal.getUniqueID());
     }
@@ -118,7 +127,9 @@ public final class Fights {
                 fight.foodNear = foodNear;
                 if (stops) {
                     end(fight, world, null);
-                    TRUCES.put(pair(animal.getUniqueID(), other.getUniqueID()), world.getTotalWorldTime() + BarnyardConfig.current().tuning().fightTruceTicks());
+                    long now = world.getTotalWorldTime();
+                    TRUCES.values().removeIf(until -> until <= now);
+                    TRUCES.put(pair(animal.getUniqueID(), other.getUniqueID()), now + BarnyardConfig.current().tuning().fightTruceTicks());
                 }
             }
         } catch (RuntimeException exception) {
@@ -135,12 +146,10 @@ public final class Fights {
         if (!removed || fight.female == null) {
             return;
         }
+        // Even while she's unloaded: she may be back after the fight is forgotten.
+        Courtship.releaseLove(fight.female);
         Entity female = world.getEntityFromUuid(fight.female);
-        if (!(female instanceof EntityAnimal)) {
-            return;
-        }
-        Courtship.holdLove((EntityAnimal) female, false);
-        if (winner != null) {
+        if (winner != null && female instanceof EntityAnimal) {
             Courtship.offerWinner((EntityAnimal) female, winner);
         }
     }

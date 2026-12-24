@@ -37,8 +37,12 @@ public final class FabricAnimalData {
     private static <T> void create(AttachmentKey<T> key) {
         TYPES.put(key, AttachmentRegistry.<T>create(
                 Identifier.fromNamespaceAndPath(Constants.MOD_ID, key.id()),
-                builder -> builder.persistent(key.codec())
-                        .syncWith(key.streamCodec(), AttachmentSyncPredicate.all())
+                builder -> {
+                    builder.persistent(key.codec());
+                    if (key.synced()) {
+                        builder.syncWith(key.streamCodec(), AttachmentSyncPredicate.all());
+                    }
+                }
         ));
     }
 }

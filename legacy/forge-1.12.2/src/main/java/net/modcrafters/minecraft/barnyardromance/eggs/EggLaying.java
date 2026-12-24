@@ -84,6 +84,9 @@ public final class EggLaying {
             if (!isLayingHen(animal)) {
                 return;
             }
+            if (finishTrip(animal)) {
+                return;
+            }
             long clock = WorldClock.overworld(animal.world);
             int sinceMidnight = GameDay.ticksSinceMidnight(clock);
             AnimalTraits traits = AnimalStore.get(animal).get();
@@ -108,6 +111,25 @@ public final class EggLaying {
         } catch (RuntimeException exception) {
             Constants.LOG.error("Failed to lay a {}'s egg", Species.id(animal), exception);
         }
+    }
+
+    // A hen who unloaded on her way to a box still has her eggs: she sets off with them again, or lays them where she is
+    // if she can't. Their fathers paid when she first set off.
+    private static boolean finishTrip(EntityAnimal hen) {
+        List<ItemStack> eggs = AnimalStore.get(hen).get().get(EggSlices.CARRIED);
+        if (eggs.isEmpty() || LayInNestTask.target(hen).isPresent()) {
+            return false;
+        }
+        if (!LayInNestTask.walks(hen) || !headForBox(hen, eggs, Collections.emptySet(), false)) {
+            setCarried(hen, Collections.emptyList());
+            resume(hen);
+            layOnGround(hen, eggs.size());
+        }
+        return true;
+    }
+
+    static void setCarried(EntityAnimal hen, List<ItemStack> eggs) {
+        AnimalStore.get(hen).ifPresent(traits -> AnimalStore.set(hen, traits.with(EggSlices.CARRIED, eggs)));
     }
 
     private static Laying plan(EntityAnimal hen, AnimalTraits traits, long today, int sinceMidnight) {

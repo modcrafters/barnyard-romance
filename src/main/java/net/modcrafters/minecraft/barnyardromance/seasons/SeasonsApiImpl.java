@@ -161,8 +161,9 @@ final class SeasonsApiImpl implements SeasonsApi {
     }
 
     @Override
-    public List<Text> notes(AnimalTraits traits) {
-        return SeasonRules.notes(traits.get(SeasonSlices.SEASONS), BarnyardConfig.current().seasons());
+    public List<Text> notes(AnimalTraits traits, String speciesId) {
+        BarnyardConfig config = BarnyardConfig.current();
+        return SeasonRules.notes(traits.get(SeasonSlices.SEASONS), Seasons.active() && config.seasonsFor(speciesId), config.seasons());
     }
 
     @Override

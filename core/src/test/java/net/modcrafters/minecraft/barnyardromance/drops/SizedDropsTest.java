@@ -34,4 +34,13 @@ class SizedDropsTest {
         assertEquals(2, count(Sex.MALE, 2.0 * COW.maleScale(), false, "minecraft:stick", false, 2));
         assertEquals(0, count(Sex.MALE, 2.0 * COW.maleScale(), false, "minecraft:beef", false, 0));
     }
+
+    // A species with sizes of its own gives the least meat from its own smallest and the most from its own largest.
+    @Test
+    void meatGoesByTheSpeciesOwnRange() {
+        BarnyardConfig config = BarnyardConfig.parse("{\"species\": {\"minecraft:cow\": {\"femaleScale\": 1.6, \"maleScale\": 2.0}}}");
+        SizeSettings range = config.sizeFor("minecraft:cow");
+        assertEquals(3, SizedDrops.count(config, "minecraft:cow", Sex.FEMALE, range.smallest(), false, "minecraft:beef", () -> false, 1, () -> 0.5));
+        assertEquals(9, SizedDrops.count(config, "minecraft:cow", Sex.FEMALE, range.largest(), false, "minecraft:beef", () -> false, 1, () -> 0.5));
+    }
 }

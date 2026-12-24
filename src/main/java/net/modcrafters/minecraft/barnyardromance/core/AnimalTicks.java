@@ -17,7 +17,7 @@ public final class AnimalTicks {
             AnimalPhase.SERVER_AI_STEP, List.of("pregnancy.catch_up", "pregnancy.hearts", "core.age", "seasons.condition", "familiarity.care", "eggs.laying"),
             AnimalPhase.AI_STEP_SERVER, List.of("rivalry.courtship", "rivalry.fights", "rivalry.rival_rolls", "familiarity.escapes"),
             // Traits first: milk's first join reads the sex they give.
-            AnimalPhase.JOINED, List.of("breeding.traits", "pregnancy.joined", "milk.joined"),
+            AnimalPhase.JOINED, List.of("breeding.traits", "pregnancy.joined", "milk.joined", "rivalry.joined"),
             // Seasons first: the smaller scale of a Frail adult is what breeding.scale then applies.
             AnimalPhase.AGE_BOUNDARY, List.of("seasons.grow_up", "breeding.scale")
     );

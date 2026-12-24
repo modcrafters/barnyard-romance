@@ -653,6 +653,11 @@ public final class BarnyardConfig {
         return Math.round(number(object, name, 0.0));
     }
 
+    // A null counts as left out.
+    private static boolean given(JsonObject object, String name) {
+        return object.has(name) && !object.get(name).isJsonNull();
+    }
+
     private static Double optionalDouble(JsonObject object, String name) {
         if (!object.has(name) || object.get(name).isJsonNull()) {
             return null;
@@ -742,10 +747,10 @@ public final class BarnyardConfig {
             Long litterMin = optionalLong(object, "litterMin");
             Long litterMax = optionalLong(object, "litterMax");
             return new SpeciesSettings(
-                    object.has("enabled") ? bool(object, "enabled", true) : null,
-                    object.has("femaleScale") ? number(object, "femaleScale", 0.0) : null,
-                    object.has("maleScale") ? number(object, "maleScale", 0.0) : null,
-                    object.has("scaleVariation") ? number(object, "scaleVariation", 0.0) : null,
+                    given(object, "enabled") ? bool(object, "enabled", true) : null,
+                    given(object, "femaleScale") ? number(object, "femaleScale", 0.0) : null,
+                    given(object, "maleScale") ? number(object, "maleScale", 0.0) : null,
+                    given(object, "scaleVariation") ? number(object, "scaleVariation", 0.0) : null,
                     pregnancyTicksMin != null ? pregnancyTicksMin : pregnancyTicks,
                     pregnancyTicksMax != null ? pregnancyTicksMax : pregnancyTicks,
                     litterMin != null ? litterMin : litterSize,
@@ -757,11 +762,11 @@ public final class BarnyardConfig {
                     optionalDouble(object, "bellyMaxWiden"),
                     optionalDouble(object, "bellyStart"),
                     object.has("eggs") && object.get("eggs").isJsonObject() ? object.getAsJsonObject("eggs") : null,
-                    object.has("fights") ? bool(object, "fights", false) : null,
+                    given(object, "fights") ? bool(object, "fights", false) : null,
                     milk(object),
-                    object.has("stew") ? bool(object, "stew", false) : null,
-                    object.has("shearing") ? bool(object, "shearing", true) : null,
-                    object.has("seasons") ? bool(object, "seasons", true) : null
+                    given(object, "stew") ? bool(object, "stew", false) : null,
+                    given(object, "shearing") ? bool(object, "shearing", true) : null,
+                    given(object, "seasons") ? bool(object, "seasons", true) : null
             );
         }
 

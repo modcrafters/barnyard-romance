@@ -16,7 +16,11 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.animal.Animal;
 import net.modcrafters.minecraft.barnyardromance.api.Sex;
@@ -72,6 +76,7 @@ public final class SeasonGameTests {
             new BreedingGameTests.Case("chill_lifts_when_seasons_switch_off", 40, SeasonGameTests::chillLiftsWhenSeasonsSwitchOff),
             new BreedingGameTests.Case("spring_wool_factor_reaches_the_drops", 20, SeasonGameTests::springWoolFactorReachesTheDrops),
             new BreedingGameTests.Case("every_stack_of_a_spring_shearing_gets_the_bonus", 20, SeasonGameTests::everyStackOfASpringShearingGetsTheBonus),
+            new BreedingGameTests.Case("warming_tonic_crafts", 20, SeasonGameTests::warmingTonicCrafts),
             new BreedingGameTests.Case("three_tonic_days_cure_a_chilled_calf", 20, SeasonGameTests::threeTonicDaysCureAChilledCalf),
             new BreedingGameTests.Case("tonic_refused_when_not_chilled", 20, SeasonGameTests::tonicRefusedWhenNotChilled),
             new BreedingGameTests.Case("second_tonic_same_day_refused", 20, SeasonGameTests::secondTonicSameDayRefused),
@@ -248,6 +253,18 @@ public final class SeasonGameTests {
         helper.succeed();
     }
 
+    // The honey bottle's own bottle stays with the tonic: it comes back when an animal drinks it.
+    public static void warmingTonicCrafts(GameTestHelper helper) {
+        CraftingInput input = CraftingInput.of(3, 1, List.of(new ItemStack(Items.HONEY_BOTTLE), new ItemStack(Items.SWEET_BERRIES), new ItemStack(Items.WHEAT)));
+        Optional<RecipeHolder<CraftingRecipe>> recipe = GameTestCompat.craftingRecipe(helper, input);
+        helper.assertTrue(recipe.isPresent() && recipe.get().id().toString().contains("barnyard_romance:warming_tonic"),
+                "a honey bottle, berries and wheat make " + recipe.map(holder -> holder.id().toString()).orElse("nothing"));
+        for (ItemStack left : recipe.get().value().getRemainingItems(input)) {
+            helper.assertTrue(left.isEmpty(), "crafting a tonic handed back " + left);
+        }
+        helper.succeed();
+    }
+
     // The first dose of a course, then the last: two days already given, the third (on any later day) cures.
     public static void threeTonicDaysCureAChilledCalf(GameTestHelper helper) {
         Animal calf = GameTestCompat.spawn(helper, EntityTypes.COW, 3, 1, 3);
@@ -261,6 +278,8 @@ public final class SeasonGameTests {
         SeasonState.Chill first = state(helper, calf).chill();
         helper.assertTrue(first.chilled() && first.doses() == 1 && first.lastDoseDay() == today, "after the first dose: " + first);
         helper.assertTrue(!player.getMainHandItem().is(SeasonItems.WARMING_TONIC), "the tonic wasn't drunk");
+        helper.assertTrue(player.getInventory().countItem(Items.GLASS_BOTTLE) == 1,
+                player.getInventory().countItem(Items.GLASS_BOTTLE) + " bottles came back from the tonic");
         helper.assertTrue(BreedingGameTests.traits(helper, calf).get(CARE).hunger().lastAteDay() == today, "the tonic didn't count as a meal");
 
         Services.DATA.set(calf, BreedingGameTests.traits(helper, calf).with(SeasonSlices.SEASONS,
@@ -489,7 +508,7 @@ public final class SeasonGameTests {
     public static void herdBookShowsFrail(GameTestHelper helper) {
         Animal cow = female(helper, EntityTypes.COW);
         Services.DATA.set(cow, traits(helper, cow).with(SeasonSlices.SEASONS, SeasonState.NONE.withMark(SeasonState.Mark.FRAIL)));
-        List<Text> notes = FeaturesRepository.get(SeasonsApi.class).notes(traits(helper, cow));
+        List<Text> notes = FeaturesRepository.get(SeasonsApi.class).notes(traits(helper, cow), "minecraft:cow");
         helper.assertTrue(notes.equals(List.of(Text.of("gui.barnyard_romance.season.frail"))), "a frail cow's season notes are " + notes);
         AnimalFacts facts = LiveFacts.of(cow, helper.getLevel().getGameTime(), helper.getLevel().getOverworldClockTime()).orElseThrow();
         boolean shown = FeaturesRepository.get(StatsApi.class).lines(facts).stream()

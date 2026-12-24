@@ -119,6 +119,7 @@
   "item.barnyard_romance.golden_bran.use": "Feed to a pregnant mother",
   "item.barnyard_romance.golden_bran.effect": "Her litter is born better fed",
   "item.barnyard_romance.lore.use_on_animal": "Use on an animal",
+  "item.barnyard_romance.nesting_box.hen_inside": "Someone is still inside. Place it to try again.",
   "item.barnyard_romance.herd_stick.inspect": "Inspect animal",
   "item.barnyard_romance.herd_stick.familiarity_up": "Familiarity +10%%",
   "item.barnyard_romance.herd_stick.familiarity_down": "Familiarity -10%%",

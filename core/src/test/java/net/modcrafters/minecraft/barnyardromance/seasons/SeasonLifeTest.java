@@ -1,5 +1,6 @@
 package net.modcrafters.minecraft.barnyardromance.seasons;
 
+import net.modcrafters.minecraft.barnyardromance.core.config.BarnyardConfig;
 import net.modcrafters.minecraft.barnyardromance.core.config.SeasonSettings;
 import net.modcrafters.minecraft.hearthlib.season.SubSeason;
 import net.modcrafters.minecraft.hearthlib.text.Text;
@@ -93,11 +94,20 @@ class SeasonLifeTest {
 
     @Test
     void notesNameBirthChillAndMark() {
-        assertEquals(List.of(), SeasonRules.notes(SeasonState.NONE.withBornIn(Optional.of(SubSeason.MID_AUTUMN)), C));
+        assertEquals(List.of(), SeasonRules.notes(SeasonState.NONE.withBornIn(Optional.of(SubSeason.MID_AUTUMN)), true, C));
         assertEquals(List.of(Text.of("gui.barnyard_romance.season.born_winter"), Text.of("gui.barnyard_romance.season.chilled", 0, 3)),
-                SeasonRules.notes(BIRTH_CHILL.withBornIn(Optional.of(SubSeason.LATE_WINTER)), C));
+                SeasonRules.notes(BIRTH_CHILL.withBornIn(Optional.of(SubSeason.LATE_WINTER)), true, C));
         assertEquals(List.of(Text.of("gui.barnyard_romance.season.born_early_summer"), Text.of("gui.barnyard_romance.season.hardy")),
-                SeasonRules.notes(SeasonState.NONE.withBornIn(Optional.of(SubSeason.EARLY_SUMMER)).withMark(SeasonState.Mark.HARDY), C));
-        assertEquals(List.of(Text.of("gui.barnyard_romance.season.frail")), SeasonRules.notes(SeasonState.NONE.withMark(SeasonState.Mark.FRAIL), C));
+                SeasonRules.notes(SeasonState.NONE.withBornIn(Optional.of(SubSeason.EARLY_SUMMER)).withMark(SeasonState.Mark.HARDY), true, C));
+        assertEquals(List.of(Text.of("gui.barnyard_romance.season.frail")), SeasonRules.notes(SeasonState.NONE.withMark(SeasonState.Mark.FRAIL), true, C));
+    }
+
+    // A chill does nothing while its rule or seasons are off, so the stat sheet doesn't mention it; a mark is for life.
+    @Test
+    void aChillWithItsRuleOffIsNotNoted() {
+        SeasonState chilledAndFrail = BIRTH_CHILL.withMark(SeasonState.Mark.FRAIL);
+        List<Text> frailOnly = List.of(Text.of("gui.barnyard_romance.season.frail"));
+        assertEquals(frailOnly, SeasonRules.notes(chilledAndFrail, true, BarnyardConfig.parse("{\"seasons\": {\"chill\": false}}").seasons()));
+        assertEquals(frailOnly, SeasonRules.notes(chilledAndFrail, false, C));
     }
 }

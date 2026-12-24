@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // Naturalist's ducks drop an egg on their own timer, males too. Those that lay by the mod's rules (EggLaying) never use
-// it, so it is held off. CompatMixinPlugin only registers this when Naturalist is there, and require = 0 means a
+// it, so it is held off. NaturalistMixinPlugin only registers this when Naturalist is there, and require = 0 means a
 // future Naturalist that renames the method loses this hook instead of crashing the game.
 // On Forge 1.20.1 the mod's classes run with Minecraft's SRG names in a real game (Mojang's in the dev runs), and this
 // @Pseudo mixin's selectors aren't remapped, so that build names the method both ways: aiStep is m_8107_ there.

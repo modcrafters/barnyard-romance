@@ -2,6 +2,8 @@ package net.modcrafters.minecraft.barnyardromance.scenario;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import net.modcrafters.minecraft.barnyardromance.shear.api.ShearState;
+import net.minecraft.entity.passive.EntitySheep;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntityChicken;
 import net.minecraft.entity.passive.EntityCow;
@@ -32,6 +34,7 @@ import net.modcrafters.minecraft.barnyardromance.herd.HerdStick;
 import net.modcrafters.minecraft.barnyardromance.herd.HerdTool;
 import net.modcrafters.minecraft.barnyardromance.herd.StickSteps;
 import net.modcrafters.minecraft.barnyardromance.herd.api.Familiar;
+import net.modcrafters.minecraft.barnyardromance.milk.MilkActions;
 import net.modcrafters.minecraft.barnyardromance.network.ShowBookMessage;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.MateTask;
 import net.modcrafters.minecraft.barnyardromance.pregnancy.Pregnancy;
@@ -301,6 +304,39 @@ public final class HerdScenarios {
         helper.check(entries.get(0).eggs() != null, "a hen's page has no egg outlook");
         helper.check(!entries.get(0).eggTip().getUnformattedText().isEmpty(), "a hen's egg icon has no tooltip");
         helper.succeed();
+    }
+
+    // Her row's milk and shears icons, as the server works them out and as the window gets them.
+    @Scenario
+    public static void rowsShowMilkAndWool(ScenarioHelper helper) {
+        EntityCow cow = female(helper, EntityCow.class);
+        EntitySheep sheep = female(helper, EntitySheep.class);
+        EntityPig pig = female(helper, EntityPig.class);
+        // Her first milk, as a wild cow has when she joins the world.
+        MilkActions.onJoin(cow);
+        ItemStack book = book();
+        HerdBooks.register(book, cow);
+        HerdBooks.register(book, sheep);
+        HerdBooks.register(book, pig);
+        HerdEntry milkable = sent(entry(helper, book, cow));
+        helper.check(milkable.milkReady(), "a cow with milk has no milk icon");
+        helper.checkEquals(ShearState.NONE, milkable.shear(), "a cow's shears icon");
+        helper.checkEquals(ShearState.READY, sent(entry(helper, book, sheep)).shear(), "a woolly sheep's shears icon");
+        helper.check(!sent(entry(helper, book, pig)).milkReady(), "a pig has a milk icon");
+        helper.succeed();
+    }
+
+    private static HerdEntry entry(ScenarioHelper helper, ItemStack book, EntityAnimal animal) {
+        for (HerdEntry entry : HerdBooks.entries(helper.world().getMinecraftServer(), HerdBookItem.bookId(book), helper.world().getTotalWorldTime())) {
+            if (entry.id().equals(animal.getUniqueID())) {
+                return entry;
+            }
+        }
+        throw new AssertionError("the animal isn't in the book");
+    }
+
+    private static HerdEntry sent(HerdEntry entry) {
+        return HerdEntry.read(entry.write());
     }
 
     @Scenario

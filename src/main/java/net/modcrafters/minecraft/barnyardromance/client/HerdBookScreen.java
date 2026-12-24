@@ -246,6 +246,12 @@ public class HerdBookScreen extends Screen {
         updateButtons();
     }
 
+    @Override
+    public void removed() {
+        super.removed();
+        HerdBookHeads.forget();
+    }
+
     private void back() {
         if (this.animal != null) {
             int before = HerdBookLayout.previousLeaf(this.leaf);

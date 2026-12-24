@@ -21,5 +21,6 @@ public final class SeasonItems {
 
     static void register(BarnyardRegistrations.Sink sink) {
         sink.register(Registries.ITEM, WARMING_TONIC_ID.identifier(), () -> WARMING_TONIC);
+        sink.register(Registries.RECIPE_SERIALIZER, BottledRecipe.ID, () -> BottledRecipe.SERIALIZER);
     }
 }

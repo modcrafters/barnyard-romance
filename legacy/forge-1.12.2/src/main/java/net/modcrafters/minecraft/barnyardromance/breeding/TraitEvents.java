@@ -37,6 +37,7 @@ public final class TraitEvents {
             TraitSetup.rememberAndApply((EntityAnimal) event.getEntity(), true);
             // A wild female, or one from before milk was kept, gets her first milk window.
             MilkActions.onJoin((EntityAnimal) event.getEntity());
+            Fights.joined((EntityAnimal) event.getEntity());
             AnimalDataCapability.get((EntityAnimal) event.getEntity()).setWasBaby(((EntityAnimal) event.getEntity()).isChild());
         }
     }

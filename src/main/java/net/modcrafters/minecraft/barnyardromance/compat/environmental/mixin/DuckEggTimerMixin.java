@@ -10,10 +10,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // Environmental's ducks drop an egg on their own timer, males too. Duck (an Animal) declares aiStep, and its public
-// `timeUntilNextEgg` counts down in it, then spawns getEggItem(). Read from the jar of 1.21.1 (NeoForge), the only build
-// there is. Ducks that lay by the mod's rules (EggLaying) never use it, so it is held off. CompatMixinPlugin only
-// registers this when the mod is there, and require = 0 means a future version that renames the method loses this hook
-// instead of crashing the game.
+// `timeUntilNextEgg` counts down in it, then spawns getEggItem(). Read from the jar of 1.21.1 (NeoForge), the only
+// build there is. Ducks that lay by the mod's rules (EggLaying) never use it, so it is held off.
+// EnvironmentalMixinPlugin only registers this when the mod is there, and require = 0 means a future version that
+// renames the method loses this hook instead of crashing the game.
 // On Forge 1.20.1 the mod's classes run with Minecraft's SRG names in a real game (Mojang's in the dev runs), and this
 // @Pseudo mixin's selectors aren't remapped, so that build names the method both ways: aiStep is m_8107_ there.
 @Pseudo
